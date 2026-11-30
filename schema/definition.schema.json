@@ -87,6 +87,25 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "description": "画面で工程やまとまりの横に出すアイコンの名前（英小文字の語をハイフンでつなぐ。例 lightbulb・ruler・file-text）。使う側が知らない名前なら、出さずに名前だけを見せてよい"
+          },
+          "per": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "item",
+              "from"
+            ],
+            "description": "この工程を項目ごとに繰り返す。from の成果物にある item の種類の項目ごとに、作業単位（作業の場所・確かめ・受け入れ・固定版）ができる。下流の工程に同じ per があれば単位どうしがつながる",
+            "properties": {
+              "item": {
+                "$ref": "#/$defs/id",
+                "description": "繰り返す項目の種類（items の id）"
+              },
+              "from": {
+                "$ref": "#/$defs/id",
+                "description": "その項目を持つ上流の工程の成果物"
+              }
+            }
           }
         }
       }
@@ -197,6 +216,49 @@
           "parent": {
             "$ref": "#/$defs/id",
             "description": "親の項目の種類。ID は親の ID から作る"
+          },
+          "work": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "description": "作業単位に使う欄の名前（項目の中の欄名）。値は ID や道筋の配列か、読点・コンマで区切った文字列",
+            "properties": {
+              "needs": {
+                "type": "string",
+                "minLength": 1,
+                "description": "着手の前に取り込みが要る項目（技術の依存）"
+              },
+              "mergeAfter": {
+                "type": "string",
+                "minLength": 1,
+                "description": "取り込みの順だけを決める項目（着手は止めない）"
+              },
+              "decisions": {
+                "type": "string",
+                "minLength": 1,
+                "description": "着手・公開の前に要る人の判断"
+              },
+              "scope": {
+                "type": "string",
+                "minLength": 1,
+                "description": "変えてよい道筋"
+              },
+              "reads": {
+                "type": "string",
+                "minLength": 1,
+                "description": "変えないが頼っている道筋"
+              },
+              "shared": {
+                "type": "string",
+                "minLength": 1,
+                "description": "直列にする共有資源の名前"
+              },
+              "stream": {
+                "type": "string",
+                "minLength": 1,
+                "description": "束ねて見る流れの名前"
+              }
+            }
           }
         }
       }
