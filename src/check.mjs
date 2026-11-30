@@ -230,6 +230,29 @@ function checkSemantics(def) {
     }
     for (const d of Object.keys(pl.paths ?? {})) need(D.has(d), `置き場所の形 ${pl.id}: 成果物 ${d} が無い`);
   }
+  // per：工程を上流の成果物の項目ごとに繰り返す。項目の種類は from の成果物の見出しにあり、from は上流（after を間接にたどった工程）の成果物
+  const ancestors = (id) => {
+    const out = new Set(), walk = (x) => { for (const a of phases.find((p) => p.id === x)?.after ?? []) if (!out.has(a)) { out.add(a); walk(a); } };
+    walk(id); return out;
+  };
+  for (const p of phases) {
+    if (!p.per) continue;
+    const { item, from } = p.per;
+    need(I.has(item), `工程 ${p.id}: per の項目 ${item} が items に無い`);
+    const d = deliverables.find((x) => x.id === from);
+    if (!d) { need(false, `工程 ${p.id}: per の成果物 ${from} が無い`); continue; }
+    if (I.has(item)) need(kindsOf(d.outline).includes(item), `工程 ${p.id}: per の項目 ${item} は成果物 ${from} の見出しに無い`);
+    const up = ancestors(p.id);
+    need(!up.has(p.id) && phases.some((q) => up.has(q.id) && (q.deliverables ?? []).includes(from)), `工程 ${p.id}: per の成果物 ${from} は上流の工程（after をたどった工程）の成果物にする`);
+    need(!(p.deliverables ?? []).includes(from), `工程 ${p.id}: per の成果物 ${from} を自分の成果物にしない`);
+  }
+  // work：作業単位に使う欄の名前は、同じ項目の中で重ねない
+  for (const it of items) {
+    if (!it.work) continue;
+    const names = Object.values(it.work);
+    need(new Set(names).size === names.length, `項目 ${it.id}: work の欄の名前が重なっている`);
+    need(phases.some((p) => p.per?.item === it.id), `項目 ${it.id}: work があるのに、この項目で繰り返す工程（per）が無い`);
+  }
   // 工程の順の循環
   const state = new Map();
   const visit = (id, path) => {

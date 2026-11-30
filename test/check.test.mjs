@@ -134,3 +134,27 @@ test('phases and sections may name an icon in kebab-case; other forms are refuse
     assert.ok(check({ ...def, phases: [{ ...def.phases[0], icon }] }).length > 0, JSON.stringify(icon));
   assert.ok(check({ ...def, sections: [{ id: 's', name: 'まとまり', phases: ['make'], icon: 3 }] }).length > 0);
 });
+
+test('per repeats a phase for each item of an upstream deliverable; work names the item fields a unit reads', () => {
+  const base = () => {
+    const def = fixture();
+    def.phases.push({ id: 'ink', name: '描く', purpose: '描く', after: ['make'], deliverables: ['inked'], acceptance: ['look'], per: { item: 'page', from: 'pages' } });
+    def.deliverables.push({ id: 'inked', name: '線画', form: '漫画', outline: [{ heading: '線画', describe: '内容' }] });
+    def.acceptance.push({ id: 'look', text: '見る', checkedBy: '人', target: 'inked' });
+    def.items[0].work = { needs: 'needs', scope: 'scope', stream: 'stream' };
+    return def;
+  };
+  assert.deepEqual(check(base()), []);
+  const wrong = (f) => { const d = base(); f(d); return check(d); };
+  assert.ok(wrong((d) => { d.phases[1].per = { item: 'scene', from: 'pages' }; }).some((m) => m.includes('per の項目 scene が items に無い')));
+  assert.ok(wrong((d) => { d.phases[1].per.from = 'nothing'; }).some((m) => m.includes('per の成果物 nothing が無い')));
+  assert.ok(wrong((d) => { d.phases[1].per.from = 'inked'; }).some((m) => m.includes('上流の工程')));
+  assert.ok(wrong((d) => { d.phases[1].after = []; }).some((m) => m.includes('上流の工程')));
+  assert.ok(wrong((d) => { d.items.push({ id: 'panel', name: 'コマ', idForm: 'K{nn}' }); d.phases[1].per.item = 'panel'; }).some((m) => m.includes('見出しに無い')));
+  assert.ok(wrong((d) => { d.items[0].work = { needs: 'x', scope: 'x' }; }).some((m) => m.includes('work の欄の名前が重なっている')));
+  assert.ok(wrong((d) => { delete d.phases[1].per; }).some((m) => m.includes('繰り返す工程（per）が無い')));
+  // 形の誤り：知らない欄、空の work、欠けた per
+  assert.ok(wrong((d) => { d.items[0].work = {}; }).length > 0);
+  assert.ok(wrong((d) => { d.items[0].work = { owner: 'owner' }; }).length > 0);
+  assert.ok(wrong((d) => { d.phases[1].per = { item: 'page' }; }).length > 0);
+});
