@@ -68,3 +68,14 @@ test('契約に関わる依存から契約への引用が、成果物の uses �
   assert.equal(allows('contract', 'dependency'), false, '逆向きCTからDPの規則を置かない');
   assert.ok(definition.acceptance.find(entry => entry.id === 'plan.structure').rules.includes(rule.id));
 });
+
+test('1.2.0：implement と verify は変更単位ごとに繰り返し、adopt は全単位を束ねる', () => {
+  const phase = id => definition.phases.find(p => p.id === id);
+  for (const id of ['implement', 'verify']) assert.deepEqual(phase(id).per, { item: 'change', from: 'change-plan' });
+  for (const id of ['inventory', 'contracts', 'plan', 'adopt']) assert.equal(phase(id).per, undefined);
+  const change = definition.items.find(i => i.id === 'change');
+  assert.deepEqual(change.work, { needs: '依存', mergeAfter: '取り込みの順', decisions: '要る判断', scope: '範囲', reads: '頼る道筋', shared: '共有資源', stream: '流れ' });
+  // 欄の名前は change-plan の説明に同じ文字列で書く（計画を書く人と読む道具が同じ名前を使う）
+  const describe = ownerOf('change').outline.find(o => o.item === 'change').describe;
+  for (const name of Object.values(change.work)) assert.ok(describe.includes(`「${name}`), name);
+});

@@ -1,5 +1,14 @@
 # 変更の記録
 
+## software-refactoring 1.2.0・変更単位ごとに並べて進める（2026-12-01）
+
+PaoBub で大きなリファクタリングを、人の承認の下で変更単位ごとに並べて進めるため（PaoBub #804・本リポジトリ #27）、前の版で足した `per` と `work` を software-refactoring で使うようにした。
+
+- 工程 `implement` と `verify` に `per: { item: change, from: change-plan }` を書いた。変更単位 RF-nnn ごとに作業単位ができる。`adopt` には書かない。
+- 項目 `change` に `work` を足した：`needs`＝依存、`mergeAfter`＝取り込みの順、`decisions`＝要る判断、`scope`＝範囲、`reads`＝頼る道筋、`shared`＝共有資源、`stream`＝流れ。`change-plan` の説明に各欄の書き方を足した。
+- 利用ガイドに、依存の書き分けと単位ごとの受け入れの説明を足した。
+- 工程・成果物・規則・達成条件は 1.1.0 と同じ。1.1.x の Project は書き換えない（定義の更新のプレビューと人の承認で上げる）。製品基準版の同期の段（#26）は別の版で出す。
+
 ## 工程を項目ごとに繰り返す（per）と作業単位の欄（work）（2026-11-30）
 
 大きな知的生産を人の承認の下で並列に進めるため、工程を上流の成果物の項目ごとに繰り返せるようにした（PaoBub #798・設計 docs/design/parallel-work-units.md、本リポジトリ #27）。どちらも任意の欄で、既存の定義はそのまま通る。
