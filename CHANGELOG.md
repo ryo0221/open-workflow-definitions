@@ -1,5 +1,14 @@
 # 変更の記録
 
+## japan-company-establishment 1.2.0・進め方を工程定義で開ける形にする（2026-12-01）
+
+PaoBub で設立の Project を作ったとき、進め方を工程定義の図（Editor）で開けるようにするため、最初の工程を他の定義と同じ形にした。PaoBub は、根の工程が一つで id が `process`、成果物が一つ、その成果物に人が確かめる達成条件がある定義だけ、その成果物を工程定義として開く。1.1.0 は根の工程 `charter` が進め方の図と二つの台帳を持っていたため、表として開いていた。
+
+- 工程 `process`「進め方」を足した。成果物は `process-graph` だけで、達成条件は `process.visual`（人）。目的は 1.1.0 の `charter` と同じ。
+- 工程 `charter` を「前提と情報源の確認」と改め、`process` の後にした。成果物は `charter-register` と `source-register`、達成条件は `charter.review` と `charter.sources`。`charter-register` の名前を「前提の確認の台帳」にした。
+- `purpose` と `rights` は 1.1.0 と同じく `charter` の後。まとまり「会社の理念と事業像」の先頭に `process` を足した。17 工程・19 成果物。項目・規則・達成条件の中身は 1.1.0 と同じ。
+- 1.1.x の Project は書き換えない（定義の更新のプレビューと人の承認で上げる）。
+
 ## software-refactoring 1.2.0・変更単位ごとに並べて進める（2026-12-01）
 
 PaoBub で大きなリファクタリングを、人の承認の下で変更単位ごとに並べて進めるため（PaoBub #804・本リポジトリ #27）、前の版で足した `per` と `work` を software-refactoring で使うようにした。
