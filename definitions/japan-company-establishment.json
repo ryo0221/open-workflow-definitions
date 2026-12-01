@@ -1,24 +1,36 @@
 {
   "format": 1,
   "id": "japan-company-establishment",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "title": "会社を設計し、設立して事業を始める",
   "purpose": "会社の存在意義、目指す未来、顧客価値、事業と組織の姿をまず人に伝わる制作物として形にし、その方針に基づいて法人設立と事業開始の実務を進める。",
   "phases": [
     {
-      "id": "charter",
+      "id": "process",
       "name": "進め方",
       "purpose": "目的から会社設立と事業開始までの全体像を、セクション分けした工程図として確かめる。",
       "after": [],
       "deliverables": [
-        "process-graph",
+        "process-graph"
+      ],
+      "acceptance": [
+        "process.visual"
+      ]
+    },
+    {
+      "id": "charter",
+      "name": "前提と情報源の確認",
+      "purpose": "進め方で決めた工程を始める前提として、公開範囲・証跡保管先・承認権限・期限監視の方法と、必要な一次情報を確かめる。",
+      "after": [
+        "process"
+      ],
+      "deliverables": [
         "charter-register",
         "source-register"
       ],
       "acceptance": [
         "charter.review",
-        "charter.sources",
-        "process.visual"
+        "charter.sources"
       ]
     },
     {
@@ -263,6 +275,7 @@
       "name": "会社の理念と事業像",
       "icon": "compass",
       "phases": [
+        "process",
         "charter",
         "purpose",
         "business",
@@ -306,7 +319,7 @@
   "deliverables": [
     {
       "id": "charter-register",
-      "name": "進め方・前提の確認の台帳",
+      "name": "前提の確認の台帳",
       "form": "表",
       "outline": [
         {
