@@ -32,7 +32,7 @@ The website source and GitHub Pages enablement are separate operations. The sour
 | Definition | Version | Phases | Deliverables |
 | --- | --- | ---: | ---: |
 | software-product | 1.7.0 | 13 | 18 |
-| software-refactoring | 1.0.0 | 6 | 12 |
+| software-refactoring | 1.2.0 | 6 | 12 |
 | fiction-novel | 1.2.0 | 12 | 21 |
 | fiction-manga | 1.1.0 | 13 | 22 |
 | visual-identity | 1.0.0 | 14 | 15 |

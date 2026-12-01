@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "software-refactoring",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "title": "ソフトウェアのリファクタリング",
   "purpose": "既存のソフトウェアを調査し、保つ契約と意図して変える振る舞いを区別しながら、不要なコード・複雑な依存・古い検証を整理する。変更単位ごとに人が確かめて受け入れ、元の製品の正本へ結果を反映する。",
   "phases": [
@@ -64,6 +64,10 @@
       "after": [
         "plan"
       ],
+      "per": {
+        "item": "change",
+        "from": "change-plan"
+      },
       "deliverables": [
         "code-refactor",
         "implementation-record"
@@ -82,6 +86,10 @@
       "after": [
         "implement"
       ],
+      "per": {
+        "item": "change",
+        "from": "change-plan"
+      },
       "deliverables": [
         "verification-ledger",
         "improvement-report",
@@ -225,7 +233,7 @@
       "outline": [
         {
           "heading": "変更単位",
-          "describe": "RF-{nnn} ごとに「目的」「対象」「依存（先に直すRF等）」「リスク」「担当」「状態」「廃止する経路」「成功条件」「切り戻し」を記す。契約と指摘は引用表で結ぶ。",
+          "describe": "RF-{nnn} ごとに「目的」「対象」「依存（先に取り込みが要るRF。技術の依存だけ）」「取り込みの順（着手は止めず取り込みの順だけ決めるRF）」「要る判断（着手・公開の前に要る人の判断）」「範囲（変えてよい道筋。glob）」「頼る道筋（変えないが頼っている道筋）」「共有資源（直列にする資源。db-migration など）」「流れ」「リスク」「担当」「状態」「廃止する経路」「成功条件」「切り戻し」を記す。依存に計画の都合（担当が同じ・順番の好み）を書かない。契約と指摘は引用表で結ぶ。",
           "item": "change"
         }
       ],
@@ -506,7 +514,16 @@
     {
       "id": "change",
       "name": "変更単位",
-      "idForm": "RF-{nnn}"
+      "idForm": "RF-{nnn}",
+      "work": {
+        "needs": "依存",
+        "mergeAfter": "取り込みの順",
+        "decisions": "要る判断",
+        "scope": "範囲",
+        "reads": "頼る道筋",
+        "shared": "共有資源",
+        "stream": "流れ"
+      }
     },
     {
       "id": "check",

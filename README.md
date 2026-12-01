@@ -21,7 +21,7 @@
 現在は、ソフトウェア開発向けの定義例として `definitions/software-product.json` の **`software-product@1.8.0`** を収録しています。
 利用する定義ファイルと `schema/definition.schema.json` を任意のAIに渡すか、独自ツールからJSONとして読み込んで利用できます。
 
-既存ソフトウェアの責務・依存・古いコードや試験を見直すための独立した定義として、`definitions/software-refactoring.json` の **`software-refactoring@1.1.0`** を収録しています。現状調査・維持／変更する契約・改修計画・実装・検証・受入の進め方は [利用ガイド](docs/software-refactoring.md) を参照してください。通常の小さなコード整理は software-product の実装工程の中で行えます。
+既存ソフトウェアの責務・依存・古いコードや試験を見直すための独立した定義として、`definitions/software-refactoring.json` の **`software-refactoring@1.2.0`** を収録しています。現状調査・維持／変更する契約・改修計画・実装・検証・受入の進め方は [利用ガイド](docs/software-refactoring.md) を参照してください。通常の小さなコード整理は software-product の実装工程の中で行えます。
 
 小説の制作向けには `definitions/fiction-novel.json` の **`fiction-novel@1.3.0`** を収録しています。工程・項目と、利用側が受け持つことは [利用ガイド](docs/fiction-novel.md) を参照してください。
 
