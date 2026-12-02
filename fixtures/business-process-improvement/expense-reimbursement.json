@@ -81,7 +81,8 @@
           "minutesPerCase": "8",
           "note": "件数と期間が異なる観測。支出削減の因果は未確定。適用範囲を維持して次月も測定する。",
           "trialOutcome": "completed",
-          "decision": "継続（同一範囲で次月も測定）"
+          "decision": "継続（同一範囲で次月も測定）",
+          "decisionKind": "continue"
         }
       ]
     },
