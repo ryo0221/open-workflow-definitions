@@ -7,6 +7,8 @@ const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'ut
 test('事業計画の定義は現行 schema で独立して使え、財務・リスク・経営の承認を分離する', () => {
   const d = read('../definitions/new-business-planning.json');
   assert.deepEqual(check(d), []);
+  assert.equal(d.strictCites, true);
+  assert.deepEqual(d.deliverables.find(x => x.id === 'opportunity-map').view, {as:'table',items:'opportunity',columns:['name','状態','理由']});
   assert.equal(d.deliverables.flatMap(x => [x.view ?? []].flat()).some(v => v.as === 'mindmap'), false);
   for (const [id, roles, count] of [
     ['investment.finance-approved', ['finance-reviewer'], 1],
@@ -26,7 +28,28 @@ test('サブスクの合成期待値と固定した結果の引用を検査す�
   const d = read('../definitions/new-business-planning.json');
   const f = read('../fixtures/new-business-planning/subscription-service.json');
   const result = f.deliverables['business-case-model'].items.find(x => x.id === 'CR-01');
-  assert.equal(BigInt(result.値), 5000n * 100n - 1000n * 100n - 300000n);
+  const rows = f.deliverables['business-case-model'].items;
+  const scenario = rows.find(x => result.cites.includes(x.id + '@' + x.version));
+  const assumptions = new Map(rows.filter(x => scenario.cites.includes(x.id + '@' + x.version)).map(x => [x.id,x]));
+  function calculate() {
+    const get = (id, unit) => {
+      const row = assumptions.get(id);
+      assert.ok(row, 'missing assumption ' + id);
+      assert.equal(row.単位, unit);
+      return BigInt(row.値);
+    };
+    const price = get('AS-01','JPY/社');
+    const quantity = get('AS-02','社');
+    const variableCost = get('AS-03','JPY/社');
+    const fixedCost = get('AS-04','JPY/月');
+    return price * quantity - variableCost * quantity - fixedCost;
+  }
+  assert.equal(BigInt(result.値), calculate());
+  const quantity = assumptions.get('AS-02');
+  const prior = quantity.値;
+  quantity.値 = (BigInt(prior) + 1n).toString();
+  assert.notEqual(BigInt(result.値), calculate(), 'changed input must invalidate the expected result');
+  quantity.値 = prior;
   const claim = f.deliverables['business-plan'].items[0];
   assert.ok(claim.cites.includes('CR-01@1'));
   assert.ok(f.deliverables['presentation-deck'].items[0].cites.includes('CL-01@1'));
