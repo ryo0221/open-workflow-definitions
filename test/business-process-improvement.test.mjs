@@ -8,35 +8,76 @@ const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), '
 const definition = () => read('../definitions/business-process-improvement.json');
 const fixture = () => read('../fixtures/business-process-improvement/expense-reimbursement.json');
 
-test('業務改善の工程は比較、承認、測定の順を持ち、試行を承認する人の役割を指定する', () => {
+// この合成見本専用の検査。一般の cites は無版引用も許す。
+// Host の真正な版・hash・権限・人の承認の証明とは別。
+function assertFixedTrialChain(sample) {
+  const items = new Map(Object.values(sample.deliverables).flatMap(entry =>
+    (entry.items ?? []).map(item => [item.id, item])));
+  function fixed(item, prefix) {
+    assert.ok(item, 'required item');
+    const matching = (item.cites ?? []).filter(ref => ref.startsWith(prefix));
+    assert.equal(matching.length, 1, 'one fixed reference to ' + prefix);
+    const ref = matching[0];
+    const match = /^([A-Z]{2}-[0-9]{2})@([1-9][0-9]*)$/.exec(ref);
+    assert.ok(match, 'explicit version required');
+    const target = items.get(match[1]);
+    assert.ok(target && Number(match[2]) === (target.version ?? 1), 'fixture exact version');
+    return { ref, target };
+  }
+  const measured = items.get('BM-01');
+  const {target: executed} = fixed(measured, 'BE-');
+  const {ref: planRef, target: plan} = fixed(executed, 'BT-');
+  assert.equal(fixed(measured, 'BT-').ref, planRef, 'same approved plan');
+  const {target: comparison} = fixed(plan, 'BC-');
+  assert.equal(fixed(measured, 'BI-').ref, fixed(comparison, 'BI-').ref, 'same baseline');
+  assert.equal(executed.approvedPlan, planRef);
+  assert.equal(executed.approvedBeforeStart, true);
+  assert.ok(executed.configurationVersion && executed.observationLog);
+  assert.equal(measured.trialOutcome, executed.status);
+  if (executed.status !== 'completed') assert.notEqual(measured.decision, '成功');
+}
+
+test('業務改善は承認、試行実施、測定の順を持ち、実施と最終判断の責任を分ける', () => {
   const def = definition();
   assert.deepEqual(check(def), []);
   assert.deepEqual(def.phases.map(({ id, after }) => [id, after]), [
-    ['process', []],
-    ['baseline', ['process']],
-    ['compare', ['baseline']],
-    ['authorize', ['compare']],
-    ['measure', ['authorize']],
+    ['process', []], ['baseline', ['process']], ['compare', ['baseline']],
+    ['authorize', ['compare']], ['trial', ['authorize']], ['measure', ['trial']],
   ]);
-  const approval = def.acceptance.find(({ id }) => id === 'authorize.approved');
-  assert.equal(approval.checkedBy, '人');
-  assert.deepEqual(approval.approvers, { roles: ['approver'], count: 1 });
-
+  for (const [id, role] of [['authorize.approved','approver'], ['trial.approved','trial-owner'], ['decision.approved','process-owner']]) {
+    const approval = def.acceptance.find(entry => entry.id === id);
+    assert.equal(approval.checkedBy, '人');
+    assert.deepEqual(approval.approvers, { roles: [role], count: 1 });
+  }
   def.phases[0].after = ['measure'];
-  assert.ok(check(def).some((issue) => issue.includes('循環')));
+  assert.ok(check(def).some(issue => issue.includes('循環')));
 });
 
-test('測定には基準と試行計画の固定版が要り、欠落・未知の版が検査に通らない', () => {
+test('合成見本では比較・計画・実施・測定の固定版の連鎖を確認する', () => {
   const def = definition();
   const sample = fixture();
   assert.deepEqual(checkFixture(def, sample), []);
-  const measurement = sample.deliverables['measurement-record'].items[0];
-  measurement.cites = ['BT-01@1'];
-  assert.ok(checkFixture(def, sample).some((issue) => issue.includes('measurement-cites-baseline')));
-
-  measurement.cites = ['BI-01@2', 'BT-01@99'];
-  assert.ok(checkFixture(def, sample).some((issue) => issue.includes('BT-01@99 の版が無い')));
-
+  assertFixedTrialChain(sample);
+  const measured = sample.deliverables['measurement-record'].items[0];
+  measured.cites = ['BT-01@1','BE-01@1'];
+  assert.ok(checkFixture(def, sample).some(issue => issue.includes('measurement-cites-baseline')));
+  measured.cites = ['BI-01@2','BT-01@99','BE-01@1'];
+  assert.ok(checkFixture(def, sample).some(issue => issue.includes('BT-01@99 の版が無い')));
   delete sample.deliverables['trial-plan'];
-  assert.ok(checkFixture(def, sample).some((issue) => issue.includes('成果物 trial-plan が無い')));
+  assert.ok(checkFixture(def, sample).some(issue => issue.includes('成果物 trial-plan が無い')));
+});
+
+test('無版・異なる計画・実施記録なし・未承認の合成例を拒否する', () => {
+  for (const change of [
+    sample => { sample.deliverables['comparison-record'].items[0].cites = ['BI-01']; },
+    sample => { sample.deliverables['measurement-record'].items[0].cites = ['BI-01@2','BT-01@1']; },
+    sample => { sample.deliverables['trial-record'].items[0].cites = ['BT-01@2']; },
+    sample => { sample.deliverables['trial-record'].items[0].approvedBeforeStart = false; },
+    sample => { sample.deliverables['trial-record'].items[0].status = 'stopped'; },
+    sample => { sample.deliverables['trial-record'].items[0].observationLog = ''; },
+  ]) {
+    const sample = fixture();
+    change(sample);
+    assert.throws(() => assertFixedTrialChain(sample));
+  }
 });
