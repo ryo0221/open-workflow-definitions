@@ -62,18 +62,34 @@
       ]
     },
     {
-      "id": "measure",
-      "name": "実績と次の判断",
-      "purpose": "承認した計画に沿って計測し、基準との差、限界と次の判断を記録する。",
+      "id": "trial",
+      "name": "試行の実施",
+      "purpose": "承認済み試行計画の版・範囲・担当・開始条件を照合して試行し、実施・逸脱・停止・復旧と観測の根拠を記録する。未承認または範囲外なら開始しない。",
       "after": [
         "authorize"
+      ],
+      "deliverables": [
+        "trial-record"
+      ],
+      "acceptance": [
+        "trial.traced",
+        "trial.approved"
+      ]
+    },
+    {
+      "id": "measure",
+      "name": "実績と次の判断",
+      "purpose": "確定した試行実施記録と基準に基づき、実績、計画との差、限界と継続・修正・停止の判断を記録する。",
+      "after": [
+        "trial"
       ],
       "deliverables": [
         "measurement-record"
       ],
       "acceptance": [
         "measure.traced",
-        "measure.approved"
+        "measure.approved",
+        "decision.approved"
       ]
     }
   ],
@@ -98,6 +114,7 @@
       "id": "learn",
       "name": "実績から学ぶ",
       "phases": [
+        "trial",
         "measure"
       ]
     }
@@ -160,17 +177,33 @@
       ]
     },
     {
+      "id": "trial-record",
+      "name": "試行実施記録",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "実施記録",
+          "describe": "承認済み試行計画の固定版、開始前照合、実施者、実施範囲と期間、実施した構成版、観測ログの所在、逸脱・中止・復旧と結果を記録する。再開・範囲変更には再承認を要する。未実施と実施済みを区別する。",
+          "item": "execution-item"
+        }
+      ],
+      "uses": [
+        "trial-plan"
+      ]
+    },
+    {
       "id": "measurement-record",
       "name": "実績と次の判断",
       "form": "文書",
       "outline": [
         {
           "heading": "実績と次の判断",
-          "describe": "承認済みの試行計画と基準の固定版を示し、対象期間・母集団・分母、実績と予測との差、限界、次の判断を書く。",
+          "describe": "確定した試行実施記録、承認済み試行計画と基準の固定版を引用し、観測期間・母集団・分母、実績と予測との差、逸脱・中止時の限界、次の判断と根拠を書く。未実施・中止を成功実績にしない。",
           "item": "measurement-item"
         }
       ],
       "uses": [
+        "trial-record",
         "trial-plan",
         "baseline-record"
       ]
@@ -191,6 +224,11 @@
       "id": "trial-item",
       "name": "試行計画",
       "idForm": "BT-{nn}"
+    },
+    {
+      "id": "execution-item",
+      "name": "試行実施",
+      "idForm": "BE-{nn}"
     },
     {
       "id": "measurement-item",
@@ -215,6 +253,24 @@
       "from": "trial-item",
       "to": [
         "comparison-item"
+      ],
+      "min": 1
+    },
+    {
+      "id": "execution-cites-trial",
+      "type": "cites",
+      "from": "execution-item",
+      "to": [
+        "trial-item"
+      ],
+      "min": 1
+    },
+    {
+      "id": "measurement-cites-execution",
+      "type": "cites",
+      "from": "measurement-item",
+      "to": [
+        "execution-item"
       ],
       "min": 1
     },
@@ -253,6 +309,10 @@
     {
       "id": "measurement-owner",
       "name": "計測責任者"
+    },
+    {
+      "id": "trial-owner",
+      "name": "試行実施責任者"
     }
   ],
   "acceptance": [
@@ -323,23 +383,57 @@
       }
     },
     {
+      "id": "trial.traced",
+      "text": "試行記録が承認済み試行計画の固定版を引用し、実施した構成版と観測根拠を記録している。",
+      "checkedBy": "AI",
+      "target": "trial-record",
+      "rules": [
+        "execution-cites-trial"
+      ]
+    },
+    {
+      "id": "trial.approved",
+      "text": "試行実施責任者が開始前の承認版と範囲、担当、実施期間・構成版、逸脱・中止・復旧、観測記録を確認している。未承認の実行を認めず、変更・再開は再承認後に行う。中止・未実施の場合は理由と状態を記録する。",
+      "checkedBy": "人",
+      "target": "trial-record",
+      "approvers": {
+        "roles": [
+          "trial-owner"
+        ],
+        "count": 1
+      }
+    },
+    {
       "id": "measure.traced",
-      "text": "各計測記録が承認済み試行計画と基準値の固定版を引用している。",
+      "text": "各計測記録が確定した試行実施記録、同じ承認済み試行計画と基準の固定版を引用し、観測の対象が対応している。",
       "checkedBy": "AI",
       "target": "measurement-record",
       "rules": [
+        "measurement-cites-execution",
         "measurement-cites-trial",
         "measurement-cites-baseline"
       ]
     },
     {
       "id": "measure.approved",
-      "text": "計測責任者が期間、ケース集合・分母、測定の差異と限界を確認している。実績差を施策の因果効果と混同せず、継続・修正・停止の判断と根拠を記録している。",
+      "text": "計測責任者が実施記録に基づく期間、ケース集合・分母、測定の差異と限界を確認している。中止・未実施を成功扱いせず、実績差を因果効果と混同しない。",
       "checkedBy": "人",
       "target": "measurement-record",
       "approvers": {
         "roles": [
           "measurement-owner"
+        ],
+        "count": 1
+      }
+    },
+    {
+      "id": "decision.approved",
+      "text": "業務責任者が実績と限界を確認して継続・修正・停止を決定し、理由を記録している。範囲変更や再開が必要なら新しい計画の承認を経る。",
+      "checkedBy": "人",
+      "target": "measurement-record",
+      "approvers": {
+        "roles": [
+          "process-owner"
         ],
         "count": 1
       }
