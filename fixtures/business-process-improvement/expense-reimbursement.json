@@ -2,7 +2,7 @@
   "fixture": 1,
   "id": "expense-reimbursement",
   "title": "架空の経費精算業務の改善",
-  "purpose": "明示した条件の工数試算、承認済みの試行計画、基準と別期間の観測を固定した根拠でつなぐ。",
+  "purpose": "明示した条件の工数試算、承認済みの試行計画、試行実施記録、基準と別期間の観測を固定した根拠でつなぐ。",
   "definition": {
     "id": "business-process-improvement",
     "version": "1.0.0"
@@ -43,7 +43,8 @@
           "grossAvoidableYenPerMonth": "75000",
           "incrementalOperatingYenPerMonth": "0",
           "initialInvestmentYen": "600000",
-          "note": "人が承認を続ける案。回避可能な臨時稼働の割合を50%と仮定。"
+          "note": "人が承認を続ける案。回避可能な臨時稼働の割合を50%と仮定。",
+          "version": 1
         }
       ]
     },
@@ -59,7 +60,8 @@
           "investmentLimitYen": "600000",
           "trialOwner": "経理の試行担当",
           "safetyStop": "個人情報の漏えい、または重大な誤読が1件でもあれば手動照合に戻す。",
-          "measurement": "対象内の処理件数と人の実作業分を集計する。"
+          "measurement": "対象内の処理件数と人の実作業分を集計する。",
+          "version": 1
         }
       ]
     },
@@ -70,13 +72,40 @@
           "name": "7月の観測と判断",
           "cites": [
             "BI-01@2",
-            "BT-01@1"
+            "BT-01@1",
+            "BE-01@1"
           ],
           "period": "2026-07",
           "population": "対象組織の経費申請",
           "cases": 480,
           "minutesPerCase": "8",
-          "note": "件数と期間が異なる観測。支出削減の因果は未確定。適用範囲を維持して次月も測定する。"
+          "note": "件数と期間が異なる観測。支出削減の因果は未確定。適用範囲を維持して次月も測定する。",
+          "trialOutcome": "completed",
+          "decision": "継続（同一範囲で次月も測定）"
+        }
+      ]
+    },
+    "trial-record": {
+      "items": [
+        {
+          "id": "BE-01",
+          "name": "7月の試行実施",
+          "version": 1,
+          "cites": [
+            "BT-01@1"
+          ],
+          "status": "completed",
+          "approvedPlan": "BT-01@1",
+          "approvedBeforeStart": true,
+          "operator": "経理の試行担当",
+          "scope": "対象組織の経費申請の領収書読み取り支援（人が最終照合）",
+          "started": "2026-07-01",
+          "ended": "2026-07-31",
+          "configurationVersion": "synthetic-trial-config-v1",
+          "observationLog": "synthetic-july-observation-v1",
+          "deviations": "なし",
+          "stopRecovery": "停止なし。異常時は手動照合へ戻す。",
+          "note": "合成見本の実施記録。実際の承認証跡・構成版の認証はHostで照合する。"
         }
       ]
     }
