@@ -1,0 +1,348 @@
+{
+  "format": 1,
+  "id": "business-process-improvement",
+  "version": "1.0.0",
+  "title": "業務プロセス改善",
+  "purpose": "現状業務の根拠を集め、改善案の効果と費用を同じ条件で比較し、採用と試行を承認した後に実績を測って次の判断へつなげる。",
+  "phases": [
+    {
+      "id": "process",
+      "name": "進め方",
+      "purpose": "対象の業務、評価の目的、実行の範囲と責任を決める。",
+      "after": [],
+      "deliverables": [
+        "process-map"
+      ],
+      "acceptance": [
+        "process.approved"
+      ]
+    },
+    {
+      "id": "baseline",
+      "name": "現状と根拠",
+      "purpose": "業務の範囲、差し戻し・例外、現時点の計測と仮定を整理する。",
+      "after": [
+        "process"
+      ],
+      "deliverables": [
+        "baseline-record"
+      ],
+      "acceptance": [
+        "baseline.approved"
+      ]
+    },
+    {
+      "id": "compare",
+      "name": "改善案と効果の比較",
+      "purpose": "現状と改善案を同じ条件で比べ、費用・効果とリスクを示す。",
+      "after": [
+        "baseline"
+      ],
+      "deliverables": [
+        "comparison-record"
+      ],
+      "acceptance": [
+        "compare.traced",
+        "compare.approved"
+      ]
+    },
+    {
+      "id": "authorize",
+      "name": "採用と試行計画",
+      "purpose": "改善案を選び、試行の範囲、実施責任、停止・復旧条件と計測を決める。",
+      "after": [
+        "compare"
+      ],
+      "deliverables": [
+        "trial-plan"
+      ],
+      "acceptance": [
+        "authorize.traced",
+        "authorize.approved"
+      ]
+    },
+    {
+      "id": "measure",
+      "name": "実績と次の判断",
+      "purpose": "承認した計画に沿って計測し、基準との差、限界と次の判断を記録する。",
+      "after": [
+        "authorize"
+      ],
+      "deliverables": [
+        "measurement-record"
+      ],
+      "acceptance": [
+        "measure.traced",
+        "measure.approved"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "understand",
+      "name": "現状を知る",
+      "phases": [
+        "process",
+        "baseline"
+      ]
+    },
+    {
+      "id": "decide",
+      "name": "改善案を選ぶ",
+      "phases": [
+        "compare",
+        "authorize"
+      ]
+    },
+    {
+      "id": "learn",
+      "name": "実績から学ぶ",
+      "phases": [
+        "measure"
+      ]
+    }
+  ],
+  "deliverables": [
+    {
+      "id": "process-map",
+      "name": "進め方",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "進め方",
+          "describe": "業務の対象、期待する改善、成果物を確かめる人、実行と測定の責任を書く。"
+        }
+      ]
+    },
+    {
+      "id": "baseline-record",
+      "name": "現状と根拠",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "現状と根拠",
+          "describe": "要素ごとの現状、入出力と例外、対象期間・母集団・分母、実測・推定・未確認を分けて書く。",
+          "item": "baseline-item"
+        }
+      ],
+      "uses": [
+        "process-map"
+      ]
+    },
+    {
+      "id": "comparison-record",
+      "name": "改善案の比較",
+      "form": "表",
+      "outline": [
+        {
+          "heading": "改善案の比較",
+          "describe": "現状の固定版を引用し、同じ対象・期間・分母で改善案の余力、回避可能な支出、追加運用費・一回投資、計算の前提を書く。",
+          "item": "comparison-item"
+        }
+      ],
+      "uses": [
+        "baseline-record"
+      ]
+    },
+    {
+      "id": "trial-plan",
+      "name": "採用と試行計画",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "採用と試行計画",
+          "describe": "採用する比較の固定版、担当、費用上限、試行期間、停止と復旧の条件、観測方法を書く。",
+          "item": "trial-item"
+        }
+      ],
+      "uses": [
+        "comparison-record"
+      ]
+    },
+    {
+      "id": "measurement-record",
+      "name": "実績と次の判断",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "実績と次の判断",
+          "describe": "承認済みの試行計画と基準の固定版を示し、対象期間・母集団・分母、実績と予測との差、限界、次の判断を書く。",
+          "item": "measurement-item"
+        }
+      ],
+      "uses": [
+        "trial-plan",
+        "baseline-record"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "baseline-item",
+      "name": "現状の測定",
+      "idForm": "BI-{nn}"
+    },
+    {
+      "id": "comparison-item",
+      "name": "改善案の比較",
+      "idForm": "BC-{nn}"
+    },
+    {
+      "id": "trial-item",
+      "name": "試行計画",
+      "idForm": "BT-{nn}"
+    },
+    {
+      "id": "measurement-item",
+      "name": "実績の測定",
+      "idForm": "BM-{nn}"
+    }
+  ],
+  "strictCites": true,
+  "rules": [
+    {
+      "id": "comparison-cites-baseline",
+      "type": "cites",
+      "from": "comparison-item",
+      "to": [
+        "baseline-item"
+      ],
+      "min": 1
+    },
+    {
+      "id": "trial-cites-comparison",
+      "type": "cites",
+      "from": "trial-item",
+      "to": [
+        "comparison-item"
+      ],
+      "min": 1
+    },
+    {
+      "id": "measurement-cites-trial",
+      "type": "cites",
+      "from": "measurement-item",
+      "to": [
+        "trial-item"
+      ],
+      "min": 1
+    },
+    {
+      "id": "measurement-cites-baseline",
+      "type": "cites",
+      "from": "measurement-item",
+      "to": [
+        "baseline-item"
+      ],
+      "min": 1
+    }
+  ],
+  "roles": [
+    {
+      "id": "process-owner",
+      "name": "業務責任者"
+    },
+    {
+      "id": "improvement-lead",
+      "name": "改善担当"
+    },
+    {
+      "id": "approver",
+      "name": "試行の承認者"
+    },
+    {
+      "id": "measurement-owner",
+      "name": "計測責任者"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "process.approved",
+      "text": "業務責任者が対象、評価の出口、関係者と判断の役割を確認している。",
+      "checkedBy": "人",
+      "target": "process-map",
+      "approvers": {
+        "roles": [
+          "process-owner"
+        ],
+        "count": 1
+      }
+    },
+    {
+      "id": "baseline.approved",
+      "text": "対象ケース集合、測定期間、分母と出典が明記され、観測・推定・未確認が分かれている。",
+      "checkedBy": "人",
+      "target": "baseline-record",
+      "approvers": {
+        "roles": [
+          "process-owner"
+        ],
+        "count": 1
+      }
+    },
+    {
+      "id": "compare.traced",
+      "text": "各改善案が確かめた現状の固定版を引用している。",
+      "checkedBy": "AI",
+      "target": "comparison-record",
+      "rules": [
+        "comparison-cites-baseline"
+      ]
+    },
+    {
+      "id": "compare.approved",
+      "text": "同じ対象、期間、分母での比較、工数余力と回避可能な支出の区別、追加運用費・投資の計上と出典を確認している。",
+      "checkedBy": "人",
+      "target": "comparison-record",
+      "approvers": {
+        "roles": [
+          "improvement-lead"
+        ],
+        "count": 1
+      }
+    },
+    {
+      "id": "authorize.traced",
+      "text": "試行計画が採用候補の比較の固定版を引用している。",
+      "checkedBy": "AI",
+      "target": "trial-plan",
+      "rules": [
+        "trial-cites-comparison"
+      ]
+    },
+    {
+      "id": "authorize.approved",
+      "text": "承認者が比較根拠、費用上限、開始と停止の条件、担当、復旧、対象期間と評価方法を確認して試行を承認している。",
+      "checkedBy": "人",
+      "target": "trial-plan",
+      "approvers": {
+        "roles": [
+          "approver"
+        ],
+        "count": 1
+      }
+    },
+    {
+      "id": "measure.traced",
+      "text": "各計測記録が承認済み試行計画と基準値の固定版を引用している。",
+      "checkedBy": "AI",
+      "target": "measurement-record",
+      "rules": [
+        "measurement-cites-trial",
+        "measurement-cites-baseline"
+      ]
+    },
+    {
+      "id": "measure.approved",
+      "text": "計測責任者が期間、ケース集合・分母、測定の差異と限界を確認している。実績差を施策の因果効果と混同せず、継続・修正・停止の判断と根拠を記録している。",
+      "checkedBy": "人",
+      "target": "measurement-record",
+      "approvers": {
+        "roles": [
+          "measurement-owner"
+        ],
+        "count": 1
+      }
+    }
+  ]
+}

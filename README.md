@@ -41,6 +41,8 @@
 
 起きた・起こり得る故障の原因解析と対策向けには `definitions/failure-analysis.json` の **`failure-analysis@1.2.0`** を収録しています。要因分析（特性要因図）・FMEA・FTA の項目を別の意味と ID のまま引用でつなぎ、対策と確認まで進める進め方は [利用ガイド](docs/failure-analysis.md) を参照してください。
 
+既存業務の計測・改善案の比較・試行の承認・実績確認には、`definitions/business-process-improvement.json` の **`business-process-improvement@1.0.0`** を収録しています。[利用ガイド](docs/business-process-improvement.md)を参照してください。
+
 ひとつの題材を編集する新しい Editor を、Editor のテンプレートから作って Host に取り込むまでには `definitions/editor-development.json` の **`editor-development@1.5.0`** を収録しています。目的と範囲・データ形式・操作・画面を決めてから実装・試験の対応・package の取り込みへ進める進め方は [利用ガイド](docs/editor-development.md) を参照してください。画面のある製品全体を作るときは software-product を使います。
 
 株式会社設立・事業開始向けには `definitions/japan-company-establishment.json` の **`japan-company-establishment@1.2.0`** を収録しています。適用範囲と利用上の区別は [利用ガイド](docs/japan-company-establishment.md) を参照してください。
