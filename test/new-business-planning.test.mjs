@@ -13,7 +13,7 @@ test('事業計画の定義は現行 schema で独立して使え、財務・リ
   for (const [id, roles, count] of [
     ['investment.finance-approved', ['finance-reviewer'], 1],
     ['investment.risk-approved', ['risk-reviewer'], 1],
-    ['investment.committee', ['finance-reviewer','risk-reviewer'], 2],
+    ['investment.committee', ['finance-reviewer','risk-reviewer'], 1],
     ['decision.approved', ['executive'], 1],
   ]) {
     const a = d.acceptance.find(x => x.id === id);
@@ -58,4 +58,16 @@ test('サブスクの合成期待値と固定した結果の引用を検査す�
   assert.ok(f.deliverables['presentation-deck'].items[0].cites.includes('CL-01@1'));
   claim.cites = ['CR-01@99','EX-01@1','SG-01@1','RK-01@1'];
   assert.ok(checkFixture(d, f).some(issue => issue.includes('CR-01@99')));
+});
+
+// 宣言上の最低人数と役割割当を確認する。Hostの本人性・承認証跡・追加統制の試験ではない。
+test('個人利用では一人に全役割を割り当てても各人の達成条件を満たせる', () => {
+  const def = read('../definitions/new-business-planning.json');
+  const personalRoles = new Set(def.roles.map(role => role.id));
+  for (const condition of def.acceptance.filter(entry => entry.checkedBy === '人')) {
+    assert.ok(condition.approvers, condition.id);
+    assert.equal(condition.approvers.count ?? 1, 1, condition.id);
+    assert.ok(condition.approvers.roles.some(role => personalRoles.has(role)), condition.id);
+  }
+  assert.deepEqual(check(def), []);
 });
