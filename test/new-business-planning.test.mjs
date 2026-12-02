@@ -8,7 +8,7 @@ test('事業計画の定義は現行 schema で独立して使え、財務・リ
   const d = read('../definitions/new-business-planning.json');
   assert.deepEqual(check(d), []);
   assert.equal(d.strictCites, true);
-  assert.deepEqual(d.deliverables.find(x => x.id === 'opportunity-map').view, {as:'table',items:'opportunity',columns:['name','状態','理由']});
+  assert.deepEqual(d.deliverables.find(x => x.id === 'opportunity-map').view, [{as:'table',items:'opportunity',columns:['name','状態','理由']},{as:'form',items:'branch',fields:['name','parent','kind']}]);
   assert.equal(d.deliverables.flatMap(x => [x.view ?? []].flat()).some(v => v.as === 'mindmap'), false);
   for (const [id, roles, count] of [
     ['investment.finance-approved', ['finance-reviewer'], 1],
@@ -45,6 +45,9 @@ test('サブスクの合成期待値と固定した結果の引用を検査す�
     return price * quantity - variableCost * quantity - fixedCost;
   }
   assert.equal(BigInt(result.値), calculate());
+  for (const id of ['AS-03','AS-04']) {
+    assert.ok(assumptions.get(id).理由 && assumptions.get(id).幅);
+  }
   const quantity = assumptions.get('AS-02');
   const prior = quantity.値;
   quantity.値 = (BigInt(prior) + 1n).toString();
