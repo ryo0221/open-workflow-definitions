@@ -14,7 +14,7 @@
 | `product-design-engineering/skeleton-watch.json` | product-design-engineering@1.1.0 | スケルトンの手巻き腕時計を詳細設計の出図まで。後の工程を理由つきで省き、購入品の図面・未設計の部品・試験で確かめる要求を網羅から除く |
 | `product-design-engineering/mid-engine-car.json` | product-design-engineering@1.1.0 | ミッドシップの2人乗りの外形を詳細設計まで。選ばなかった外装の方向、骨格と足回りの部品、確認用の乗員の形を理由つきで扱う |
 | `construction-planning/skytree.json` | construction-planning@1.1.0 | 634 m の電波塔の建設（東京スカイツリーを題材にした近似）。PaoBub の Project の項目と引用を写したもの。昇るタワークレーン・引き上げ・搬入、吊りの検査の記録。構造の確認を理由つきで省く。網羅の例外 1 件（制約で扱う条件） |
-| `business-process-improvement/expense-reimbursement.json` | business-process-improvement@1.0.0 | 架空の月次経費精算。現状の固定版、改善案の比較、試行計画、分母と期間が異なる観測を引用でつなぐ |
+| `business-process-improvement/expense-reimbursement.json` | business-process-improvement@1.0.0 | 架空の月次経費精算。現状の固定版、改善案の比較、試行計画・試行実施記録、分母と期間が異なる観測を引用でつなぐ |
 | `production-system-planning/small-line.json` | production-system-planning@1.1.0 | 架空の動力系の小さな組立ライン（9 資源・7 つながり）。手計算と極端な条件でのモデルの確認、現状・バッファ増・加工機増の 3 案と所見、わざと誤った制御の確認。網羅の例外 6 件（配置で扱う要件、流れの外の作業者、時間のデータの要らない資源、説明しない案） |
 | `vehicle-styling/sho.json` | vehicle-styling@1.1.0 | 独自の2座ミッドシップ「翔」の外観（Editor Platform の CAD で描いた記録から写したもの）。3案から1案を選び、比率をベルトラインで直した版、面の波を線図へ戻して直した記録、配色3案から紅を選ぶ判断。網羅の例外 2 件（測りの無い目安） |
 | `editor-development/card-editor.json` | editor-development@1.5.0 | Editor のテンプレートが最初から持つカードの Editor を、目的・形式・操作・画面・試験・取り込みの項目で書き直したもの。網羅の例外 2 件（データを変えない保存と再読込、しないと決めた共同編集） |
