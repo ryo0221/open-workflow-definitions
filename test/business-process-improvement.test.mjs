@@ -98,6 +98,8 @@ test('計画と試行実施記録の網羅は一般 checker でも省略不可',
   const execution = sample.deliverables['trial-record'].items[0];
   sample.deliverables['trial-record'].items.push({...execution, id:'BE-02'});
   assert.ok(checkFixture(def, sample).some(issue => issue.includes('BE-02') && issue.includes('execution-covered-by-measurement')));
+  assert.ok(def.acceptance.find(a => a.id === 'trial.traced').rules.includes('trial-covered-by-execution'));
+  assert.ok(def.acceptance.find(a => a.id === 'measure.traced').rules.includes('execution-covered-by-measurement'));
   for (const id of ['trial-covered-by-execution','execution-covered-by-measurement']) {
     const rule = def.rules.find(r => r.id === id);
     assert.equal(rule.type, 'covered');
