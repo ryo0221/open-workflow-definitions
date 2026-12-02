@@ -17,6 +17,8 @@
 
 ## 利用方法
 
+新規事業の企画には `definitions/new-business-planning.json` の **`new-business-planning@1.0.0`** を収録しています。機会、仮説、収支、投資判断、説明資料と経営判断の進め方は [利用ガイド](docs/new-business-planning.md) を参照してください。
+
 個々のワークフローは、共通のデータ形式で `definitions/<id>.json` に定義します。
 現在は、ソフトウェア開発向けの定義例として `definitions/software-product.json` の **`software-product@1.8.0`** を収録しています。
 利用する定義ファイルと `schema/definition.schema.json` を任意のAIに渡すか、独自ツールからJSONとして読み込んで利用できます。
