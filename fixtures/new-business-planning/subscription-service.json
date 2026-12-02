@@ -1,0 +1,345 @@
+{
+  "fixture": 1,
+  "id": "subscription-service",
+  "title": "架空の法人向け業務支援サブスク事業",
+  "purpose": "月次収支の確定版と固定引用を経営判断につなぐ小規模合成例",
+  "definition": {
+    "id": "new-business-planning",
+    "version": "1.0.0"
+  },
+  "deliverables": {
+    "process-map": {
+      "items": [
+        {
+          "version": 1,
+          "id": "ND-01",
+          "name": "法人向けサービス企画",
+          "kind": "仕事",
+          "by": "企画"
+        },
+        {
+          "version": 1,
+          "id": "ND-02",
+          "name": "収支と投資承認",
+          "parent": "ND-01",
+          "kind": "判断",
+          "by": "財務・法務",
+          "cites": [
+            "ND-01@1"
+          ]
+        }
+      ]
+    },
+    "opportunity-map": {
+      "items": [
+        {
+          "version": 1,
+          "id": "BR-001",
+          "name": "経費精算の負担",
+          "kind": "課題"
+        },
+        {
+          "version": 1,
+          "id": "OP-01",
+          "name": "領収書読み取り支援",
+          "cites": [
+            "BR-001@1"
+          ],
+          "状態": "採用候補",
+          "理由": "合成顧客の照合作業負担を仮説として検証する"
+        }
+      ]
+    },
+    "hypotheses": {
+      "items": [
+        {
+          "version": 1,
+          "id": "HY-01",
+          "name": "法人が月額で業務支援を購入する",
+          "cites": [
+            "OP-01@1"
+          ],
+          "顧客": "中小法人",
+          "課題": "照合作業",
+          "価値": "時間削減",
+          "状態": "合成仮説"
+        }
+      ]
+    },
+    "market-research": {
+      "items": [
+        {
+          "version": 1,
+          "id": "MF-01",
+          "name": "初期顧客想定",
+          "kind": "仮定",
+          "値": "100",
+          "単位": "社",
+          "理由": "合成事業計画",
+          "cites": [
+            "HY-01@1"
+          ]
+        },
+        {
+          "version": 1,
+          "id": "CU-01",
+          "name": "合成顧客ヒアリング",
+          "結果": "分からない",
+          "cites": [
+            "HY-01@1"
+          ]
+        },
+        {
+          "version": 1,
+          "id": "CP-01",
+          "name": "手動照合",
+          "cites": [
+            "HY-01@1"
+          ]
+        }
+      ]
+    },
+    "business-model-map": {
+      "items": [
+        {
+          "version": 1,
+          "id": "DM-01",
+          "name": "法人向けサービス"
+        },
+        {
+          "version": 1,
+          "id": "AC-01",
+          "name": "提供会社",
+          "kind": "提供者",
+          "in": "DM-01"
+        },
+        {
+          "version": 1,
+          "id": "AC-02",
+          "name": "契約法人",
+          "kind": "顧客",
+          "in": "DM-01",
+          "cites": [
+            "HY-01@1",
+            "CU-01@1"
+          ]
+        },
+        {
+          "version": 1,
+          "id": "VF-01",
+          "name": "月額利用料",
+          "kind": "お金",
+          "from": "AC-02",
+          "to": "AC-01",
+          "cites": [
+            "AC-02@1",
+            "AC-01@1"
+          ]
+        }
+      ]
+    },
+    "execution-plan": {
+      "items": [
+        {
+          "version": 1,
+          "id": "SI-01",
+          "name": "サービス運用",
+          "cites": [
+            "AC-01@1"
+          ]
+        },
+        {
+          "version": 1,
+          "id": "MS-01",
+          "name": "試験提供開始",
+          "start": "2026-06-01",
+          "end": "2026-06-30",
+          "担当": "運用責任者",
+          "cites": [
+            "SI-01@1"
+          ]
+        }
+      ]
+    },
+    "business-case-model": {
+      "items": [
+        {
+          "version": 1,
+          "id": "AS-01",
+          "name": "月額単価",
+          "kind": "仮定",
+          "値": "5000",
+          "単位": "JPY/社",
+          "cites": [
+            "VF-01@1"
+          ]
+        },
+        {
+          "version": 1,
+          "id": "AS-02",
+          "name": "契約数",
+          "kind": "仮定",
+          "値": "100",
+          "単位": "社",
+          "cites": [
+            "MF-01@1"
+          ]
+        },
+        {
+          "version": 1,
+          "id": "AS-03",
+          "name": "変動費単価",
+          "kind": "仮定",
+          "値": "1000",
+          "単位": "JPY/社",
+          "理由": "合成事業の契約ごとの運用費の仮定。実測ではない。",
+          "幅": "800〜1200 JPY/社"
+        },
+        {
+          "version": 1,
+          "id": "AS-04",
+          "name": "固定費",
+          "kind": "仮定",
+          "値": "300000",
+          "単位": "JPY/月",
+          "理由": "合成事業の月次人件費・共通運用費の仮定。実測ではない。",
+          "幅": "250000〜350000 JPY/月"
+        },
+        {
+          "version": 1,
+          "id": "SN-01",
+          "name": "基準予測",
+          "cites": [
+            "AS-01@1",
+            "AS-02@1",
+            "AS-03@1",
+            "AS-04@1"
+          ]
+        },
+        {
+          "version": 1,
+          "id": "CR-01",
+          "name": "6月の営業利益",
+          "kind": "計算",
+          "periodKey": "2026-06",
+          "metricId": "operatingProfit",
+          "値": "100000",
+          "単位": "JPY",
+          "式": "5000*100-1000*100-300000",
+          "runId": "synthetic-subscription-base",
+          "note": "合成期待値。実際のrun・basis・receipt・承認はHostの統合受入で作る。",
+          "cites": [
+            "SN-01@1"
+          ]
+        }
+      ]
+    },
+    "risk-register": {
+      "items": [
+        {
+          "version": 1,
+          "id": "RK-01",
+          "name": "契約数の未達",
+          "category": "市場",
+          "cites": [
+            "AS-02@1"
+          ]
+        }
+      ]
+    },
+    "investment-decision": {
+      "items": [
+        {
+          "version": 1,
+          "id": "SG-01",
+          "name": "試験提供の投資判断",
+          "cites": [
+            "CR-01@1",
+            "MS-01@1"
+          ]
+        },
+        {
+          "version": 1,
+          "id": "KP-01",
+          "name": "月間契約数",
+          "cites": [
+            "AS-02@1"
+          ]
+        },
+        {
+          "version": 1,
+          "id": "EX-01",
+          "name": "75社未満なら見直す",
+          "cites": [
+            "KP-01@1",
+            "RK-01@1"
+          ]
+        }
+      ]
+    },
+    "business-plan": {
+      "items": [
+        {
+          "version": 1,
+          "id": "CL-01",
+          "name": "基準予測の6月利益は10万円、75社未満で見直す",
+          "cites": [
+            "CR-01@1",
+            "EX-01@1",
+            "SG-01@1",
+            "RK-01@1"
+          ]
+        }
+      ]
+    },
+    "presentation-deck": {
+      "items": [
+        {
+          "version": 1,
+          "id": "SL-01",
+          "name": "収支と見直し条件",
+          "cites": [
+            "CL-01@1"
+          ]
+        },
+        {
+          "version": 1,
+          "id": "QA-01",
+          "name": "契約数が足りない場合",
+          "cites": [
+            "CL-01@1",
+            "RK-01@1"
+          ]
+        }
+      ]
+    },
+    "decision-record": {
+      "items": [
+        {
+          "version": 1,
+          "id": "DC-01",
+          "name": "試験提供の判断候補（承認未実施）",
+          "cites": [
+            "SL-01@1",
+            "EX-01@1",
+            "SG-01@1"
+          ]
+        }
+      ]
+    },
+    "learning-notes": {
+      "items": [
+        {
+          "version": 1,
+          "id": "LN-01",
+          "name": "前提の確認が必要",
+          "cites": [
+            "AS-02@1",
+            "DC-01@1"
+          ]
+        }
+      ]
+    }
+  },
+  "exceptions": []
+}
