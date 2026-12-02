@@ -2,7 +2,7 @@
 
 関連 [#35](https://github.com/ryo0221/open-workflow-definitions/issues/35)、[#33](https://github.com/ryo0221/open-workflow-definitions/pull/33)、[#34](https://github.com/ryo0221/open-workflow-definitions/pull/34)、[#36](https://github.com/ryo0221/open-workflow-definitions/pull/36)（初版）、[PaoBub #892](https://github.com/ryo0221/paobub/issues/892)。基準 main 4b955737。
 
-これは設計の提案。schema・checker・定義・生成物はまだ変えない。新しい欄はまだ使えない。§10 の判断 D1–D7 が決まり、独立レビューを経てから S1（§9）に入る。
+これは設計。schema・checker・定義・生成物はまだ変えない。新しい欄はまだ使えない。§10 の判断 D1–D7 は独立レビューを経て、2026-12-02 に Ryo がすべて推奨案で採用した。次は S1（§9）。
 
 改訂 2 で変えたこと（独立レビューの 11 件も反映済み）（#36 のレビュー pullrequestreview-6160833023 への対応）：
 
@@ -345,7 +345,7 @@ PaoBub での主な変更点（S3 の Issue の候補）：
 - H5：分離の判定（今の二部マッチングを、条件をまたいだ自然人の重なりの禁止に広げる）
 - H6：再評価（§6.5）と、方針を変える権限の制御（AI の道具に方針を変える口を作らない）
 
-## 10. 判断が要る事項（レビュー対象）
+## 10. 判断（2026-12-02 すべて推奨案で採用）
 
 | ID | 事項 | 選択肢 | 推奨 |
 |---|---|---|---|
