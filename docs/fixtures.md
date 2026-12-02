@@ -19,8 +19,8 @@
 | `vehicle-styling/sho.json` | vehicle-styling@1.1.0 | 独自の2座ミッドシップ「翔」の外観（Editor Platform の CAD で描いた記録から写したもの）。3案から1案を選び、比率をベルトラインで直した版、面の波を線図へ戻して直した記録、配色3案から紅を選ぶ判断。網羅の例外 2 件（測りの無い目安） |
 | `editor-development/card-editor.json` | editor-development@1.5.0 | Editor のテンプレートが最初から持つカードの Editor を、目的・形式・操作・画面・試験・取り込みの項目で書き直したもの。網羅の例外 2 件（データを変えない保存と再読込、しないと決めた共同編集） |
 | `failure-analysis/kettle-shutoff.json` | failure-analysis@1.2.0 | 架空の電気ケトルで沸騰後に電源が切れない問題を、要因分析・FMEA・FTA と対策まで。確認済み・仮説・除外の原因の候補、候補を経ない故障原因。網羅の例外 2 件（対策しない故障原因、実施中の対策）
-| `new-business-planning/ev-circular.json` | new-business-planning@1.0.0 | 架空のEV循環事業の企画 |
-| `new-business-planning/subscription-service.json` | new-business-planning@1.0.0 | 法人サブスクの月次収支と投資判断の合成例 |
+| `new-business-planning/ev-circular.json` | new-business-planning@1.1.0 | 架空のEV循環事業の企画 |
+| `new-business-planning/subscription-service.json` | new-business-planning@1.1.0 | 法人サブスクの月次収支と投資判断の合成例 |
 
 ## 形
 

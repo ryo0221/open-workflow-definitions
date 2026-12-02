@@ -1,5 +1,5 @@
 // 作品の見本（fixture）を、その定義の項目・引用・網羅の規則に照らして検査する。
-// 確かめるのは AI が確かめる構造の条件（ID の形・置き場・引用切れ・引用の向き・最低数・網羅・固定した版）だけ。
+// 確かめるのは AI が確かめる構造の条件（ID の形・置き場・引用切れ・引用の向き・最低数・網羅・固定した版・マインドマップの親）だけ。
 // 作品の出来や、人が確かめる達成条件は確かめない。道具の保存形式やファイル配置とは別の、道具に依らない形。
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -57,7 +57,8 @@ export function checkFixture(def, fx) {
   // 成果物：定義のすべての成果物について、項目・覚え書き・省いた理由のどれかを書く
   const D = new Set((def.deliverables ?? []).map((d) => d.id));
   for (const id of Object.keys(entries)) need(D.has(id), `成果物 ${id} は定義に無い`);
-  const items = new Map();
+  // items は検査が求めた項目の種類を kind に持つ。見本の欄そのもの（欄 kind を含む）は raw から読む
+  const items = new Map(), raw = new Map();
   for (const d of def.deliverables ?? []) {
     const e = entries[d.id];
     if (!e || typeof e !== 'object') { problems.push(`成果物 ${d.id} が無い（省くなら skipped に理由を書く）`); continue; }
@@ -80,6 +81,28 @@ export function checkFixture(def, fx) {
       need(it.version === undefined || (Number.isInteger(it.version) && it.version >= 1), `${it.id}: version は 1 以上の整数`);
       need(it.cites === undefined || Array.isArray(it.cites), `${it.id}: cites は配列`);
       items.set(it.id, { ...it, kind });
+      raw.set(it.id, it);
+    }
+  }
+
+  // マインドマップの見せ方：親の欄は、同じ種類の実在する項目の ID そのもの（版を付けない）。無ければ根。
+  // 自分や子孫を親にしない。親子は引用と別に持ち、引用の規則・網羅の規則には数えない
+  const parentField = new Map();
+  for (const d of def.deliverables ?? []) {
+    for (const v of [d.view ?? []].flat().filter((v) => v?.as === 'mindmap' && typeof v.parent === 'string' && typeof v.items === 'string')) {
+      parentField.set(v.items, v.parent);
+      for (const it of [...items.values()].filter((x) => x.kind === v.items)) {
+        const p = raw.get(it.id)[v.parent];
+        if (p === undefined) continue;
+        const to = typeof p === 'string' ? items.get(p) : undefined;
+        if (!to) { problems.push(`${it.id}: 欄 ${v.parent} の ${typeof p === 'string' ? p : JSON.stringify(p)} は ${v.items} の項目の ID でない`); continue; }
+        if (to.kind !== v.items) { problems.push(`${it.id}: 欄 ${v.parent} の ${p} は ${to.kind}（親は同じ ${v.items}）`); continue; }
+        const seen = new Set([it.id]);
+        for (let cur = to; cur; cur = typeof raw.get(cur.id)[v.parent] === 'string' ? items.get(raw.get(cur.id)[v.parent]) : undefined) {
+          if (seen.has(cur.id)) { problems.push(`${it.id}: 欄 ${v.parent} の親をたどると循環している`); break; }
+          seen.add(cur.id);
+        }
+      }
     }
   }
 
@@ -124,7 +147,7 @@ export function checkFixture(def, fx) {
     }
     // 文章の欄に書いた ID も引用切れを確かめる
     for (const [k, val] of Object.entries(it)) {
-      if (ITEM.includes(k) || REF_FIELDS.includes(k) || k === 'kind') continue;
+      if (ITEM.includes(k) || REF_FIELDS.includes(k) || k === 'kind' || parentField.get(it.kind) === k) continue;
       for (const s of [val].flat().filter((x) => typeof x === 'string')) for (const id of s.match(REF) ?? []) {
         if (kindOfId(id)) need(items.has(id), `${it.id}: 欄 ${k} の ${id} が無い`);
       }

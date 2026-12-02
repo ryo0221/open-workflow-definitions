@@ -5,7 +5,7 @@
   "purpose": "月次収支の確定版と固定引用を経営判断につなぐ小規模合成例",
   "definition": {
     "id": "new-business-planning",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "deliverables": {
     "process-map": {
