@@ -43,6 +43,7 @@
       ],
       "acceptance": [
         "compare.traced",
+        "compare.prepared",
         "compare.approved"
       ]
     },
@@ -73,6 +74,7 @@
       ],
       "acceptance": [
         "trial.traced",
+        "trial.recorded",
         "trial.approved"
       ]
     },
@@ -291,6 +293,22 @@
         "baseline-item"
       ],
       "min": 1
+    },
+    {
+      "id": "trial-covered-by-execution",
+      "type": "covered",
+      "of": "trial-item",
+      "by": [
+        "execution-item"
+      ]
+    },
+    {
+      "id": "execution-covered-by-measurement",
+      "type": "covered",
+      "of": "execution-item",
+      "by": [
+        "measurement-item"
+      ]
     }
   ],
   "roles": [
@@ -318,7 +336,7 @@
   "acceptance": [
     {
       "id": "process.approved",
-      "text": "業務責任者が対象、評価の出口、関係者と判断の役割を確認している。",
+      "text": "業務責任者が対象、評価の出口、関係者と判断の役割を確認している。 比較作成者と比較承認者、実施者と実施記録の承認者を別の自然人として割り当てる。兼務の場合も自己承認を認めない。",
       "checkedBy": "人",
       "target": "process-map",
       "approvers": {
@@ -351,12 +369,12 @@
     },
     {
       "id": "compare.approved",
-      "text": "同じ対象、期間、分母での比較、工数余力と回避可能な支出の区別、追加運用費・投資の計上と出典を確認している。",
+      "text": "改善案を作成した人とは別の業務責任者が、同じ対象、期間、分母での比較、工数余力と回避可能な支出の区別、追加運用費・投資の計上と出典を確認している。",
       "checkedBy": "人",
       "target": "comparison-record",
       "approvers": {
         "roles": [
-          "improvement-lead"
+          "process-owner"
         ],
         "count": 1
       }
@@ -393,25 +411,27 @@
     },
     {
       "id": "trial.approved",
-      "text": "試行実施責任者が開始前の承認版と範囲、担当、実施期間・構成版、逸脱・中止・復旧、観測記録を確認している。未承認の実行を認めず、変更・再開は再承認後に行う。中止・未実施の場合は理由と状態を記録する。",
+      "text": "実施者とは別の試行承認者が開始前の承認版と範囲、担当、実施期間・構成版、逸脱・中止・復旧、観測記録を確認している。未承認の実行を認めず、変更・再開は再承認後に行う。中止・未実施の場合は理由と状態を記録する。",
       "checkedBy": "人",
       "target": "trial-record",
       "approvers": {
         "roles": [
-          "trial-owner"
+          "approver"
         ],
         "count": 1
       }
     },
     {
       "id": "measure.traced",
-      "text": "各計測記録が確定した試行実施記録、同じ承認済み試行計画と基準の固定版を引用し、観測の対象が対応している。",
+      "text": "各計測記録が確定した試行実施記録、同じ承認済み試行計画と基準の固定版を引用し、観測の対象が対応している。 すべての承認済み計画に実施・中止・未実施の記録があり、すべての実施記録を測定・判断で扱う。",
       "checkedBy": "AI",
       "target": "measurement-record",
       "rules": [
         "measurement-cites-execution",
         "measurement-cites-trial",
-        "measurement-cites-baseline"
+        "measurement-cites-baseline",
+        "trial-covered-by-execution",
+        "execution-covered-by-measurement"
       ]
     },
     {
@@ -434,6 +454,30 @@
       "approvers": {
         "roles": [
           "process-owner"
+        ],
+        "count": 1
+      }
+    },
+    {
+      "id": "compare.prepared",
+      "text": "改善担当が比較の条件・根拠・不確実性を記録し、独立レビューに提出したことを確認する。これは採否の承認ではない。",
+      "checkedBy": "人",
+      "target": "comparison-record",
+      "approvers": {
+        "roles": [
+          "improvement-lead"
+        ],
+        "count": 1
+      }
+    },
+    {
+      "id": "trial.recorded",
+      "text": "試行実施責任者が実施・中止・未実施の状態とログ・逸脱を記録し、独立確認に提出したことを確認する。これは実施記録の独立承認ではない。",
+      "checkedBy": "人",
+      "target": "trial-record",
+      "approvers": {
+        "roles": [
+          "trial-owner"
         ],
         "count": 1
       }
