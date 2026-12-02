@@ -160,3 +160,19 @@ test('枝の付け替え・追加・削除で、残る項目の ID と中身は�
   const g = ev(); g.deliverables['process-map'].items = g.deliverables['process-map'].items.filter(x => x.id !== 'ND-06');
   assert.ok(checkFixture(d, g).some(m => m.startsWith('ND-07:') && m.includes('欄 parent')));
 });
+test('親の欄の名前が kind でも、見本の欄の値を読む（検査が求めた項目の種類と混ぜない）', () => {
+  const d = read('../definitions/new-business-planning.json');
+  const pm = d.deliverables.find(x => x.id === 'process-map');
+  pm.view[0] = { ...pm.view[0], parent: 'kind' };
+  assert.deepEqual(check(d), []);
+  const f = ev();
+  for (const it of f.deliverables['process-map'].items) {
+    if (it.parent === undefined) delete it.kind; else it.kind = it.parent;
+    delete it.parent;
+  }
+  assert.deepEqual(checkFixture(d, f), []);
+  at(f, 'ND-02').kind = 'ND-02';
+  assert.ok(checkFixture(d, f).some(m => m.startsWith('ND-02:') && m.includes('循環')));
+  at(f, 'ND-02').kind = 'HY-01';
+  assert.ok(checkFixture(d, f).some(m => m.includes('親は同じ need')));
+});
