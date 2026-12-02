@@ -17,7 +17,7 @@
 
 ## 利用方法
 
-新規事業の企画には `definitions/new-business-planning.json` の **`new-business-planning@1.0.0`** を収録しています。機会、仮説、収支、投資判断、説明資料と経営判断の進め方は [利用ガイド](docs/new-business-planning.md) を参照してください。
+新規事業の企画には `definitions/new-business-planning.json` の **`new-business-planning@1.1.0`** を収録しています。機会、仮説、収支、投資判断、説明資料と経営判断の進め方は [利用ガイド](docs/new-business-planning.md) を参照してください。
 
 個々のワークフローは、共通のデータ形式で `definitions/<id>.json` に定義します。
 現在は、ソフトウェア開発向けの定義例として `definitions/software-product.json` の **`software-product@1.8.0`** を収録しています。
@@ -62,7 +62,7 @@
 定義
 ├─ phases        工程。順（after）・目的・作る成果物・達成条件・アイコン（icon。任意）
 ├─ sections      工程のまとまり。既定の分け方で、使う側が変えてよい。アイコン（icon。任意）
-├─ deliverables  成果物。形（文書・表・図・画面・コードなど）と、見出しの並び（outline）、見せ方（view。任意。図・カンバン・タイムライン・カレンダー・表・フォーム・マトリクス）
+├─ deliverables  成果物。形（文書・表・図・画面・コードなど）と、見出しの並び（outline）、見せ方（view。任意。図・カンバン・タイムライン・カレンダー・表・フォーム・マトリクス・マインドマップ）
 ├─ items         ID を持つ項目の種類と、ID の形
 ├─ rules         引用の規則（cites）と網羅の規則（covered）
 ├─ roles         役割。人の条件を確かめる立場（任意。人の名前は書かない）
@@ -100,7 +100,7 @@
 
 ### 成果物の見せ方（view）
 
-成果物の `view` は、その成果物の項目をどう見せるかを決める（任意）。図（`as: "graph"`）・カンバン（`as: "kanban"`）・タイムライン（`as: "timeline"`）・カレンダー（`as: "calendar"`）・表（`as: "table"`）・フォーム（`as: "form"`）・マトリクス（`as: "matrix"`）を 1 つ書くか、配列で幾つでも書く（`as` ごとに 1 つまで）。道具は見せ方ごとに見え方を出し（利用側のエディタでタブ表示するなど）、最初の見せ方で開く。
+成果物の `view` は、その成果物の項目をどう見せるかを決める（任意）。図（`as: "graph"`）・カンバン（`as: "kanban"`）・タイムライン（`as: "timeline"`）・カレンダー（`as: "calendar"`）・表（`as: "table"`）・フォーム（`as: "form"`）・マトリクス（`as: "matrix"`）・マインドマップ（`as: "mindmap"`）を 1 つ書くか、配列で幾つでも書く（`as` ごとに 1 つまで）。道具は見せ方ごとに見え方を出し（利用側のエディタでタブ表示するなど）、最初の見せ方で開く。
 
 図は、成果物の JSON の、項目の種類ごとの配列を、点（`nodes`）・線（`edges`）・枠（`sections`）のどれで描くかを、項目の種類の ID で書く。1 つの種類は、どれか 1 つにだけ置く。
 
@@ -159,6 +159,23 @@
 "view": { "as": "matrix", "rows": "test", "columns": "criterion" }
 ```
 
+マインドマップは、1 つの項目の種類（`items`）を、欄 `parent` に書いた親の項目の ID でつないだ木にして、中心から枝で広げる。中心は成果物そのもので、親の無い項目が中心のすぐ外の枝になる。`layout`（`radial`・`right`・`tree`）で広げ方を、`colorBy`・`colors` で枝の色を決められる。
+
+- **点の識別は項目の ID。** 枝を別の親へ動かすと欄 `parent` の値だけが変わり、ID と他の欄は変わらない。枝を足すと新しい ID の項目が増え、消した ID は使い回さない。子のある枝を消すときは、子を別の親に付け替える。
+- **親子の正本は欄 `parent` だけ。** 親は同じ種類の実在する項目の ID そのもの（版を付けない）で、自分や子孫は親にできない。欄が無ければ根の枝。
+- **場所は見え方だけ。** 枝の場所・兄弟の並び・広げ方は、工程の順や依存、項目の関係を表さない。
+- **親子は引用ではない。** 親子は引用の規則・網羅の規則に数えない。親の枝を引用にもしたいときは、引用は引用として別に書く。親の欄に `id`・`name`・`version`・`cites` や `colorBy` の欄は使えない。
+- **同じ項目を幾つもの見せ方で編集する。** 表・フォームとマインドマップを同じ項目の種類に置けば、どれで書いても同じ項目の同じ欄に書き戻す。
+
+例（要る仕事の洗い出し：親の枝でつなぎ、枝を足した役割ごとに色を変え、表でも見る）：
+
+```json
+"view": [
+  { "as": "mindmap", "items": "need", "parent": "parent", "layout": "radial", "colorBy": "by" },
+  { "as": "table", "items": "need", "columns": ["name", "parent", "kind", "by"] }
+]
+```
+
 ## 項目と引用
 
 成果物の中の一つ一つ（ストーリー・受入条件・画面・遷移など）は、ID を持つ項目になる。見出しの `item` が、その見出しの下の一つ一つをどの種類の項目にするかを決める。
@@ -196,6 +213,7 @@ ID の重なり、存在しない参照、工程の順の循環、成果物や�
 | japan-company-establishment@1.0.0（12工程・13成果物） | [定義](archive/bf5dfa49/definitions/japan-company-establishment.json) | `bf5dfa49b83547b6d3277e78f621be7cdf4e084e97072d0e76cb80bbc63995f8` |
 | fiction-novel@1.1.0 | [定義](archive/bedb11dd/definitions/fiction-novel.json) | `bedb11ddc03df78174e42bd0a19804db590b48778a116208a3ab21425ac9d80e` |
 | fiction-manga@1.0.0 | [定義](archive/f5d6c93b/definitions/fiction-manga.json) | `f5d6c93bdd22ac327ede713d69613f66a3ad30e1e4c2c4d9d48aeda06ea956ba` |
+| new-business-planning@1.0.0 | [定義](archive/b6296667/definitions/new-business-planning.json) | `b629666744f9b0f46a654eb5711a7097d192dbe3dca06c9c55e86b0d9bc85821` |
 
 設立定義の現行版は16工程・19成果物で、旧版と同じ `1.0.0` を宣言しています。既存案件は固定したハッシュで版を選びます。
 
@@ -210,7 +228,7 @@ const problems = check(definition);
 
 CLIの `npm run check` もこの関数を呼びます。schemaの生成検査器は配布物に含め、利用側に別のschema実装や実行時コード生成を要求しません。schema変更時は `npm run schema:build`、生成物の一致確認は `npm run schema:check`、契約試験は `npm test` を実行してください。生成検査器のビルドにのみ開発依存を使用します。
 
-この検査は道具に依らない宣言を検証します。7種のviewは定義として認め、実際の表示・編集・保存・AI提案の可否はHostが別に検査します。Editorの指定、出力形式の選択、実ファイル・列・版との対応、作品ごとのAI方針値を定義へ追加しません。`editor` / `exports` 等の未知の宣言欄は拒否します。
+この検査は道具に依らない宣言を検証します。8種のviewは定義として認め、実際の表示・編集・保存・AI提案の可否はHostが別に検査します。Editorの指定、出力形式の選択、実ファイル・列・版との対応、作品ごとのAI方針値を定義へ追加しません。`editor` / `exports` 等の未知の宣言欄は拒否します。
 
 ## 公開版の範囲と注意
 

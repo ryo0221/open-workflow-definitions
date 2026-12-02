@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "new-business-planning",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "title": "新規事業の企画",
   "purpose": "会社の新規事業を、要る仕事の洗い出しから、機会の探索・仮説・市場と顧客・事業モデル・実行の計画・収支・リスク・投資の判断を経て、事業計画書と説明の資料にまとめ、経営の判断を受ける。数字は種類と出典を分けて持ち、説明の資料の数字から前提と出典までたどれる形にする。題材・手法・道具・出力形式は利用側が決める。",
   "phases": [
@@ -297,16 +297,25 @@
         }
       ],
       "uses": [],
-      "view": {
-        "as": "table",
-        "items": "need",
-        "columns": [
-          "name",
-          "parent",
-          "kind",
-          "by"
-        ]
-      }
+      "view": [
+        {
+          "as": "mindmap",
+          "items": "need",
+          "parent": "parent",
+          "layout": "radial",
+          "colorBy": "by"
+        },
+        {
+          "as": "table",
+          "items": "need",
+          "columns": [
+            "name",
+            "parent",
+            "kind",
+            "by"
+          ]
+        }
+      ]
     },
     {
       "id": "opportunity-map",
@@ -336,6 +345,13 @@
             "状態",
             "理由"
           ]
+        },
+        {
+          "as": "mindmap",
+          "items": "branch",
+          "parent": "parent",
+          "layout": "right",
+          "colorBy": "kind"
         },
         {
           "as": "form",

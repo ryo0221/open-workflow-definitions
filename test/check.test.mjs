@@ -51,6 +51,7 @@ test('archived definitions retain their pinned bytes, identity and version', () 
     ['japan-company-establishment', '1.0.0', 'bf5dfa49b83547b6d3277e78f621be7cdf4e084e97072d0e76cb80bbc63995f8'],
     ['fiction-novel', '1.1.0', 'bedb11ddc03df78174e42bd0a19804db590b48778a116208a3ab21425ac9d80e'],
     ['fiction-manga', '1.0.0', 'f5d6c93bdd22ac327ede713d69613f66a3ad30e1e4c2c4d9d48aeda06ea956ba'],
+    ['new-business-planning', '1.0.0', 'b629666744f9b0f46a654eb5711a7097d192dbe3dca06c9c55e86b0d9bc85821'],
   ]) {
     const bytes = readFileSync(new URL(`../archive/${sha.slice(0, 8)}/definitions/${id}.json`, import.meta.url));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), sha);
@@ -59,11 +60,12 @@ test('archived definitions retain their pinned bytes, identity and version', () 
     assert.deepEqual(check(definition), []);
   }
 });
-test('seven declared views are independent of Host capabilities', () => {
+test('eight declared views are independent of Host capabilities', () => {
   for (const view of [
     { as: 'graph', nodes: ['page'] }, { as: 'kanban', items: 'page', groupBy: 'state' },
     { as: 'timeline', items: 'page', start: 'start', end: 'end' }, { as: 'calendar', items: 'page', date: 'date' },
     { as: 'table', items: 'page' }, { as: 'form', items: 'page' }, { as: 'matrix', rows: 'page', columns: 'page' },
+    { as: 'mindmap', items: 'page', parent: 'parent', layout: 'radial', colorBy: 'kind', colors: { '機会': '#0f766e' } },
   ]) {
     const d = fixture(); d.deliverables[0].view = view;
     assert.deepEqual(check(d), [], view.as);
@@ -157,4 +159,27 @@ test('per repeats a phase for each item of an upstream deliverable; work names t
   assert.ok(wrong((d) => { d.items[0].work = {}; }).length > 0);
   assert.ok(wrong((d) => { d.items[0].work = { owner: 'owner' }; }).length > 0);
   assert.ok(wrong((d) => { d.phases[1].per = { item: 'page' }; }).length > 0);
+});
+
+test('mindmap views need a parent field of their own item kind, kept apart from identity, citations and colour', () => {
+  for (const [view, word] of [
+    [{ as: 'mindmap', items: 'page' }, 'parent'],
+    [{ as: 'mindmap', items: 'page', parent: '' }, 'parent'],
+    [{ as: 'mindmap', items: 'absent', parent: 'parent' }, 'absent'],
+    [{ as: 'mindmap', items: 'page', parent: 'parent', layout: 'spiral' }, 'layout'],
+    [{ as: 'mindmap', items: 'page', parent: 'parent', colors: { a: '#000000' } }, 'colors'],
+    [{ as: 'mindmap', items: 'page', parent: 'parent', colorBy: 'kind', colors: { a: 'red' } }, 'colors'],
+    [{ as: 'mindmap', items: 'page', parent: 'parent', at: [0, 0] }, 'at'],
+    [{ as: 'mindmap', items: 'page', parent: 'cites' }, 'cites'],
+    [{ as: 'mindmap', items: 'page', parent: 'id' }, 'id'],
+    [{ as: 'mindmap', items: 'page', parent: 'kind', colorBy: 'kind' }, 'colorBy'],
+  ]) {
+    const d = fixture(); d.deliverables[0].view = view;
+    assert.ok(check(d).some(m => m.includes(word)), `${JSON.stringify(view)} → ${word}`);
+  }
+  // 同じ項目を表とマインドマップの両方で見せてよい。同じ as は 2 つ置けない
+  const both = fixture(); both.deliverables[0].view = [{ as: 'mindmap', items: 'page', parent: 'parent' }, { as: 'table', items: 'page' }, { as: 'form', items: 'page' }];
+  assert.deepEqual(check(both), []);
+  const twice = fixture(); twice.deliverables[0].view = [{ as: 'mindmap', items: 'page', parent: 'parent' }, { as: 'mindmap', items: 'page', parent: 'up' }];
+  assert.ok(check(twice).some(m => m.includes('mindmap が 2 つ')));
 });

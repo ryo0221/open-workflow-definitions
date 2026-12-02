@@ -465,7 +465,7 @@
       }
     },
     "view": {
-      "description": "成果物の見せ方（任意）。図・カンバン・タイムライン・カレンダー・表・フォーム・マトリクスを 1 つか、配列で幾つでも（as ごとに 1 つまで）。道具は見せ方ごとに見え方を出し、最初の見せ方で開く。決めない成果物は、道具が中身の形から開き方を決める",
+      "description": "成果物の見せ方（任意）。図・カンバン・タイムライン・カレンダー・表・フォーム・マトリクス・マインドマップを 1 つか、配列で幾つでも（as ごとに 1 つまで）。道具は見せ方ごとに見え方を出し、最初の見せ方で開く。決めない成果物は、道具が中身の形から開き方を決める",
       "oneOf": [
         {
           "$ref": "#/$defs/oneView"
@@ -763,6 +763,51 @@
         }
       }
     },
+    "mindmapView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "as",
+        "items",
+        "parent"
+      ],
+      "description": "マインドマップ（as: mindmap）。1 つの項目の種類を、欄 parent に書いた親の項目の ID でつないだ木にして、中心から枝で広げる。点の識別は項目の ID。親の無い項目が中心のすぐ外の枝になる。枝を別の親へ動かすと、その欄の値だけが変わり、項目の ID は変わらない。親子は引用ではなく、枝の場所や並びは工程の順や依存ではない",
+      "properties": {
+        "as": {
+          "const": "mindmap"
+        },
+        "items": {
+          "$ref": "#/$defs/id",
+          "description": "枝にする項目の種類"
+        },
+        "parent": {
+          "type": "string",
+          "minLength": 1,
+          "description": "親の項目の ID を持つ欄。親は同じ種類の実在する項目で、自分や子孫は親にできない。無ければ根の枝。id・name・version・cites と colorBy の欄は使えない"
+        },
+        "layout": {
+          "enum": [
+            "radial",
+            "right",
+            "tree"
+          ],
+          "description": "枝の広げ方。radial は中心から四方、right は右へ、tree は上から下へ。書かなければ道具が選ぶ。見え方だけで、項目の中身や関係は変えない"
+        },
+        "colorBy": {
+          "type": "string",
+          "minLength": 1,
+          "description": "枝の色を分ける欄"
+        },
+        "colors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "description": "colorBy の値 → 色。無い値は道具が選ぶ"
+        }
+      }
+    },
     "oneView": {
       "oneOf": [
         {
@@ -785,6 +830,9 @@
         },
         {
           "$ref": "#/$defs/matrixView"
+        },
+        {
+          "$ref": "#/$defs/mindmapView"
         }
       ]
     },
