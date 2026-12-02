@@ -46,7 +46,7 @@ test('業務改善は承認、試行実施、測定の順を持ち、実施と�
     ['process', []], ['baseline', ['process']], ['compare', ['baseline']],
     ['authorize', ['compare']], ['trial', ['authorize']], ['measure', ['trial']],
   ]);
-  for (const [id, role] of [['authorize.approved','approver'], ['trial.approved','trial-owner'], ['decision.approved','process-owner']]) {
+  for (const [id, role] of [['authorize.approved','approver'], ['compare.approved','process-owner'], ['trial.approved','approver'], ['compare.prepared','improvement-lead'], ['trial.recorded','trial-owner'], ['decision.approved','process-owner']]) {
     const approval = def.acceptance.find(entry => entry.id === id);
     assert.equal(approval.checkedBy, '人');
     assert.deepEqual(approval.approvers, { roles: [role], count: 1 });
@@ -85,5 +85,22 @@ test('無版・異なる計画・実施記録なし・未承認の合成例を�
     const sample = fixture();
     change(sample);
     assert.throws(() => assertFixedTrialChain(sample));
+  }
+});
+
+test('計画と試行実施記録の網羅は一般 checker でも省略不可', () => {
+  const def = definition();
+  const sample = fixture();
+  const plan = sample.deliverables['trial-plan'].items[0];
+  sample.deliverables['trial-plan'].items.push({...plan, id:'BT-02'});
+  assert.ok(checkFixture(def, sample).some(issue => issue.includes('BT-02') && issue.includes('trial-covered-by-execution')));
+  sample.deliverables['trial-plan'].items.pop();
+  const execution = sample.deliverables['trial-record'].items[0];
+  sample.deliverables['trial-record'].items.push({...execution, id:'BE-02'});
+  assert.ok(checkFixture(def, sample).some(issue => issue.includes('BE-02') && issue.includes('execution-covered-by-measurement')));
+  for (const id of ['trial-covered-by-execution','execution-covered-by-measurement']) {
+    const rule = def.rules.find(r => r.id === id);
+    assert.equal(rule.type, 'covered');
+    assert.notEqual(rule.exempt, true);
   }
 });
