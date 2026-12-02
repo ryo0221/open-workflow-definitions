@@ -34,7 +34,9 @@ function assertFixedTrialChain(sample) {
   assert.equal(executed.approvedBeforeStart, true);
   assert.ok(executed.configurationVersion && executed.observationLog);
   assert.equal(measured.trialOutcome, executed.status);
-  if (executed.status !== 'completed') assert.notEqual(measured.decision, '成功');
+  assert.ok(['completed', 'stopped', 'not-started'].includes(executed.status));
+  assert.ok(['continue', 'revise', 'stop'].includes(measured.decisionKind));
+  if (executed.status !== 'completed') assert.notEqual(measured.decisionKind, 'continue');
 }
 
 test('業務改善は承認、試行実施、測定の順を持ち、実施と最終判断の責任を分ける', () => {
@@ -74,6 +76,10 @@ test('無版・異なる計画・実施記録なし・未承認の合成例を�
     sample => { sample.deliverables['trial-record'].items[0].cites = ['BT-01@2']; },
     sample => { sample.deliverables['trial-record'].items[0].approvedBeforeStart = false; },
     sample => { sample.deliverables['trial-record'].items[0].status = 'stopped'; },
+    sample => {
+      sample.deliverables['trial-record'].items[0].status = 'stopped';
+      sample.deliverables['measurement-record'].items[0].trialOutcome = 'stopped';
+    },
     sample => { sample.deliverables['trial-record'].items[0].observationLog = ''; },
   ]) {
     const sample = fixture();
