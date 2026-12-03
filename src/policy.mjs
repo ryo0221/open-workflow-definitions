@@ -42,6 +42,94 @@ export async function digest(value) {
 
 // ==== 方針の要求の合成 ====
 
+const LAYER_LISTS = ['mandatory', 'defaults', 'delegable', 'overrides'];
+const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const suppliedText = (value) => typeof value === 'string' && !!value.trim();
+const onlyKeys = (value, allowed) => Object.keys(value).every((key) => allowed.includes(key));
+const requirementFields = {
+  'raise-kind': ['condition', 'to'], count: ['condition', 'count'],
+  'add-condition': ['id', 'phase', 'target', 'kind', 'approvers', 'text'],
+  'enable-separation': ['separation'], 'add-separation': ['separation'],
+  operation: ['operation', 'phase', 'approvers'],
+};
+
+function storedRequirementProblem(value) {
+  if (!object(value)) return '要求はオブジェクト';
+  const problem = shapeProblem(value);
+  if (problem) return problem;
+  if (!onlyKeys(value, ['type', ...requirementFields[value.type]])) return '要求に知らない欄がある';
+  if (value.approvers && !onlyKeys(value.approvers, ['roles', 'count'])) return 'approvers に知らない欄がある';
+  if (['raise-kind', 'count'].includes(value.type) && !isId(value.condition)) return 'condition は条件の id';
+  if (value.type === 'enable-separation' && !isId(value.separation)) return 'separation は分離の id';
+  if (value.type === 'add-condition' && (!isId(value.phase) || !isId(value.target))) return 'phase と target は工程と成果物の id';
+  if (value.type === 'operation' && (!suppliedText(value.operation) || (value.phase !== undefined && !isId(value.phase)))) return 'operation は操作名、phase は工程の id';
+  if (value.text !== undefined && typeof value.text !== 'string') return 'text は文字列';
+  if (value.type === 'add-separation') {
+    const { separation: s } = value;
+    if (!onlyKeys(s, ['id', 'type', 'conditions', 'text']) || (s.text !== undefined && typeof s.text !== 'string')) return '分離の欄の形が違う';
+    if (!s.conditions.every(isId) || (s.type === 'distinct-persons' && s.conditions.length < 2)) return '分離には必要な条件の id を指定する';
+  }
+  return null;
+}
+
+/** Validate stored layers in upper-to-lower order, without resolving definition references. */
+export function checkPolicyLayers(layers) {
+  if (!Array.isArray(layers)) return ['方針の層は配列'];
+  const problems = [];
+  const ids = new Set();
+  const defaults = new Map();
+  for (const [index, layer] of layers.entries()) {
+    const add = (path, message) => problems.push(`layers[${index}]${path}: ${message}`);
+    if (!object(layer)) { add('', '層はオブジェクト'); continue; }
+    if (!onlyKeys(layer, ['id', 'version', ...LAYER_LISTS])) add('', '層に知らない欄がある');
+    if (!suppliedText(layer.id) || ids.has(layer.id)) add('.id', '層には重ならない id が必要');
+    else ids.add(layer.id);
+    if (layer.version !== undefined && !suppliedText(layer.version)) add('.version', '版は空でない文字列');
+    const list = (field) => {
+      const value = layer[field];
+      if (value === undefined) return [];
+      if (Array.isArray(value)) return value;
+      add(`.${field}`, '配列が必要');
+      return [];
+    };
+    const owned = new Set();
+    const delegated = new Set();
+    for (const [i, name] of list('delegable').entries()) {
+      if (!suppliedText(name) || delegated.has(name)) add(`.delegable[${i}]`, '委任には重ならない名前が必要');
+      else delegated.add(name);
+    }
+    for (const [i, requirement] of list('mandatory').entries()) {
+      const problem = storedRequirementProblem(requirement);
+      if (problem) add(`.mandatory[${i}]`, problem);
+    }
+    const entries = new Set();
+    for (const field of ['overrides', 'defaults']) {
+      const replacing = field === 'overrides';
+      const valueKey = replacing ? 'with' : 'requirement';
+      for (const [i, entry] of list(field).entries()) {
+        const path = `.${field}[${i}]`;
+        if (!object(entry) || !onlyKeys(entry, ['name', valueKey]) || !suppliedText(entry.name) || entries.has(entry.name)) {
+          add(path, '既定には重ならない名前と要求の欄が必要');
+          continue;
+        }
+        const { name } = entry;
+        entries.add(name);
+        const requirement = entry[valueKey];
+        const problem = replacing && requirement === null ? null : storedRequirementProblem(requirement);
+        if (problem) { add(`${path}.${valueKey}`, problem); continue; }
+        if (replacing ? !defaults.get(name) : defaults.has(name)) {
+          add(`${path}.name`, replacing ? '上の層に委任された既定がない' : 'すでにある既定は overrides で変更する');
+          continue;
+        }
+        owned.add(name);
+        defaults.set(name, delegated.has(name));
+      }
+    }
+    for (const name of delegated) if (!owned.has(name)) add('.delegable', `この層が持つ既定 ${name} がない`);
+  }
+  return problems;
+}
+
 /**
  * 層（上から下の順）の要求を定義に合わせ、実効の条件を返す。
  * 層：{ id, version?, mandatory?: 要求[], defaults?: [{ name, requirement }], delegable?: 既定の名前[], overrides?: [{ name, with: 要求 | null }] }

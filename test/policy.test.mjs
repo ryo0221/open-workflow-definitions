@@ -4,11 +4,32 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { check } from '../src/check.mjs';
-import { canonicalJson, digest, resolvePolicy } from '../src/policy.mjs';
+import { canonicalJson, checkPolicyLayers, digest, resolvePolicy } from '../src/policy.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const policy = read('../conformance/policy/cases.json');
 const jcs = read('../conformance/jcs/cases.json');
+
+test('validates saved policy layers without resolving definition IDs', () => {
+  const requirement = { type: 'count', condition: 'a.future.condition', count: 2 };
+  const workspace = { id: 'workspace:42', version: 'v1', defaults: [{ name: 'investment', requirement }], delegable: ['investment'] };
+  const project = { id: 'project:14', overrides: [{ name: 'investment', with: null }] };
+  const before = JSON.stringify([workspace, project]);
+  assert.deepEqual(checkPolicyLayers([workspace, project]), []);
+  assert.equal(JSON.stringify([workspace, project]), before);
+  assert.match(checkPolicyLayers([workspace, project, { id: 'child', overrides: [{ name: 'investment', with: requirement }] }]).join('\n'), /委任/);
+  assert.match(checkPolicyLayers([workspace, { id: 'project', defaults: [{ name: 'investment', requirement }] }]).join('\n'), /overrides/);
+});
+
+test('rejects invalid saved requirements and delegation even without a definition', () => {
+  const problems = checkPolicyLayers([
+    { id: 'workspace', mandatory: [null, { type: 'add-condition', id: 'review', kind: 'approval', approvers: { roles: ['owner'] } }], delegable: ['missing'], overrides: [{ name: 'missing', with: null }] },
+    { id: 'workspace', defaults: [{ name: 'x', requirement: { type: 'count', condition: 'review', count: 0 } }], version: '', unexpected: [], overrides: false },
+  ]).join('\n');
+  for (const path of ['layers[0].mandatory[0]', 'layers[0].mandatory[1]', 'layers[0].delegable', 'layers[0].overrides[0].name', 'layers[1].defaults[0].requirement', 'layers[1].id', 'layers[1].version', 'layers[1].overrides'])
+    assert.ok(problems.includes(path), path);
+  assert.notDeepEqual(checkPolicyLayers(null), []);
+});
 
 test('AP-T9: 見本の定義は format 2 の定義として通る', () => {
   assert.deepEqual(check(policy.definition), []);

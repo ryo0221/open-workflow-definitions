@@ -21,5 +21,6 @@ export interface EffectivePolicy {
   problems: string[];
 }
 export function resolvePolicy(definition: unknown, layers?: PolicyLayer[]): EffectivePolicy;
+export function checkPolicyLayers(layers: unknown): string[];
 export function canonicalJson(value: unknown): string;
 export function digest(value: unknown): Promise<string>;
