@@ -1,5 +1,14 @@
 # 変更の記録
 
+## 改善案から工程候補を作る candidate（2026-12-03）
+
+tokiwa-ecosystem #14 の担当枠 D（#32）。設計 docs/improvement-candidates.md。schema・checker・公開している定義は変えていない。
+
+- `workflow-definitions/candidate`：`composeCandidate({ base, handoff, mapping })` は、採用した改善案ごとに人が書いた対応表の行で、今の実効の定義に工程・成果物・達成条件・役割を足した候補と、問題（`{ code, message }`）を返す。今の要素は変えない・format も上げない。業務フローの作業・辺の id を `after` に使った候補、採用した案の扱い漏れ、無版の出典、メモに残していない分岐・差し戻し・例外の辺を断る。
+- `candidateDigest(input)`：今の定義・引き渡し・対応表・作った定義を RFC 8785 + SHA-256 で固定する。問題のある候補には出さない。
+- `checkApplication(input, current, approval)`：承認した digest と一致する候補だけを適用できるとし、digest の違い・却下・実効の定義の移動を断る。承認の人数・役割は使う側の方針。
+- 見本 `conformance/candidate/cases.json`（IC-T1〜T3、負例 30 件）。パッケージに含める。
+
 ## 定義を見ない層の確かめ checkPolicyLayers（2026-12-03）
 
 #35 の S3（PaoBub の H2 の前段）。schema・checker・公開している定義は変えていない。

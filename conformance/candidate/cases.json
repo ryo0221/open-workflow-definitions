@@ -1,0 +1,948 @@
+{
+  "about": "工程候補の対応表・検査・digest・適用の判定の見本（docs/improvement-candidates.md、IC-T1〜T3）。patch は RFC 6902（add・replace・remove）で input（{ base, handoff, mapping }）に当てる。approvalCases の approval は patch を当てる前の input の digest に対する決定、currentPatch は適用するときの Project の実効の定義（base）に当てる。codes は problems の code の集合",
+  "input": {
+    "base": {
+      "format": 1,
+      "id": "expense-improvement-project",
+      "version": "1.0.0",
+      "title": "経費精算の改善 Project（合成）",
+      "purpose": "採用した改善案を試作・試行・計測・採否確認の工程で進める Project の、候補を作る前の実効の定義。",
+      "phases": [
+        {
+          "id": "process",
+          "name": "進め方",
+          "purpose": "対象・範囲・役割と、採用した改善案の扱いを決める。",
+          "after": [],
+          "deliverables": [
+            "process-map"
+          ],
+          "acceptance": [
+            "process.approved"
+          ]
+        }
+      ],
+      "deliverables": [
+        {
+          "id": "process-map",
+          "name": "進め方",
+          "form": "文書",
+          "outline": [
+            {
+              "heading": "進め方",
+              "describe": "対象の業務、採用した改善案、担当と評価の出口、適用方針を書く。"
+            }
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "process-owner",
+          "name": "業務責任者"
+        }
+      ],
+      "acceptance": [
+        {
+          "id": "process.approved",
+          "text": "業務責任者が対象・範囲・役割と評価の出口を確認している。",
+          "checkedBy": "人",
+          "target": "process-map",
+          "approvers": {
+            "roles": [
+              "process-owner"
+            ],
+            "count": 1
+          }
+        }
+      ]
+    },
+    "handoff": {
+      "kind": "improvement-handoff",
+      "format": 1,
+      "source": {
+        "artifact": "expense-process",
+        "version": 3,
+        "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "comparison": {
+        "id": "CMP-01",
+        "basis": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "improvements": [
+        {
+          "id": "IMP-01",
+          "title": "領収書の読み取り支援（人が最終照合）",
+          "state": "adopted",
+          "tasks": [
+            "T-receipt",
+            "T-check"
+          ]
+        },
+        {
+          "id": "IMP-02",
+          "title": "申請フォームの必須欄チェック",
+          "state": "adopted",
+          "tasks": [
+            "T-submit"
+          ]
+        },
+        {
+          "id": "IMP-03",
+          "title": "承認者の一段化",
+          "state": "rejected",
+          "tasks": [
+            "T-approve"
+          ]
+        }
+      ],
+      "flow": {
+        "nodes": [
+          "T-submit",
+          "T-receipt",
+          "T-check",
+          "T-manual",
+          "T-approve",
+          "T-pay"
+        ],
+        "edges": [
+          {
+            "id": "E-01",
+            "from": "T-submit",
+            "to": "T-receipt",
+            "kind": "sequence"
+          },
+          {
+            "id": "E-02",
+            "from": "T-receipt",
+            "to": "T-check",
+            "kind": "sequence"
+          },
+          {
+            "id": "E-03",
+            "from": "T-check",
+            "to": "T-submit",
+            "kind": "rework"
+          },
+          {
+            "id": "E-04",
+            "from": "T-check",
+            "to": "T-approve",
+            "kind": "branch"
+          },
+          {
+            "id": "E-05",
+            "from": "T-receipt",
+            "to": "T-manual",
+            "kind": "exception"
+          },
+          {
+            "id": "E-06",
+            "from": "T-approve",
+            "to": "T-pay",
+            "kind": "sequence"
+          }
+        ]
+      }
+    },
+    "mapping": {
+      "rows": [
+        {
+          "improvement": "IMP-01",
+          "add": {
+            "phases": [
+              {
+                "id": "prototype",
+                "name": "読み取りの試作",
+                "purpose": "領収書の読み取り支援を、人が最終照合する形で試作する。",
+                "after": [
+                  "process"
+                ],
+                "deliverables": [
+                  "prototype-record"
+                ],
+                "acceptance": [
+                  "prototype.approved"
+                ]
+              },
+              {
+                "id": "trial",
+                "name": "経理の照合試行",
+                "purpose": "承認済みの範囲・期間で照合を試行し、実施を記録する。",
+                "after": [
+                  "prototype"
+                ],
+                "deliverables": [
+                  "trial-record"
+                ],
+                "acceptance": [
+                  "trial.approved"
+                ]
+              },
+              {
+                "id": "measure",
+                "name": "誤読と実工数の計測",
+                "purpose": "基準と同じ定義のケース集合で誤読と人の実作業分を測る。",
+                "after": [
+                  "trial"
+                ],
+                "deliverables": [
+                  "measurement-record"
+                ],
+                "acceptance": [
+                  "measure.approved"
+                ]
+              },
+              {
+                "id": "decide",
+                "name": "採否の確認",
+                "purpose": "計測の結果から継続・修正・停止を決める。",
+                "after": [
+                  "measure"
+                ],
+                "deliverables": [
+                  "decision-record"
+                ],
+                "acceptance": [
+                  "decision.approved"
+                ]
+              }
+            ],
+            "deliverables": [
+              {
+                "id": "prototype-record",
+                "name": "試作の記録",
+                "form": "文書",
+                "outline": [
+                  {
+                    "heading": "試作の記録",
+                    "describe": "構成版、読み取りの対象と限界、手動照合へ戻す条件を書く。"
+                  }
+                ]
+              },
+              {
+                "id": "trial-record",
+                "name": "試行の記録",
+                "form": "文書",
+                "outline": [
+                  {
+                    "heading": "試行の記録",
+                    "describe": "承認した範囲・期間・実施者・観測ログ・逸脱・停止と復旧を書く。"
+                  }
+                ]
+              },
+              {
+                "id": "measurement-record",
+                "name": "計測の記録",
+                "form": "文書",
+                "outline": [
+                  {
+                    "heading": "計測の記録",
+                    "describe": "対象期間・ケース集合・件数・誤読件数・人の実作業分を、基準の固定版と並べて書く。"
+                  }
+                ]
+              },
+              {
+                "id": "decision-record",
+                "name": "採否の記録",
+                "form": "文書",
+                "outline": [
+                  {
+                    "heading": "採否の記録",
+                    "describe": "継続・修正・停止の判断と理由、次に測ることを書く。"
+                  }
+                ]
+              }
+            ],
+            "roles": [
+              {
+                "id": "improvement-lead",
+                "name": "改善担当"
+              },
+              {
+                "id": "approver",
+                "name": "試行の承認者"
+              },
+              {
+                "id": "measurement-owner",
+                "name": "計測責任者"
+              }
+            ],
+            "acceptance": [
+              {
+                "id": "prototype.approved",
+                "text": "試作の構成版と、読み取りに失敗したときに手動照合へ戻す条件が書かれている。",
+                "checkedBy": "人",
+                "target": "prototype-record",
+                "approvers": {
+                  "roles": [
+                    "improvement-lead"
+                  ],
+                  "count": 1
+                }
+              },
+              {
+                "id": "trial.approved",
+                "text": "承認した範囲・期間で試行し、差し戻しの件数と理由を記録している。",
+                "checkedBy": "人",
+                "target": "trial-record",
+                "approvers": {
+                  "roles": [
+                    "approver"
+                  ],
+                  "count": 1
+                }
+              },
+              {
+                "id": "measure.approved",
+                "text": "基準と同じ定義のケース集合で、誤読件数と 1 件あたりの人の実作業分を件数・期間つきで記録している。",
+                "checkedBy": "人",
+                "target": "measurement-record",
+                "approvers": {
+                  "roles": [
+                    "measurement-owner"
+                  ],
+                  "count": 1
+                }
+              },
+              {
+                "id": "decision.approved",
+                "text": "計測の記録を引いて、継続・修正・停止を理由つきで決めている。",
+                "checkedBy": "人",
+                "target": "decision-record",
+                "approvers": {
+                  "roles": [
+                    "process-owner"
+                  ],
+                  "count": 1
+                }
+              }
+            ]
+          },
+          "flowNotes": [
+            {
+              "edge": "E-03",
+              "in": "trial.approved",
+              "text": "照合での差し戻し（申請へ戻す）は工程の順にしない。試行で差し戻しの件数と理由を記録する。"
+            },
+            {
+              "edge": "E-04",
+              "in": "trial.approved",
+              "text": "照合を通った申請だけが承認へ進む分岐。試行の範囲で、承認へ進んだ件数を数える。"
+            },
+            {
+              "edge": "E-05",
+              "in": "measure.approved",
+              "text": "読み取りに失敗した領収書は手動照合へ回す例外。計測で手動へ回った件数を別に数える。"
+            }
+          ]
+        }
+      ],
+      "deferred": [
+        {
+          "improvement": "IMP-02",
+          "reason": "申請フォームは別システムの改修が要るため、この Project では扱わない。次の比較で再検討する。"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "digest": "sha256:82e2a8723840d566b87c2669b0cb9c335e81c9ea35fa6ece5892159626d10de3",
+    "added": {
+      "phases": [
+        "prototype",
+        "trial",
+        "measure",
+        "decide"
+      ]
+    },
+    "flow": [
+      {
+        "edge": "E-03",
+        "kind": "rework",
+        "as": "note"
+      },
+      {
+        "edge": "E-04",
+        "kind": "branch",
+        "as": "note"
+      },
+      {
+        "edge": "E-05",
+        "kind": "exception",
+        "as": "note"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "title": "業務フローの作業 id を after に使った",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/add/phases/1/after",
+          "value": [
+            "T-receipt"
+          ]
+        }
+      ],
+      "codes": [
+        "flow-as-after",
+        "definition"
+      ]
+    },
+    {
+      "title": "差し戻しの辺 id を after に使った",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/add/phases/0/after",
+          "value": [
+            "process",
+            "E-03"
+          ]
+        }
+      ],
+      "codes": [
+        "flow-as-after",
+        "definition"
+      ]
+    },
+    {
+      "title": "差し戻しの辺をメモに残していない",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/mapping/rows/0/flowNotes/0"
+        }
+      ],
+      "codes": [
+        "unnoted-flow-edge"
+      ]
+    },
+    {
+      "title": "順序の辺をメモにした",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/mapping/rows/0/flowNotes/-",
+          "value": {
+            "edge": "E-02",
+            "in": "trial.approved",
+            "text": "順序"
+          }
+        }
+      ],
+      "codes": [
+        "unknown-flow-edge"
+      ]
+    },
+    {
+      "title": "メモを今の定義の条件に残した",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/flowNotes/2/in",
+          "value": "process.approved"
+        }
+      ],
+      "codes": [
+        "note-target"
+      ]
+    },
+    {
+      "title": "採用した改善案に行も見送りも無い",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/mapping/deferred/0"
+        }
+      ],
+      "codes": [
+        "unmapped-improvement"
+      ]
+    },
+    {
+      "title": "見送りの理由が無い",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/deferred/0/reason",
+          "value": " "
+        }
+      ],
+      "codes": [
+        "deferred-reason"
+      ]
+    },
+    {
+      "title": "見送った改善案にも行がある",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/mapping/rows/-",
+          "value": {
+            "improvement": "IMP-02",
+            "add": {
+              "phases": [
+                {
+                  "id": "form-check",
+                  "name": "必須欄",
+                  "purpose": "x",
+                  "after": [
+                    "process"
+                  ],
+                  "deliverables": [
+                    "process-map"
+                  ],
+                  "acceptance": [
+                    "process.approved"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "codes": [
+        "duplicate-mapping",
+        "unnoted-flow-edge"
+      ]
+    },
+    {
+      "title": "採用していない改善案を工程にした",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/mapping/rows/-",
+          "value": {
+            "improvement": "IMP-03",
+            "add": {
+              "phases": [
+                {
+                  "id": "single-approval",
+                  "name": "承認の一段化",
+                  "purpose": "x",
+                  "after": [
+                    "process"
+                  ],
+                  "deliverables": [
+                    "process-map"
+                  ],
+                  "acceptance": [
+                    "process.approved"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "codes": [
+        "not-adopted"
+      ]
+    },
+    {
+      "title": "引き渡しに無い改善案",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/improvement",
+          "value": "IMP-09"
+        }
+      ],
+      "codes": [
+        "unknown-improvement",
+        "unmapped-improvement"
+      ]
+    },
+    {
+      "title": "出典に hash が無い",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/handoff/source/hash"
+        }
+      ],
+      "codes": [
+        "unpinned-source"
+      ]
+    },
+    {
+      "title": "比較に basis が無い",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/handoff/comparison/basis"
+        }
+      ],
+      "codes": [
+        "unpinned-source"
+      ]
+    },
+    {
+      "title": "今の工程を置き換えようとした",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/mapping/rows/0/add/phases/-",
+          "value": {
+            "id": "process",
+            "name": "進め方",
+            "purpose": "x",
+            "after": [],
+            "deliverables": [
+              "process-map"
+            ],
+            "acceptance": [
+              "process.approved"
+            ]
+          }
+        }
+      ],
+      "codes": [
+        "changes-base"
+      ]
+    },
+    {
+      "title": "format を変えようとした",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/mapping/rows/0/add/format",
+          "value": 2
+        }
+      ],
+      "codes": [
+        "mapping-shape"
+      ]
+    },
+    {
+      "title": "format 1 の定義に承認の種類を足した（format は上げない）",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/mapping/rows/0/add/acceptance/1/kind",
+          "value": "approval"
+        }
+      ],
+      "codes": [
+        "definition"
+      ]
+    },
+    {
+      "title": "工程の順が循環する",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/add/phases/0/after",
+          "value": [
+            "decide"
+          ]
+        }
+      ],
+      "codes": [
+        "definition"
+      ]
+    },
+    {
+      "title": "人の確認の無い工程",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/add/acceptance/3/checkedBy",
+          "value": "AI"
+        },
+        {
+          "op": "remove",
+          "path": "/mapping/rows/0/add/acceptance/3/approvers"
+        }
+      ],
+      "codes": [
+        "definition"
+      ]
+    },
+    {
+      "title": "業務フローの nodes が無く、辺の端にだけある作業を after に使った",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/handoff/flow/nodes"
+        },
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/add/phases/1/after",
+          "value": [
+            "T-manual"
+          ]
+        }
+      ],
+      "codes": [
+        "flow-as-after",
+        "definition"
+      ]
+    },
+    {
+      "title": "add.phases が配列でない",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/add/phases",
+          "value": {}
+        }
+      ],
+      "codes": [
+        "mapping-shape",
+        "definition"
+      ]
+    },
+    {
+      "title": "改善案の tasks が配列でない",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/handoff/improvements/0/tasks",
+          "value": {}
+        }
+      ],
+      "codes": [
+        "handoff-shape"
+      ]
+    },
+    {
+      "title": "差し戻しのメモをほかの改善案の行に移した",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/mapping/deferred/0"
+        },
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/flowNotes",
+          "value": []
+        },
+        {
+          "op": "add",
+          "path": "/mapping/rows/-",
+          "value": {
+            "improvement": "IMP-02",
+            "add": {
+              "phases": [
+                {
+                  "id": "form-check",
+                  "name": "必須欄の確認",
+                  "purpose": "申請フォームの必須欄を確かめる。",
+                  "after": [
+                    "process"
+                  ],
+                  "deliverables": [
+                    "form-record"
+                  ],
+                  "acceptance": [
+                    "form.approved"
+                  ]
+                }
+              ],
+              "deliverables": [
+                {
+                  "id": "form-record",
+                  "name": "必須欄の記録",
+                  "form": "文書",
+                  "outline": [
+                    {
+                      "heading": "必須欄の記録",
+                      "describe": "必須欄と差し戻しの件数を書く。"
+                    }
+                  ]
+                }
+              ],
+              "acceptance": [
+                {
+                  "id": "form.approved",
+                  "text": "必須欄で差し戻しが減ったかを件数で記録している。",
+                  "checkedBy": "人",
+                  "target": "form-record",
+                  "approvers": {
+                    "roles": [
+                      "process-owner"
+                    ],
+                    "count": 1
+                  }
+                }
+              ]
+            },
+            "flowNotes": [
+              {
+                "edge": "E-03",
+                "in": "form.approved",
+                "text": "差し戻し"
+              },
+              {
+                "edge": "E-04",
+                "in": "form.approved",
+                "text": "分岐"
+              },
+              {
+                "edge": "E-05",
+                "in": "form.approved",
+                "text": "例外"
+              }
+            ]
+          }
+        }
+      ],
+      "codes": [
+        "unnoted-flow-edge"
+      ]
+    },
+    {
+      "title": "今の定義が検査を通らない",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/base/phases/0/after",
+          "value": [
+            "nowhere"
+          ]
+        }
+      ],
+      "codes": [
+        "base-invalid"
+      ]
+    }
+  ],
+  "approvalCases": [
+    {
+      "title": "承認した digest の候補をそのまま適用できる",
+      "patch": [],
+      "decision": "approved",
+      "currentPatch": [],
+      "ok": true,
+      "codes": []
+    },
+    {
+      "title": "達成条件の文を直した候補には前の承認が効かない",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/add/acceptance/2/text",
+          "value": "誤読件数を記録している。"
+        }
+      ],
+      "decision": "approved",
+      "currentPatch": [],
+      "ok": false,
+      "codes": [
+        "stale-approval"
+      ]
+    },
+    {
+      "title": "承認の人数を替えた候補には前の承認が効かない",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/add/acceptance/1/approvers/count",
+          "value": 2
+        }
+      ],
+      "decision": "approved",
+      "currentPatch": [],
+      "ok": false,
+      "codes": [
+        "stale-approval"
+      ]
+    },
+    {
+      "title": "業務フローのメモを直した候補には前の承認が効かない",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/flowNotes/0/text",
+          "value": "差し戻しは数えない。"
+        }
+      ],
+      "decision": "approved",
+      "currentPatch": [],
+      "ok": false,
+      "codes": [
+        "stale-approval"
+      ]
+    },
+    {
+      "title": "見送りの理由を直した候補には前の承認が効かない",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/deferred/0/reason",
+          "value": "費用が合わない。"
+        }
+      ],
+      "decision": "approved",
+      "currentPatch": [],
+      "ok": false,
+      "codes": [
+        "stale-approval"
+      ]
+    },
+    {
+      "title": "改善案の新しい保存版から作った候補には前の承認が効かない",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/handoff/source/version",
+          "value": 4
+        },
+        {
+          "op": "replace",
+          "path": "/handoff/source/hash",
+          "value": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        }
+      ],
+      "decision": "approved",
+      "currentPatch": [],
+      "ok": false,
+      "codes": [
+        "stale-approval"
+      ]
+    },
+    {
+      "title": "候補を作った後に Project の実効の定義が変わった",
+      "patch": [],
+      "decision": "approved",
+      "currentPatch": [
+        {
+          "op": "replace",
+          "path": "/version",
+          "value": "1.1.0"
+        }
+      ],
+      "ok": false,
+      "codes": [
+        "base-moved"
+      ]
+    },
+    {
+      "title": "却下した候補は適用できない",
+      "patch": [],
+      "decision": "rejected",
+      "currentPatch": [],
+      "ok": false,
+      "codes": [
+        "not-approved"
+      ]
+    },
+    {
+      "title": "問題のある候補は承認があっても適用できない",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/mapping/rows/0/flowNotes/0"
+        }
+      ],
+      "decision": "approved",
+      "currentPatch": [],
+      "ok": false,
+      "codes": [
+        "candidate-invalid"
+      ]
+    }
+  ]
+}
