@@ -7,6 +7,9 @@ export function check(def) {
 
 const ID = /^[a-z][a-z0-9-]*(\.[a-z0-9-]+)*$/;
 const CHECKERS = ['人', 'AI'];
+const KINDS = ['verification', 'completion', 'confirmation', 'approval'];
+const SEPARATIONS = ['distinct-persons', 'not-performer'];
+const APPLIES = ['always', 'when-policy'];
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const kindsOf = (secs) => (secs ?? []).flatMap((s) => [...(s.item ? [s.item] : []), ...kindsOf(s.children)]);
@@ -91,11 +94,12 @@ function mindmapProblems(v, own) {
 function checkSemantics(def) {
   const problems = [];
   const need = (cond, msg) => { if (!cond) problems.push(msg); };
-  need(def.format === 1, 'format は 1');
+  need(def.format === 1 || def.format === 2, 'format は 1 か 2');
+  const v2 = def.format === 2;
   for (const k of ['id', 'version', 'title', 'purpose']) need(typeof def[k] === 'string' && def[k].length > 0, `${k} が無い`);
   need(ID.test(def.id ?? ''), `id の形が違う: ${def.id}`);
   need(/^\d+\.\d+\.\d+$/.test(def.version ?? ''), `version の形が違う: ${def.version}`);
-  const allowed = new Set(['format', 'id', 'version', 'title', 'purpose', 'phases', 'sections', 'deliverables', 'items', 'rules', 'strictCites', 'roles', 'acceptance', 'gates', 'placements']);
+  const allowed = new Set(['format', 'id', 'version', 'title', 'purpose', 'phases', 'sections', 'deliverables', 'items', 'rules', 'strictCites', 'roles', 'acceptance', 'separations', 'gates', 'placements']);
   for (const k of Object.keys(def)) need(allowed.has(k), `知らない欄: ${k}`);
 
   const phases = def.phases ?? [], sections = def.sections ?? [], deliverables = def.deliverables ?? [], acceptance = def.acceptance ?? [];
@@ -184,6 +188,52 @@ function checkSemantics(def) {
     RO.add(r?.id);
     need(typeof r?.name === 'string' && r.name.length > 0, `役割 ${r?.id}: name が無い`);
   }
+  // format 2：達成条件の種類（docs/approval-policy-contract.md §3）。format 1 には新しい欄を書けない（暗黙に読み替えない）
+  if (!v2) {
+    for (const a of acceptance) for (const k of ['kind', 'performers']) need(a[k] === undefined, `達成条件 ${a.id}: ${k} は format 2 の欄`);
+    need(def.separations === undefined, 'separations は format 2 の欄');
+  } else {
+    for (const a of acceptance) {
+      need(KINDS.includes(a.kind), `達成条件 ${a.id}: kind は ${KINDS.join('・')} のどれか`);
+      if (KINDS.includes(a.kind)) need(a.checkedBy === (a.kind === 'verification' ? 'AI' : '人'), `達成条件 ${a.id}: kind ${a.kind} の checkedBy は ${a.kind === 'verification' ? 'AI' : '人'}`);
+      need(a.approvers === undefined || a.kind === 'confirmation' || a.kind === 'approval', `達成条件 ${a.id}: approvers は confirmation・approval にだけ書ける`);
+      if (a.performers === undefined) continue;
+      need(a.kind === 'completion', `達成条件 ${a.id}: performers は completion にだけ書ける`);
+      const rs = a.performers?.roles;
+      need(Array.isArray(rs) && rs.length > 0, `達成条件 ${a.id}: performers に roles が無い`);
+      for (const r of Array.isArray(rs) ? rs : []) need(RO.has(r), `達成条件 ${a.id}: 役割 ${r} が無い`);
+      need(Array.isArray(rs) && new Set(rs).size === rs.length, `達成条件 ${a.id}: performers の roles が重なっている`);
+    }
+    for (const p of phases) {
+      const ks = (p.acceptance ?? []).map((a) => acceptance.find((x) => x.id === a)?.kind);
+      need(ks.some((k) => k === 'completion' || k === 'confirmation' || k === 'approval'), `工程 ${p.id}: completion・confirmation・approval のどれかが要る（確認の要らない工程は completion で書く）`);
+      need(ks.filter((k) => k === 'completion').length <= 1, `工程 ${p.id}: completion は 1 つまで`);
+    }
+    const SI = new Set();
+    for (const s of def.separations ?? []) {
+      need(ID.test(s?.id ?? '') && !SI.has(s?.id) && !ids.has(s?.id), `職務分離の id が違うか重なっている: ${s?.id}`);
+      SI.add(s?.id);
+      need(SEPARATIONS.includes(s?.type), `職務分離 ${s?.id}: type は ${SEPARATIONS.join('・')} のどれか`);
+      need(APPLIES.includes(s?.applies), `職務分離 ${s?.id}: applies は ${APPLIES.join('・')} のどれか`);
+      const cs = Array.isArray(s?.conditions) ? s.conditions : [];
+      need(cs.length > 0, `職務分離 ${s?.id}: conditions が無い`);
+      need(new Set(cs).size === cs.length, `職務分離 ${s?.id}: conditions が重なっている`);
+      for (const c of cs) {
+        const a = acceptance.find((x) => x.id === c);
+        if (!a) { need(false, `職務分離 ${s?.id}: 達成条件 ${c} が無い`); continue; }
+        need(a.kind === 'confirmation' || a.kind === 'approval', `職務分離 ${s?.id}: 達成条件 ${c} は confirmation か approval にする`);
+      }
+      if (s?.type === 'distinct-persons') {
+        need(new Set(cs).size >= 2, `職務分離 ${s?.id}: distinct-persons には 2 つ以上の条件が要る`);
+        const ts = new Set(cs.map((c) => acceptance.find((x) => x.id === c)?.target).filter(Boolean));
+        need(ts.size <= 1, `職務分離 ${s?.id}: distinct-persons の条件は同じ成果物を対象にする（同じ対象版で照らす）`);
+        // 同じ作業単位で照らす：条件を使う工程の per（無し・item と from）が、すべての条件でそろう
+        const unitOf = (c) => [...new Set(phases.filter((p) => (p.acceptance ?? []).includes(c)).map((p) => (p.per ? `${p.per.item}\u0000${p.per.from}` : '')))];
+        const units = new Set(cs.flatMap(unitOf));
+        need(units.size <= 1, `職務分離 ${s?.id}: distinct-persons の条件は、作業単位（工程の per）がそろう工程で使う（per の有無・item・from が違う組は同じ単位で照らせない）`);
+      }
+    }
+  }
   for (const a of acceptance) {
     if (a.approvers === undefined) continue;
     need(a.checkedBy === '人', `達成条件 ${a.id}: approvers は人の条件にだけ書ける`);
@@ -194,7 +244,7 @@ function checkSemantics(def) {
     const n = a.approvers?.count;
     need(n === undefined || (Number.isInteger(n) && n >= 1), `達成条件 ${a.id}: approvers の count は 1 以上の整数`);
   }
-  for (const r of roles) need(acceptance.some((a) => (a.approvers?.roles ?? []).includes(r?.id)), `役割 ${r?.id}: どの達成条件でも使われていない`);
+  for (const r of roles) need(acceptance.some((a) => [...(a.approvers?.roles ?? []), ...(v2 ? a.performers?.roles ?? [] : [])].includes(r?.id)), `役割 ${r?.id}: どの達成条件でも使われていない`);
   for (const a of acceptance) {
     need(CHECKERS.includes(a.checkedBy), `達成条件 ${a.id}: checkedBy は 人・AI のどれか`);
     need(D.has(a.target), `達成条件 ${a.id}: 対象 ${a.target} が無い`);
