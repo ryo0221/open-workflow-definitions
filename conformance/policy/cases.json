@@ -817,6 +817,76 @@
           "条件 decide.compliance はもう別の工程に足してある"
         ]
       }
+    },
+    {
+      "title": "操作の役割は役割の id の並びで確かめ、形の違う役割を別の要求に混ぜない",
+      "layers": [
+        {
+          "id": "organization",
+          "mandatory": [
+            {
+              "type": "operation",
+              "operation": "publish",
+              "approvers": {
+                "roles": [
+                  "finance",
+                  "legal"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "mandatory": [
+            {
+              "type": "operation",
+              "operation": "publish",
+              "approvers": {
+                "roles": [
+                  "finance,legal"
+                ]
+              }
+            },
+            {
+              "type": "operation",
+              "operation": "publish",
+              "approvers": {
+                "roles": [
+                  null
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [
+          {
+            "operation": "publish",
+            "approvers": {
+              "roles": [
+                "finance",
+                "legal"
+              ],
+              "count": 1
+            },
+            "origin": [
+              "organization"
+            ]
+          }
+        ],
+        "problems": [
+          "操作 publish: approvers.roles は重ならない役割の id の並び",
+          "操作 publish: approvers.roles は重ならない役割の id の並び"
+        ]
+      }
     }
   ]
 }

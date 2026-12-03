@@ -147,11 +147,11 @@ export function resolvePolicy(def, layers = []) {
       if (typeof r.operation !== 'string' || !r.operation) return 'operation は操作の名前（使う側が決める）';
       if (r.phase !== undefined && !phases.some((p) => p.id === r.phase)) return `操作 ${r.operation}: 工程 ${r.phase} が無い`;
       const rs = r.approvers?.roles;
-      if (!Array.isArray(rs) || !rs.length || new Set(rs).size !== rs.length) return `操作 ${r.operation}: approvers.roles は重ならない役割の並び`;
+      if (!Array.isArray(rs) || !rs.length || !rs.every((x) => ID.test(x ?? '')) || new Set(rs).size !== rs.length) return `操作 ${r.operation}: approvers.roles は重ならない役割の id の並び`;
       const count = r.approvers.count ?? 1;
       if (!Number.isInteger(count) || count < 1) return `操作 ${r.operation}: approvers.count は 1 以上の整数`;
       if (dry) return null;
-      const key = `${r.operation}\u0000${r.phase ?? ''}\u0000${[...rs].sort().join(',')}`;
+      const key = JSON.stringify([r.operation, r.phase ?? null, [...rs].sort()]);
       const had = operations.find((o) => o.key === key);
       if (had) { had.approvers.count = Math.max(had.approvers.count, count); addOrigin(had, lid); return null; }
       operations.push({ key, operation: r.operation, ...(r.phase ? { phase: r.phase } : {}), approvers: { roles: [...rs], count }, origin: [lid] });
