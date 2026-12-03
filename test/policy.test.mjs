@@ -67,3 +67,16 @@ test('AP-T10: JSON で表せない値は正準化しない', () => {
   for (const v of [JSON.parse('"\\ud800"'), JSON.parse('"a\\udc00"'), JSON.parse('{"\\ud800":1}')]) assert.throws(() => canonicalJson(v));
   assert.equal(canonicalJson(JSON.parse('"\\ud83d\\ude00"')), '"😀"');
 });
+
+test('AP-T9: 形の悪い既定でも落ちずに問題として返す', () => {
+  const bad = [
+    { type: 'add-separation', separation: { id: 'x.sep', type: 'not-performer', conditions: 42 } },
+    { type: 'add-separation', separation: null },
+    { type: 'count', condition: ['decide.finance'], count: 2 },
+    { type: 'add-condition', id: ['x'], phase: 'decide' },
+  ];
+  for (const requirement of bad) {
+    const r = resolvePolicy(policy.definition, [{ id: 'w', defaults: [{ name: 'd', requirement }] }]);
+    assert.equal(r.problems.length, 1, JSON.stringify(requirement));
+  }
+});

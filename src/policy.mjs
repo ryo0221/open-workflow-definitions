@@ -233,17 +233,17 @@ function shapeProblem(r) {
 /** 要求が指す、方針で足せる条件・分離の id */
 function refs(r) {
   if (!r) return [];
-  if (r.type === 'raise-kind' || r.type === 'count') return [r.condition];
-  if (r.type === 'enable-separation') return [r.separation];
-  if (r.type === 'add-separation') return [...(r.separation?.conditions ?? [])];
+  const ids = (xs) => xs.filter((x) => typeof x === 'string'); // 形の悪い要求でも落ちない
+  if (r.type === 'raise-kind' || r.type === 'count') return ids([r.condition]);
+  if (r.type === 'enable-separation') return ids([r.separation]);
+  if (r.type === 'add-separation') return Array.isArray(r.separation?.conditions) ? ids(r.separation.conditions) : [];
   return [];
 }
 
 /** 要求が足す条件・分離の id */
 function adds(r) {
-  if (r?.type === 'add-condition') return [r.id];
-  if (r?.type === 'add-separation') return [r.separation?.id];
-  return [];
+  const id = r?.type === 'add-condition' ? r.id : r?.type === 'add-separation' ? r.separation?.id : undefined;
+  return typeof id === 'string' ? [id] : [];
 }
 
 function separationProblem(s, cs, acceptance, phases) {
