@@ -101,6 +101,23 @@ test('AP-T7: 職務分離の宣言を検査する', () => {
   const d = base(); d.acceptance.push({ id: 'make.reviewed', kind: 'approval', checkedBy: '人', target: 'draft', text: '下書きの承認', approvers: { roles: ['owner'] } }); d.phases[0].acceptance.push('make.reviewed');
   d.separations = [{ id: 'x', type: 'distinct-persons', conditions: ['make.reviewed', 'decide.finance'], applies: 'always' }];
   assert.ok(has(check(d), 'distinct-persons の条件は同じ成果物を対象にする'));
+  // 作業単位：同じ成果物でも、条件を使う工程の per が違う・per の有無が混ざる組は断る。同じ per なら通す
+  const units = (perA, perB) => {
+    const u = base();
+    u.items = [{ id: 'unit-a', name: 'A', idForm: 'A-{nn}' }, { id: 'unit-b', name: 'B', idForm: 'B-{nn}' }];
+    u.deliverables[0].outline = [{ heading: 'A', describe: 'A', item: 'unit-a' }, { heading: 'B', describe: 'B', item: 'unit-b' }];
+    u.phases = [
+      u.phases[0],
+      { id: 'review-a', name: 'A', purpose: 'A', after: ['make'], deliverables: ['decision'], acceptance: ['decide.checked', 'decide.finance'], ...(perA ? { per: perA } : {}) },
+      { id: 'review-b', name: 'B', purpose: 'B', after: ['make'], deliverables: ['decision'], acceptance: ['decide.legal'], ...(perB ? { per: perB } : {}) },
+    ];
+    return check(u);
+  };
+  const perA = { item: 'unit-a', from: 'draft' }, perB = { item: 'unit-b', from: 'draft' };
+  assert.ok(has(units(perA, perB), 'distinct-persons の条件は、作業単位（工程の per）がそろう工程で使う'));
+  assert.ok(has(units(perA, undefined), 'distinct-persons の条件は、作業単位（工程の per）がそろう工程で使う'));
+  assert.deepEqual(units(perA, perA), []);
+  assert.deepEqual(units(undefined, undefined), []);
 });
 
 // §7 の移行表どおりに format 2 へ写す（定義の新版は S4。ここでは契約で書けることと、見本がそのまま通ることを確かめる）

@@ -227,6 +227,10 @@ function checkSemantics(def) {
         need(new Set(cs).size >= 2, `職務分離 ${s?.id}: distinct-persons には 2 つ以上の条件が要る`);
         const ts = new Set(cs.map((c) => acceptance.find((x) => x.id === c)?.target).filter(Boolean));
         need(ts.size <= 1, `職務分離 ${s?.id}: distinct-persons の条件は同じ成果物を対象にする（同じ対象版で照らす）`);
+        // 同じ作業単位で照らす：条件を使う工程の per（無し・item と from）が、すべての条件でそろう
+        const unitOf = (c) => [...new Set(phases.filter((p) => (p.acceptance ?? []).includes(c)).map((p) => (p.per ? `${p.per.item}\u0000${p.per.from}` : '')))];
+        const units = new Set(cs.flatMap(unitOf));
+        need(units.size <= 1, `職務分離 ${s?.id}: distinct-persons の条件は、作業単位（工程の per）がそろう工程で使う（per の有無・item・from が違う組は同じ単位で照らせない）`);
       }
     }
   }
