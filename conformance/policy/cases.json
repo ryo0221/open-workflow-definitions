@@ -1676,6 +1676,75 @@
         "層 workspace: mandatory は並び",
         "層 #1: 層はオブジェクト"
       ]
+    },
+    {
+      "title": "外す置き換え（null）は必ず通るので、持ち主は前の層に戻らない",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "n",
+              "requirement": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ],
+          "delegable": [
+            "n"
+          ]
+        },
+        {
+          "id": "division",
+          "overrides": [
+            {
+              "name": "n",
+              "with": null
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "n",
+              "with": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "層 project: 既定 n は division が委任していないので変えられない"
+      ]
+    },
+    {
+      "title": "足す条件には phase と target が要る",
+      "layers": [
+        {
+          "id": "project",
+          "mandatory": [
+            {
+              "type": "add-condition",
+              "id": "new",
+              "kind": "approval",
+              "approvers": {
+                "roles": [
+                  "reviewer"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "層 project: 条件 new: phase（足す工程の id）が要る"
+      ]
     }
   ]
 }
