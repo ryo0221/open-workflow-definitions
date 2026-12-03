@@ -1,0 +1,35 @@
+{
+  "about": "RFC 8785（JSON Canonicalization Scheme）の正準化と SHA-256 の見本（docs/approval-policy-contract.md §6.4、AP-T10）。input は JSON の文字列、canonical は正準の文字列、digest は canonical の UTF-8 の SHA-256。最初の 2 件は RFC 8785 の本文の例",
+  "cases": [
+    {
+      "title": "RFC 8785 3.2.2 の例（数・文字列・リテラル）",
+      "input": "{\"numbers\": [333333333.33333329, 1E30, 4.50, 2e-3, 0.000000000000000000000000001], \"string\": \"\\u20ac$\\u000F\\u000aA'\\u0042\\u0022\\u005c\\\\\\\"\\/\", \"literals\": [null, true, false]}",
+      "canonical": "{\"literals\":[null,true,false],\"numbers\":[333333333.3333333,1e+30,4.5,0.002,1e-27],\"string\":\"€$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"}",
+      "digest": "sha256:2d5e01a318d0f0879ab568c4be289c8b1f64ef8921a53c6277d5e069978baacb"
+    },
+    {
+      "title": "RFC 8785 3.2.3 の例（鍵は UTF-16 の符号単位の順）",
+      "input": "{\"\\u20ac\": \"Euro Sign\", \"\\r\": \"Carriage Return\", \"\\ufb33\": \"Hebrew Letter Dalet With Dagesh\", \"1\": \"One\", \"\\ud83d\\ude00\": \"Emoji: Grinning Face\", \"\\u0080\": \"Control\", \"\\u00f6\": \"Latin Small Letter O With Diaeresis\"}",
+      "canonical": "{\"\\r\":\"Carriage Return\",\"1\":\"One\",\"\":\"Control\",\"ö\":\"Latin Small Letter O With Diaeresis\",\"€\":\"Euro Sign\",\"😀\":\"Emoji: Grinning Face\",\"דּ\":\"Hebrew Letter Dalet With Dagesh\"}",
+      "digest": "sha256:5e321556d22018a9656991a9e94f77ec175fa193e52a2429d312f8419ec8b08c"
+    },
+    {
+      "title": "空白と欄の順が違っても同じ",
+      "input": "{ \"b\" : [ 1 , { \"y\":2, \"x\":1 } ], \"a\" : \"x\" }",
+      "canonical": "{\"a\":\"x\",\"b\":[1,{\"x\":1,\"y\":2}]}",
+      "digest": "sha256:233f5b440d4c2b99e6ee9ff74cd3eb382a02a451a4b6ad2016c8895f1142373c"
+    },
+    {
+      "title": "数の表記：-0・指数・整数の小数点",
+      "input": "[-0, 1.0, 1e21, 1e-7, 100, 0.1]",
+      "canonical": "[0,1,1e+21,1e-7,100,0.1]",
+      "digest": "sha256:8df775a1fc41f0f49f04b1bf1918d2b2f9ca59b36fa5a50e4597ee37d2437400"
+    },
+    {
+      "title": "Unicode は正規化しない（NFC と NFD は別の値）",
+      "input": "[\"\\u00e9\", \"e\\u0301\"]",
+      "canonical": "[\"é\",\"é\"]",
+      "digest": "sha256:4f9aefe2a56dde33aa0522021cb5e8692f35b700043dbee664b3611e2b92f724"
+    }
+  ]
+}
