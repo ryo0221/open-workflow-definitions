@@ -887,6 +887,78 @@
           "操作 publish: approvers.roles は重ならない役割の id の並び"
         ]
       }
+    },
+    {
+      "title": "既定の置き換えが、後の既定で足す条件を参照しても効く（効かせる順は今の候補で決める）",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "first",
+              "requirement": {
+                "type": "add-condition",
+                "id": "extra.first",
+                "phase": "decide",
+                "target": "decision",
+                "kind": "confirmation",
+                "approvers": {
+                  "roles": [
+                    "owner"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "second",
+              "requirement": {
+                "type": "add-condition",
+                "id": "extra.second",
+                "phase": "decide",
+                "target": "decision",
+                "kind": "confirmation",
+                "approvers": {
+                  "roles": [
+                    "owner"
+                  ]
+                }
+              }
+            }
+          ],
+          "delegable": [
+            "first"
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "first",
+              "with": {
+                "type": "count",
+                "condition": "extra.second",
+                "count": 3
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {
+          "extra.second": "confirmation"
+        },
+        "counts": {
+          "extra.second": 3
+        },
+        "added": [
+          "extra.second"
+        ],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": []
+      }
     }
   ]
 }

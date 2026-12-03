@@ -16,7 +16,7 @@ export function canonicalJson(value) {
     return JSON.stringify(value); // -0 は 0
   }
   if (typeof value === 'string') return str(value);
-  if (Array.isArray(value)) return '[' + value.map((v) => canonicalJson(v)).join(',') + ']';
+  if (Array.isArray(value)) return '[' + Array.from(value, (v) => canonicalJson(v)).join(',') + ']'; // 抜けた要素は undefined として断る
   const proto = typeof value === 'object' ? Object.getPrototypeOf(value) : undefined;
   if (proto === Object.prototype || proto === null) {
     const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
@@ -159,19 +159,31 @@ export function resolvePolicy(def, layers = []) {
     return null;
   }
 
-  // 足す条件を先に、強める要求を次に、足す分離を後に（足した条件にも人数・引き上げ・分離を効かせる）
+  // 効かせる順：その時点の候補の種類で、足す条件 → 強める要求 → 足す分離。通らない要求は、ほかの要求が効いて通るようになるまで繰り返し試す。
+  // 既定は今の候補（いちばん新しい置き換え）から試し、どうしても通らなければ問題にして一つ前の既定に戻る。外した（null）既定は効かせない
   const RANK = { 'add-condition': 0, 'add-separation': 2 };
-  const rankOf = (e) => Math.min(...(e.chain ? e.chain.map((c) => c.req) : [e.req]).filter(Boolean).map((r) => RANK[r?.type] ?? 1), 1);
-  for (const e of [...applied].sort((a, b) => rankOf(a) - rankOf(b))) {
-    if (!e.chain) { const why = apply(e.lid, e.req, true); if (why) problems.push(`層 ${e.lid}: ${why}`); else apply(e.lid, e.req, false); continue; }
-    // 既定：新しい置き換えから順に試し、通らなければ前のものに戻る。外した（null）ところで止める
-    for (const c of [...e.chain].reverse()) {
-      if (c.req === null) break;
-      const why = apply(c.lid, c.req, true);
-      if (!why) { apply(c.lid, c.req, false); break; }
-      problems.push(`層 ${c.lid}: 既定 ${e.name}: ${why}`);
+  const pending = applied.map((e) => (e.chain ? { name: e.name, chain: e.chain, at: e.chain.length - 1 } : { lid: e.lid, req: e.req }));
+  const current = (e) => (e.chain ? e.chain[e.at] : e);
+  const rank = (e) => RANK[current(e).req?.type] ?? 1;
+  for (;;) {
+    let progress = false;
+    for (const e of [...pending].sort((a, b) => rank(a) - rank(b))) {
+      const c = current(e);
+      if (c.req === null || !apply(c.lid, c.req, true)) {
+        if (c.req !== null) apply(c.lid, c.req, false);
+        pending.splice(pending.indexOf(e), 1); progress = true;
+      }
+    }
+    if (progress) continue;
+    const stuck = pending.filter((e) => e.chain);
+    if (!stuck.length) break;
+    for (const e of stuck) {
+      const c = current(e);
+      problems.push(`層 ${c.lid}: 既定 ${e.name}: ${apply(c.lid, c.req, true)}`);
+      if (e.at === 0) pending.splice(pending.indexOf(e), 1); else e.at -= 1;
     }
   }
+  for (const e of pending) problems.push(`層 ${e.lid}: ${apply(e.lid, e.req, true)}`);
   return {
     acceptance, phases: phases.map((p) => ({ id: p.id, acceptance: p.acceptance })),
     separations, operations: operations.map(({ key, ...o }) => o), problems,

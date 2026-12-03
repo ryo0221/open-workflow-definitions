@@ -61,7 +61,7 @@ for (const c of jcs.cases) {
 }
 
 test('AP-T10: JSON で表せない値は正準化しない', () => {
-  for (const v of [NaN, Infinity, undefined, () => 1, new Date(0), 1n]) assert.throws(() => canonicalJson(v));
+  for (const v of [NaN, Infinity, undefined, () => 1, new Date(0), 1n, Array(1), Array(2), [1, , 2]]) assert.throws(() => canonicalJson(v));
   assert.equal(canonicalJson({ a: undefined, b: 1 }), '{"b":1}');
   // RFC 8785 §3.2.2.2：対になっていないサロゲートは値でも鍵でも誤り
   for (const v of [JSON.parse('"\\ud800"'), JSON.parse('"a\\udc00"'), JSON.parse('{"\\ud800":1}')]) assert.throws(() => canonicalJson(v));
