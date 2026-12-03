@@ -61,7 +61,8 @@ export function resolvePolicy(def, layers = []) {
 
   if (def?.format !== 2) return { acceptance, phases: phases.map((p) => ({ id: p.id, acceptance: p.acceptance })), separations, operations, problems };
 
-  // 既定：名前 → { owner, delegable, chain: [{ lid, req | null }]（古い順） }。置き換えは効かせる時に確かめ、通らなければ前の既定に戻る
+  // 既定：名前 → { chain: [{ lid, req | null, delegable }]（古い順） }。委任の確かめと置き換えの確かめは効かせる時にまとめて行う。
+  // 通らなかった置き換えは持ち主も委任も変えないので、その下の層の置き換えは、戻った先の委任で確かめ直す
   const defaults = new Map();
   const applied = []; // { lid, req } または { chain }
   layers.forEach((layer, li) => {
@@ -71,19 +72,17 @@ export function resolvePolicy(def, layers = []) {
     for (const o of layer?.overrides ?? []) {
       const had = defaults.get(o?.name);
       if (!had) { problems.push(`層 ${lid}: 変える既定 ${o?.name} が上の層に無い`); continue; }
-      if (!had.delegable) { problems.push(`層 ${lid}: 既定 ${o.name} は ${had.owner} が委任していないので変えられない`); continue; }
       if (o.with === undefined) { problems.push(`層 ${lid}: 既定 ${o.name} の with が無い（外すときは null）`); continue; }
       const bad = o.with === null ? null : shapeProblem(o.with);
       if (bad) { problems.push(`層 ${lid}: 既定 ${o.name}: ${bad}`); continue; } // 形の悪い置き換えは受け取らない（持ち主も委任も前のまま）
-      had.chain.push({ lid, req: o.with });
-      had.owner = lid; had.delegable = delegable.includes(o.name);
+      had.chain.push({ lid, req: o.with, delegable: delegable.includes(o.name) });
     }
     for (const d of layer?.defaults ?? []) {
       if (typeof d?.name !== 'string' || !d.name) { problems.push(`層 ${lid}: 既定に name が無い`); continue; }
       if (defaults.has(d.name)) { problems.push(`層 ${lid}: 既定 ${d.name} はもうある（変えるときは overrides）`); continue; }
       const bad = shapeProblem(d.requirement); // 外す（null）のは overrides だけ。最初の既定には要求が要る
       if (bad) { problems.push(`層 ${lid}: 既定 ${d.name}: ${bad}`); continue; }
-      defaults.set(d.name, { owner: lid, delegable: delegable.includes(d.name), chain: [{ lid, req: d.requirement }] });
+      defaults.set(d.name, { chain: [{ lid, req: d.requirement, delegable: delegable.includes(d.name) }] });
     }
     const named = new Set((layer?.defaults ?? []).map((d) => d?.name));
     for (const n of delegable) if (!defaults.has(n) && !named.has(n)) problems.push(`層 ${lid}: 委任する既定 ${n} が無い`);
@@ -173,7 +172,20 @@ export function resolvePolicy(def, layers = []) {
   const RANK = { 'add-condition': 0, 'add-separation': 2 };
   // 必須の要求が足す id は既定に取らせない（既定は必須を下回れない）。外した（null）既定だけが null を持てる
   const reserved = new Set(applied.filter((e) => !e.chain).flatMap((e) => adds(e.req)));
-  const pending = applied.map((e) => (e.chain ? { name: e.name, chain: e.chain, at: e.chain.length - 1 } : { lid: e.lid, req: e.req }));
+  const pending = applied.map((e) => (e.chain ? { name: e.name, chain: e.chain, failed: new Set() } : { lid: e.lid, req: e.req }));
+  const chains = pending.filter((e) => e.chain);
+  /** 通らなかった置き換えを飛ばして並びをたどり、今の候補（at、無ければ -1）と、委任の無い置き換え（その時の持ち主つき）を返す */
+  const walk = (e) => {
+    let at = -1; const denied = [];
+    e.chain.forEach((c, k) => {
+      if (e.failed.has(k)) return;
+      if (k === 0) at = 0;
+      else if (at >= 0 && e.chain[at].delegable) at = k;
+      else denied.push({ k, owner: at >= 0 ? e.chain[at].lid : null });
+    });
+    return { at, denied };
+  };
+  for (const e of chains) e.at = walk(e).at;
   const current = (e) => (e.chain ? e.chain[e.at] : e);
   const rank = (e) => RANK[current(e).req?.type] ?? 1;
   for (;;) {
@@ -191,19 +203,25 @@ export function resolvePolicy(def, layers = []) {
     // 戻す既定を選ぶ：まだ無い条件・分離を指すだけの候補は、ほかの既定が戻って足すかもしれないので後回しにする。
     // 1) 指す先が揃っているのに通らない候補 → 2) 指す先をどの候補も足さない候補 → 3) 古い既定が、ほかの候補の指す先を足す既定（1 つ）→ 4) 残り全部
     const missing = (e) => refs(current(e).req).filter((id) => !condition(id) && !separations.some((x) => x.id === id));
-    const provides = (e, from, to) => e.chain.slice(from, to).flatMap((c) => adds(c.req));
-    const allProvided = new Set(pending.flatMap((e) => (e.chain ? provides(e, 0, e.at + 1) : adds(e.req))));
+    const provides = (e, to) => e.chain.slice(0, to).filter((_, k) => !e.failed.has(k)).flatMap((c) => adds(c.req));
+    const allProvided = new Set(pending.flatMap((e) => (e.chain ? provides(e, e.chain.length) : adds(e.req))));
     let back = stuck.filter((e) => !missing(e).length);
     if (!back.length) back = stuck.filter((e) => missing(e).some((id) => !allProvided.has(id)));
     if (!back.length) {
       const wanted = new Set(stuck.flatMap(missing));
-      const one = stuck.find((e) => provides(e, 0, e.at).some((id) => wanted.has(id)));
+      const one = stuck.find((e) => provides(e, e.at).some((id) => wanted.has(id)));
       back = one ? [one] : stuck;
     }
     for (const e of back) {
       const c = current(e);
       problems.push(`層 ${c.lid}: 既定 ${e.name}: ${apply(c.lid, c.req, true, true)}`);
-      if (e.at === 0) pending.splice(pending.indexOf(e), 1); else e.at -= 1;
+      e.failed.add(e.at); e.at = walk(e).at;
+      if (e.at < 0) pending.splice(pending.indexOf(e), 1);
+    }
+  }
+  for (const e of chains) {
+    for (const { k, owner } of walk(e).denied) {
+      problems.push(owner ? `層 ${e.chain[k].lid}: 既定 ${e.name} は ${owner} が委任していないので変えられない` : `層 ${e.chain[k].lid}: 既定 ${e.name} は効いていないので変えられない`);
     }
   }
   for (const e of pending) problems.push(`層 ${e.lid}: ${apply(e.lid, e.req, true)}`);

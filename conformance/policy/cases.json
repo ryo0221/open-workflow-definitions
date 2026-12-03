@@ -1263,6 +1263,215 @@
           "既定 none: 要求の type は"
         ]
       }
+    },
+    {
+      "title": "指す先が無くて通らなかった置き換えは委任を変えない（下の層の置き換えは戻った先の委任で確かめる）",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "fin",
+              "requirement": {
+                "type": "count",
+                "condition": "decide.finance",
+                "count": 2
+              }
+            }
+          ],
+          "delegable": [
+            "fin"
+          ]
+        },
+        {
+          "id": "division",
+          "overrides": [
+            {
+              "name": "fin",
+              "with": {
+                "type": "count",
+                "condition": "missing.condition",
+                "count": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "fin",
+              "with": {
+                "type": "count",
+                "condition": "decide.finance",
+                "count": 3
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {
+          "decide.finance": 3
+        },
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "既定 fin: 人数を変える条件 missing.condition が無い"
+        ]
+      }
+    },
+    {
+      "title": "工程が無くて通らなかった置き換えも委任を変えない",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "extra",
+              "requirement": {
+                "type": "add-condition",
+                "id": "extra.check",
+                "phase": "decide",
+                "target": "decision",
+                "kind": "confirmation",
+                "approvers": {
+                  "roles": [
+                    "owner"
+                  ]
+                }
+              }
+            }
+          ],
+          "delegable": [
+            "extra"
+          ]
+        },
+        {
+          "id": "division",
+          "overrides": [
+            {
+              "name": "extra",
+              "with": {
+                "type": "add-condition",
+                "id": "extra.check",
+                "phase": "missing-phase",
+                "target": "decision",
+                "kind": "approval",
+                "approvers": {
+                  "roles": [
+                    "owner"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "extra",
+              "with": {
+                "type": "add-condition",
+                "id": "extra.check",
+                "phase": "decide",
+                "target": "decision",
+                "kind": "approval",
+                "approvers": {
+                  "roles": [
+                    "owner"
+                  ],
+                  "count": 2
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {
+          "extra.check": "approval"
+        },
+        "counts": {
+          "extra.check": 2
+        },
+        "added": [
+          "extra.check"
+        ],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "既定 extra: 条件 extra.check: 工程 missing-phase が無い"
+        ]
+      }
+    },
+    {
+      "title": "通った置き換えが委任しなければ、その下の層は変えられない（委任は効いた置き換えから引き継ぐ）",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "fin",
+              "requirement": {
+                "type": "count",
+                "condition": "decide.finance",
+                "count": 2
+              }
+            }
+          ],
+          "delegable": [
+            "fin"
+          ]
+        },
+        {
+          "id": "division",
+          "overrides": [
+            {
+              "name": "fin",
+              "with": {
+                "type": "count",
+                "condition": "decide.finance",
+                "count": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "fin",
+              "with": {
+                "type": "count",
+                "condition": "decide.finance",
+                "count": 4
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {
+          "decide.finance": 3
+        },
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "層 project: 既定 fin は division が委任していないので変えられない"
+        ]
+      }
     }
   ]
 }
