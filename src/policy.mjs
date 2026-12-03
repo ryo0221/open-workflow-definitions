@@ -81,9 +81,12 @@ export function resolvePolicy(def, layers = []) {
     for (const d of layer?.defaults ?? []) {
       if (typeof d?.name !== 'string' || !d.name) { problems.push(`層 ${lid}: 既定に name が無い`); continue; }
       if (defaults.has(d.name)) { problems.push(`層 ${lid}: 既定 ${d.name} はもうある（変えるときは overrides）`); continue; }
-      defaults.set(d.name, { owner: lid, delegable: delegable.includes(d.name), chain: [{ lid, req: d.requirement ?? null }] });
+      const bad = shapeProblem(d.requirement); // 外す（null）のは overrides だけ。最初の既定には要求が要る
+      if (bad) { problems.push(`層 ${lid}: 既定 ${d.name}: ${bad}`); continue; }
+      defaults.set(d.name, { owner: lid, delegable: delegable.includes(d.name), chain: [{ lid, req: d.requirement }] });
     }
-    for (const n of delegable) if (!defaults.has(n)) problems.push(`層 ${lid}: 委任する既定 ${n} が無い`);
+    const named = new Set((layer?.defaults ?? []).map((d) => d?.name));
+    for (const n of delegable) if (!defaults.has(n) && !named.has(n)) problems.push(`層 ${lid}: 委任する既定 ${n} が無い`);
   });
   for (const [name, d] of defaults) applied.push({ name, chain: d.chain });
 

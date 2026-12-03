@@ -1230,6 +1230,39 @@
           "要求の type は"
         ]
       }
+    },
+    {
+      "title": "最初の既定には要求が要る（requirement が無い・null の既定は問題にする。外せるのは overrides だけ）",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "approval"
+            },
+            {
+              "name": "none",
+              "requirement": null
+            }
+          ],
+          "delegable": [
+            "approval"
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "既定 approval: 要求の type は",
+          "既定 none: 要求の type は"
+        ]
+      }
     }
   ]
 }
