@@ -18,6 +18,10 @@
       "types": "./src/policy.d.ts",
       "import": "./src/policy.mjs"
     },
+    "./candidate": {
+      "types": "./src/candidate.d.ts",
+      "import": "./src/candidate.mjs"
+    },
     "./schema": "./schema/definition.schema.json"
   },
   "files": [
