@@ -15,14 +15,21 @@ export function canonicalJson(value) {
     if (!Number.isFinite(value)) throw new TypeError('正準化できない数: ' + value);
     return JSON.stringify(value); // -0 は 0
   }
-  if (typeof value === 'string') return JSON.stringify(value);
+  if (typeof value === 'string') return str(value);
   if (Array.isArray(value)) return '[' + value.map((v) => canonicalJson(v)).join(',') + ']';
   const proto = typeof value === 'object' ? Object.getPrototypeOf(value) : undefined;
   if (proto === Object.prototype || proto === null) {
     const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-    return '{' + keys.map((k) => JSON.stringify(k) + ':' + canonicalJson(value[k])).join(',') + '}';
+    return '{' + keys.map((k) => str(k) + ':' + canonicalJson(value[k])).join(',') + '}';
   }
   throw new TypeError('正準化できない値: ' + typeof value);
+}
+
+// RFC 8785 §3.2.2.2：対になっていないサロゲートは誤り（値でも鍵でも）
+const LONE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+function str(s) {
+  if (LONE.test(s)) throw new TypeError('対になっていないサロゲートを含む文字列は正準化できない');
+  return JSON.stringify(s);
 }
 
 /** 正準化した UTF-8 の SHA-256 を `sha256:<小文字 16 進>` で返す。 */
@@ -36,9 +43,9 @@ export async function digest(value) {
 
 /**
  * 層（上から下の順）の要求を定義に合わせ、実効の条件を返す。
- * 層：{ id, version?, mandatory?: 要求[], defaults?: 名前付きの要求[], delegable?: 既定の名前[], overrides?: [{ id, with: 名前の無い要求 | null }] }
+ * 層：{ id, version?, mandatory?: 要求[], defaults?: [{ name, requirement }], delegable?: 既定の名前[], overrides?: [{ name, with: 要求 | null }] }
  * - mandatory：すべての層の分を論理積で足す。下の層は外せない。
- * - defaults：{ id, ...要求 }。持ち主の層が delegable に名前を挙げたものだけ、下の層が overrides で置き換え・外し（null）できる。
+ * - defaults：名前の付いた要求。持ち主の層が delegable に名前を挙げたものだけ、下の層が overrides で置き換え・外し（null）できる。置き換えが通らなければ前の既定のまま。
  * 定義の条件と必須は、既定をどう変えても下回らない（既定は上に足すだけなので、外しても下限は残る）。
  * 問題のある要求は効かせず problems に出す。使う側は problems のある方針の保存を断り、効かせられない必須があればその条件を保留にする。
  */
@@ -53,95 +60,116 @@ export function resolvePolicy(def, layers = []) {
 
   if (def?.format !== 2) return { acceptance, phases: phases.map((p) => ({ id: p.id, acceptance: p.acceptance })), separations, operations, problems };
 
-  // 既定：名前 → { owner, delegable, req }
+  // 既定：名前 → { owner, delegable, chain: [{ lid, req | null }]（古い順） }。置き換えは効かせる時に確かめ、通らなければ前の既定に戻る
   const defaults = new Map();
-  const applied = []; // [layerId, req, mandatory]
+  const applied = []; // { lid, req } または { chain }
   layers.forEach((layer, li) => {
     const lid = layer?.id ?? `#${li}`;
-    for (const r of layer?.mandatory ?? []) applied.push([lid, r, true]);
+    const delegable = layer?.delegable ?? [];
+    for (const r of layer?.mandatory ?? []) applied.push({ lid, req: r });
     for (const o of layer?.overrides ?? []) {
-      const had = defaults.get(o?.id);
-      if (!had) { problems.push(`層 ${lid}: 変える既定 ${o?.id} が上の層に無い`); continue; }
-      if (!had.delegable) { problems.push(`層 ${lid}: 既定 ${o.id} は ${had.owner} が委任していないので変えられない`); continue; }
-      defaults.set(o.id, { owner: lid, delegable: (layer.delegable ?? []).includes(o.id), req: o.with === null ? null : o.with });
+      const had = defaults.get(o?.name);
+      if (!had) { problems.push(`層 ${lid}: 変える既定 ${o?.name} が上の層に無い`); continue; }
+      if (!had.delegable) { problems.push(`層 ${lid}: 既定 ${o.name} は ${had.owner} が委任していないので変えられない`); continue; }
+      if (o.with === undefined) { problems.push(`層 ${lid}: 既定 ${o.name} の with が無い（外すときは null）`); continue; }
+      had.chain.push({ lid, req: o.with });
+      had.owner = lid; had.delegable = delegable.includes(o.name);
     }
     for (const d of layer?.defaults ?? []) {
-      if (typeof d?.id !== 'string' || !d.id) { problems.push(`層 ${lid}: 既定に id が無い`); continue; }
-      if (defaults.has(d.id)) { problems.push(`層 ${lid}: 既定 ${d.id} はもうある（変えるときは overrides）`); continue; }
-      const { id, ...req } = d;
-      defaults.set(id, { owner: lid, delegable: (layer.delegable ?? []).includes(id), req });
+      if (typeof d?.name !== 'string' || !d.name) { problems.push(`層 ${lid}: 既定に name が無い`); continue; }
+      if (defaults.has(d.name)) { problems.push(`層 ${lid}: 既定 ${d.name} はもうある（変えるときは overrides）`); continue; }
+      defaults.set(d.name, { owner: lid, delegable: delegable.includes(d.name), chain: [{ lid, req: d.requirement ?? null }] });
     }
-    for (const n of layer?.delegable ?? []) if (!defaults.has(n)) problems.push(`層 ${lid}: 委任する既定 ${n} が無い`);
+    for (const n of delegable) if (!defaults.has(n)) problems.push(`層 ${lid}: 委任する既定 ${n} が無い`);
   });
-  for (const [, d] of defaults) if (d.req) applied.push([d.owner, d.req, false]);
+  for (const [name, d] of defaults) applied.push({ name, chain: d.chain });
 
   const condition = (id) => acceptance.find((a) => a.id === id);
   const addOrigin = (x, lid) => { if (!x.origin.includes(lid)) x.origin.push(lid); };
-  // 足す条件と分離を先に、強める要求を後に（足した条件にも人数・引き上げを効かせる）
-  const order = (r) => (r?.type === 'add-condition' ? 0 : r?.type === 'add-separation' ? 2 : 1);
-  for (const [lid, r] of [...applied].sort((a, b) => order(a[1]) - order(b[1]))) {
-    const bad = (m) => problems.push(`層 ${lid}: ${m}`);
-    if (!r || !TYPES.includes(r.type)) { bad(`要求の type は ${TYPES.join('・')} のどれか`); continue; }
+  const same = (x, y) => canonicalJson({ ...x, origin: 0 }) === canonicalJson({ ...y, origin: 0 });
+
+  /** 1 つの要求を確かめ、dry でなければ効かせる。問題があればその文を返す（何も変えない）。 */
+  function apply(lid, r, dry) {
+    if (!r || !TYPES.includes(r.type)) return `要求の type は ${TYPES.join('・')} のどれか`;
     if (r.type === 'raise-kind') {
       const a = condition(r.condition);
-      if (!a) { bad(`引き上げる条件 ${r.condition} が無い`); continue; }
-      if (r.to !== 'approval') { bad(`条件 ${a.id}: 引き上げは approval へだけ`); continue; }
-      if (!HUMAN_DECISION.includes(a.kind)) { bad(`条件 ${a.id}: ${a.kind} は引き上げられない（人の確認は add-condition で足す）`); continue; }
-      a.kind = 'approval'; addOrigin(a, lid);
+      if (!a) return `引き上げる条件 ${r.condition} が無い`;
+      if (r.to !== 'approval') return `条件 ${a.id}: 引き上げは approval へだけ`;
+      if (!HUMAN_DECISION.includes(a.kind)) return `条件 ${a.id}: ${a.kind} は引き上げられない（人の確認は add-condition で足す）`;
+      if (!dry) { a.kind = 'approval'; addOrigin(a, lid); }
     } else if (r.type === 'count') {
       const a = condition(r.condition);
-      if (!a) { bad(`人数を変える条件 ${r.condition} が無い`); continue; }
-      if (!a.approvers) { bad(`条件 ${a.id}: approvers の無い条件の人数は変えられない`); continue; }
-      if (!Number.isInteger(r.count) || r.count < 1) { bad(`条件 ${a.id}: count は 1 以上の整数`); continue; }
+      if (!a) return `人数を変える条件 ${r.condition} が無い`;
+      if (!a.approvers) return `条件 ${a.id}: approvers の無い条件の人数は変えられない`;
+      if (!Number.isInteger(r.count) || r.count < 1) return `条件 ${a.id}: count は 1 以上の整数`;
       const floor = (def.acceptance ?? []).find((x) => x.id === a.id)?.approvers?.count ?? 1;
-      if (a.origin.includes('definition') && r.count < floor) { bad(`条件 ${a.id}: 人数を定義の ${floor} より減らせない`); continue; }
-      if (r.count > a.approvers.count) { a.approvers.count = r.count; addOrigin(a, lid); }
+      if (a.origin.includes('definition') && r.count < floor) return `条件 ${a.id}: 人数を定義の ${floor} より減らせない`;
+      if (!dry && r.count > a.approvers.count) { a.approvers.count = r.count; addOrigin(a, lid); }
     } else if (r.type === 'add-condition') {
       const p = phases.find((x) => x.id === r.phase);
-      if (!ID.test(r.id ?? '')) { bad(`足す条件の id の形が違う: ${r.id}`); continue; }
-      if (!p) { bad(`条件 ${r.id}: 工程 ${r.phase} が無い`); continue; }
-      if (!HUMAN_DECISION.includes(r.kind)) { bad(`条件 ${r.id}: 足せるのは confirmation・approval だけ`); continue; }
-      if (!(p.deliverables ?? []).includes(r.target)) { bad(`条件 ${r.id}: 対象 ${r.target} は工程 ${p.id} の成果物でない`); continue; }
+      if (!ID.test(r.id ?? '')) return `足す条件の id の形が違う: ${r.id}`;
+      if (!p) return `条件 ${r.id}: 工程 ${r.phase} が無い`;
+      if (!HUMAN_DECISION.includes(r.kind)) return `条件 ${r.id}: 足せるのは confirmation・approval だけ`;
+      if (!(p.deliverables ?? []).includes(r.target)) return `条件 ${r.id}: 対象 ${r.target} は工程 ${p.id} の成果物でない`;
       const rs = r.approvers?.roles;
-      if (!Array.isArray(rs) || !rs.length || !rs.every((x) => ID.test(x ?? '')) || new Set(rs).size !== rs.length) { bad(`条件 ${r.id}: approvers.roles は重ならない役割の id の並び`); continue; }
+      if (!Array.isArray(rs) || !rs.length || !rs.every((x) => ID.test(x ?? '')) || new Set(rs).size !== rs.length) return `条件 ${r.id}: approvers.roles は重ならない役割の id の並び`;
       const count = r.approvers.count ?? 1;
-      if (!Number.isInteger(count) || count < 1) { bad(`条件 ${r.id}: approvers.count は 1 以上の整数`); continue; }
-      const same = condition(r.id);
+      if (!Number.isInteger(count) || count < 1) return `条件 ${r.id}: approvers.count は 1 以上の整数`;
+      const had = condition(r.id);
       const next = { id: r.id, text: r.text ?? '', kind: r.kind, checkedBy: '人', target: r.target, approvers: { roles: [...rs], count }, origin: [lid] };
-      if (same) {
-        if (same.origin.includes('definition') || canonicalJson({ ...same, origin: 0 }) !== canonicalJson({ ...next, origin: 0 })) { bad(`条件 ${r.id} はもうある（同じ id で別の中身は足せない）`); continue; }
-        addOrigin(same, lid); continue;
+      if (had) {
+        if (had.origin.includes('definition') || !same(had, next)) return `条件 ${r.id} はもうある（同じ id で別の中身は足せない）`;
+        if (!p.acceptance.includes(r.id)) return `条件 ${r.id} はもう別の工程に足してある（同じ id を別の工程に足せない）`;
+        if (!dry) addOrigin(had, lid);
+        return null;
       }
-      if (ids.has(r.id)) { bad(`条件 ${r.id}: id が定義の工程・成果物・分離と重なる`); continue; }
-      acceptance.push(next); ids.add(r.id); p.acceptance.push(r.id);
+      if (ids.has(r.id)) return `条件 ${r.id}: id が定義の工程・成果物・分離と重なる`;
+      if (!dry) { acceptance.push(next); ids.add(r.id); p.acceptance.push(r.id); }
     } else if (r.type === 'enable-separation') {
       const s = separations.find((x) => x.id === r.separation);
-      if (!s) { bad(`有効にする分離 ${r.separation} が無い`); continue; }
-      s.active = true; addOrigin(s, lid);
+      if (!s) return `有効にする分離 ${r.separation} が無い`;
+      if (!dry) { s.active = true; addOrigin(s, lid); }
     } else if (r.type === 'add-separation') {
       const s = r.separation ?? {};
       const cs = Array.isArray(s.conditions) ? s.conditions : [];
       const why = separationProblem(s, cs, acceptance, phases);
-      if (why) { bad(`分離 ${s.id}: ${why}`); continue; }
-      const same = separations.find((x) => x.id === s.id);
+      if (why) return `分離 ${s.id}: ${why}`;
+      const had = separations.find((x) => x.id === s.id);
       const next = { id: s.id, type: s.type, conditions: [...cs], applies: 'always', ...(s.text ? { text: s.text } : {}), active: true, origin: [lid] };
-      if (same) {
-        if (same.origin.includes('definition') || canonicalJson({ ...same, origin: 0 }) !== canonicalJson({ ...next, origin: 0 })) { bad(`分離 ${s.id} はもうある（同じ id で別の中身は足せない）`); continue; }
-        addOrigin(same, lid); continue;
+      if (had) {
+        if (had.origin.includes('definition') || !same(had, next)) return `分離 ${s.id} はもうある（同じ id で別の中身は足せない）`;
+        if (!dry) addOrigin(had, lid);
+        return null;
       }
-      if (ids.has(s.id)) { bad(`分離 ${s.id}: id が定義の工程・成果物・条件と重なる`); continue; }
-      separations.push(next); ids.add(s.id);
+      if (ids.has(s.id)) return `分離 ${s.id}: id が定義の工程・成果物・条件と重なる`;
+      if (!dry) { separations.push(next); ids.add(s.id); }
     } else if (r.type === 'operation') {
-      if (typeof r.operation !== 'string' || !r.operation) { bad('operation は操作の名前（使う側が決める）'); continue; }
-      if (r.phase !== undefined && !phases.some((p) => p.id === r.phase)) { bad(`操作 ${r.operation}: 工程 ${r.phase} が無い`); continue; }
+      if (typeof r.operation !== 'string' || !r.operation) return 'operation は操作の名前（使う側が決める）';
+      if (r.phase !== undefined && !phases.some((p) => p.id === r.phase)) return `操作 ${r.operation}: 工程 ${r.phase} が無い`;
       const rs = r.approvers?.roles;
-      if (!Array.isArray(rs) || !rs.length || new Set(rs).size !== rs.length) { bad(`操作 ${r.operation}: approvers.roles は重ならない役割の並び`); continue; }
+      if (!Array.isArray(rs) || !rs.length || new Set(rs).size !== rs.length) return `操作 ${r.operation}: approvers.roles は重ならない役割の並び`;
       const count = r.approvers.count ?? 1;
-      if (!Number.isInteger(count) || count < 1) { bad(`操作 ${r.operation}: approvers.count は 1 以上の整数`); continue; }
+      if (!Number.isInteger(count) || count < 1) return `操作 ${r.operation}: approvers.count は 1 以上の整数`;
+      if (dry) return null;
       const key = `${r.operation}\u0000${r.phase ?? ''}\u0000${[...rs].sort().join(',')}`;
-      const same = operations.find((o) => o.key === key);
-      if (same) { same.approvers.count = Math.max(same.approvers.count, count); addOrigin(same, lid); continue; }
+      const had = operations.find((o) => o.key === key);
+      if (had) { had.approvers.count = Math.max(had.approvers.count, count); addOrigin(had, lid); return null; }
       operations.push({ key, operation: r.operation, ...(r.phase ? { phase: r.phase } : {}), approvers: { roles: [...rs], count }, origin: [lid] });
+    }
+    return null;
+  }
+
+  // 足す条件を先に、強める要求を次に、足す分離を後に（足した条件にも人数・引き上げ・分離を効かせる）
+  const RANK = { 'add-condition': 0, 'add-separation': 2 };
+  const rankOf = (e) => Math.min(...(e.chain ? e.chain.map((c) => c.req) : [e.req]).filter(Boolean).map((r) => RANK[r?.type] ?? 1), 1);
+  for (const e of [...applied].sort((a, b) => rankOf(a) - rankOf(b))) {
+    if (!e.chain) { const why = apply(e.lid, e.req, true); if (why) problems.push(`層 ${e.lid}: ${why}`); else apply(e.lid, e.req, false); continue; }
+    // 既定：新しい置き換えから順に試し、通らなければ前のものに戻る。外した（null）ところで止める
+    for (const c of [...e.chain].reverse()) {
+      if (c.req === null) break;
+      const why = apply(c.lid, c.req, true);
+      if (!why) { apply(c.lid, c.req, false); break; }
+      problems.push(`層 ${c.lid}: 既定 ${e.name}: ${why}`);
     }
   }
   return {

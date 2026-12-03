@@ -9,9 +9,9 @@ export interface PolicyLayer {
   id: string;
   version?: string;
   mandatory?: Requirement[];
-  defaults?: (Requirement & { id: string })[];
+  defaults?: { name: string; requirement: Requirement }[];
   delegable?: string[];
-  overrides?: { id: string; with: Requirement | null }[];
+  overrides?: { name: string; with: Requirement | null }[];
 }
 export interface EffectivePolicy {
   acceptance: Array<Record<string, unknown> & { id: string; kind?: string; approvers?: { roles: string[]; count: number }; origin: string[] }>;
