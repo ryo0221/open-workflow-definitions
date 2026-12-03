@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { check } from '../src/check.mjs';
-import { canonicalJson, digest, resolvePolicy } from '../src/policy.mjs';
+import { canonicalJson, checkPolicyLayers, digest, resolvePolicy } from '../src/policy.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const policy = read('../conformance/policy/cases.json');
@@ -79,4 +79,26 @@ test('AP-T9: 形の悪い既定でも落ちずに問題として返す', () => {
     const r = resolvePolicy(policy.definition, [{ id: 'w', defaults: [{ name: 'd', requirement }] }]);
     assert.equal(r.problems.length, 1, JSON.stringify(requirement));
   }
+});
+
+// 定義を見ない層の確かめ（format 1 の定義を使う Project でも、方針を保存する前に使う）
+for (const c of policy.layerCases) {
+  test(`checkPolicyLayers: ${c.title}`, () => {
+    const problems = checkPolicyLayers(c.layers);
+    assert.equal(problems.length, c.problems.length, problems.join(' / '));
+    for (const p of c.problems) assert.ok(problems.some((x) => x.includes(p)), `問題「${p}」が無い：${problems.join(' / ')}`);
+  });
+}
+
+test('checkPolicyLayers: 合成の見本で出る問題は resolvePolicy も出す（定義を見ない分だけを先に確かめる）', () => {
+  for (const c of policy.cases) {
+    const r = resolvePolicy(policy.definition, c.layers);
+    // 委任の問題は、戻った先によって持ち主の名前が変わることがあるので、層と既定の名前で突き合わせる
+    for (const p of checkPolicyLayers(c.layers)) assert.ok(r.problems.includes(p) || r.problems.some((x) => x.startsWith(p.split(' は ')[0] + ' は ')), `${c.title}: ${p}`);
+  }
+});
+
+test('checkPolicyLayers: 並びでなければ問題にする', () => {
+  assert.deepEqual(checkPolicyLayers({}), ['層は並びで渡す']);
+  assert.deepEqual(checkPolicyLayers([]), []);
 });

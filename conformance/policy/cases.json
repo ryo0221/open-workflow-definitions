@@ -1473,5 +1473,351 @@
         ]
       }
     }
+  ],
+  "layerCases": [
+    {
+      "title": "委任された既定の置き換えは通る（定義の id は確かめない）",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "n",
+              "requirement": {
+                "type": "count",
+                "condition": "x-unknown",
+                "count": 2
+              }
+            }
+          ],
+          "delegable": [
+            "n"
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "n",
+              "with": null
+            }
+          ]
+        }
+      ],
+      "problems": []
+    },
+    {
+      "title": "委任されていない既定は変えられない",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "n",
+              "requirement": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "n",
+              "with": null
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "層 project: 既定 n は workspace が委任していないので変えられない"
+      ]
+    },
+    {
+      "title": "間の層の置き換えが通らなければ持ち主は戻るので、その下の置き換えは問題にしない（通るかは resolvePolicy で確かめる）",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "n",
+              "requirement": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ],
+          "delegable": [
+            "n"
+          ]
+        },
+        {
+          "id": "division",
+          "overrides": [
+            {
+              "name": "n",
+              "with": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "n",
+              "with": null
+            }
+          ]
+        }
+      ],
+      "problems": []
+    },
+    {
+      "title": "上の層に無い既定は変えられない",
+      "layers": [
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "n",
+              "with": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "層 project: 変える既定 n が上の層に無い"
+      ]
+    },
+    {
+      "title": "既定の名前は重ならない",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "n",
+              "requirement": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "defaults": [
+            {
+              "name": "n",
+              "requirement": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "層 project: 既定 n はもうある"
+      ]
+    },
+    {
+      "title": "必須の要求も形を確かめる",
+      "layers": [
+        {
+          "id": "workspace",
+          "mandatory": [
+            null
+          ]
+        }
+      ],
+      "problems": [
+        "層 workspace: 要求の type は"
+      ]
+    },
+    {
+      "title": "無い既定は委任できない",
+      "layers": [
+        {
+          "id": "workspace",
+          "delegable": [
+            "n"
+          ]
+        }
+      ],
+      "problems": [
+        "層 workspace: 委任する既定 n が無い"
+      ]
+    },
+    {
+      "title": "層の形が悪ければそれだけを返す",
+      "layers": [
+        {
+          "id": "workspace",
+          "mandatory": {}
+        },
+        "x"
+      ],
+      "problems": [
+        "層 workspace: mandatory は並び",
+        "層 #1: 層はオブジェクト"
+      ]
+    },
+    {
+      "title": "外す置き換え（null）は必ず通るので、持ち主は前の層に戻らない",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "n",
+              "requirement": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ],
+          "delegable": [
+            "n"
+          ]
+        },
+        {
+          "id": "division",
+          "overrides": [
+            {
+              "name": "n",
+              "with": null
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "n",
+              "with": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "層 project: 既定 n は division が委任していないので変えられない"
+      ]
+    },
+    {
+      "title": "足す条件には phase と target が要る",
+      "layers": [
+        {
+          "id": "project",
+          "mandatory": [
+            {
+              "type": "add-condition",
+              "id": "new",
+              "kind": "approval",
+              "approvers": {
+                "roles": [
+                  "reviewer"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "層 project: 条件 new: phase（足す工程の id）が要る"
+      ]
+    },
+    {
+      "title": "工程を指さない operation の置き換えも必ず通るので、持ち主は前の層に戻らない",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "n",
+              "requirement": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ],
+          "delegable": [
+            "n"
+          ]
+        },
+        {
+          "id": "division",
+          "overrides": [
+            {
+              "name": "n",
+              "with": {
+                "type": "operation",
+                "operation": "publish",
+                "approvers": {
+                  "roles": [
+                    "reviewer"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "n",
+              "with": null
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "層 project: 既定 n は division が委任していないので変えられない"
+      ]
+    },
+    {
+      "title": "distinct-persons には 2 つ以上の条件が要る",
+      "layers": [
+        {
+          "id": "workspace",
+          "mandatory": [
+            {
+              "type": "add-separation",
+              "separation": {
+                "id": "sep-one",
+                "type": "distinct-persons",
+                "conditions": [
+                  "decide.checked"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "層 workspace: 分離 sep-one: distinct-persons には 2 つ以上の条件が要る"
+      ]
+    }
   ]
 }

@@ -61,33 +61,7 @@ export function resolvePolicy(def, layers = []) {
 
   if (def?.format !== 2) return { acceptance, phases: phases.map((p) => ({ id: p.id, acceptance: p.acceptance })), separations, operations, problems };
 
-  // 既定：名前 → { chain: [{ lid, req | null, delegable }]（古い順） }。委任の確かめと置き換えの確かめは効かせる時にまとめて行う。
-  // 通らなかった置き換えは持ち主も委任も変えないので、その下の層の置き換えは、戻った先の委任で確かめ直す
-  const defaults = new Map();
-  const applied = []; // { lid, req } または { chain }
-  layers.forEach((layer, li) => {
-    const lid = layer?.id ?? `#${li}`;
-    const delegable = layer?.delegable ?? [];
-    for (const r of layer?.mandatory ?? []) applied.push({ lid, req: r });
-    for (const o of layer?.overrides ?? []) {
-      const had = defaults.get(o?.name);
-      if (!had) { problems.push(`層 ${lid}: 変える既定 ${o?.name} が上の層に無い`); continue; }
-      if (o.with === undefined) { problems.push(`層 ${lid}: 既定 ${o.name} の with が無い（外すときは null）`); continue; }
-      const bad = o.with === null ? null : shapeProblem(o.with);
-      if (bad) { problems.push(`層 ${lid}: 既定 ${o.name}: ${bad}`); continue; } // 形の悪い置き換えは受け取らない（持ち主も委任も前のまま）
-      had.chain.push({ lid, req: o.with, delegable: delegable.includes(o.name) });
-    }
-    for (const d of layer?.defaults ?? []) {
-      if (typeof d?.name !== 'string' || !d.name) { problems.push(`層 ${lid}: 既定に name が無い`); continue; }
-      if (defaults.has(d.name)) { problems.push(`層 ${lid}: 既定 ${d.name} はもうある（変えるときは overrides）`); continue; }
-      const bad = shapeProblem(d.requirement); // 外す（null）のは overrides だけ。最初の既定には要求が要る
-      if (bad) { problems.push(`層 ${lid}: 既定 ${d.name}: ${bad}`); continue; }
-      defaults.set(d.name, { chain: [{ lid, req: d.requirement, delegable: delegable.includes(d.name) }] });
-    }
-    const named = new Set((layer?.defaults ?? []).map((d) => d?.name));
-    for (const n of delegable) if (!defaults.has(n) && !named.has(n)) problems.push(`層 ${lid}: 委任する既定 ${n} が無い`);
-  });
-  for (const [name, d] of defaults) applied.push({ name, chain: d.chain });
+  const { applied } = registerLayers(layers, problems);
 
   const condition = (id) => acceptance.find((a) => a.id === id);
   const addOrigin = (x, lid) => { if (!x.origin.includes(lid)) x.origin.push(lid); };
@@ -153,6 +127,7 @@ export function resolvePolicy(def, layers = []) {
       if (!dry) { separations.push(next); ids.add(s.id); }
     } else if (r.type === 'operation') {
       if (typeof r.operation !== 'string' || !r.operation) return 'operation は操作の名前（使う側が決める）';
+      if (r.phase !== undefined && !isId(r.phase)) return `操作 ${r.operation}: phase は工程の id`;
       if (r.phase !== undefined && !phases.some((p) => p.id === r.phase)) return `操作 ${r.operation}: 工程 ${r.phase} が無い`;
       const rs = r.approvers?.roles;
       if (!Array.isArray(rs) || !rs.length || !rs.every(isId) || new Set(rs).size !== rs.length) return `操作 ${r.operation}: approvers.roles は重ならない役割の id の並び`;
@@ -174,17 +149,7 @@ export function resolvePolicy(def, layers = []) {
   const reserved = new Set(applied.filter((e) => !e.chain).flatMap((e) => adds(e.req)));
   const pending = applied.map((e) => (e.chain ? { name: e.name, chain: e.chain, failed: new Set() } : { lid: e.lid, req: e.req }));
   const chains = pending.filter((e) => e.chain);
-  /** 通らなかった置き換えを飛ばして並びをたどり、今の候補（at、無ければ -1）と、委任の無い置き換え（その時の持ち主つき）を返す */
-  const walk = (e) => {
-    let at = -1; const denied = [];
-    e.chain.forEach((c, k) => {
-      if (e.failed.has(k)) return;
-      if (k === 0) at = 0;
-      else if (at >= 0 && e.chain[at].delegable) at = k;
-      else denied.push({ k, owner: at >= 0 ? e.chain[at].lid : null });
-    });
-    return { at, denied };
-  };
+  const walk = (e) => walkChain(e.chain, e.failed);
   for (const e of chains) e.at = walk(e).at;
   const current = (e) => (e.chain ? e.chain[e.at] : e);
   const rank = (e) => RANK[current(e).req?.type] ?? 1;
@@ -231,6 +196,90 @@ export function resolvePolicy(def, layers = []) {
   };
 }
 
+/**
+ * 層の並びを読み、既定の並び（chain）と効かせる要求を作る。形の悪い要求・上に無い既定の置き換え・重なる既定の名前・無い既定の委任は problems に足す。
+ * 既定：名前 → { chain: [{ lid, req | null, delegable }]（古い順） }。委任の確かめは walkChain で行う。
+ */
+function registerLayers(layers, problems) {
+  const defaults = new Map();
+  const applied = []; // { lid, req } または { chain }
+  layers.forEach((layer, li) => {
+    const lid = layer?.id ?? `#${li}`;
+    const delegable = layer?.delegable ?? [];
+    for (const r of layer?.mandatory ?? []) applied.push({ lid, req: r });
+    for (const o of layer?.overrides ?? []) {
+      const had = defaults.get(o?.name);
+      if (!had) { problems.push(`層 ${lid}: 変える既定 ${o?.name} が上の層に無い`); continue; }
+      if (o.with === undefined) { problems.push(`層 ${lid}: 既定 ${o.name} の with が無い（外すときは null）`); continue; }
+      const bad = o.with === null ? null : shapeProblem(o.with);
+      if (bad) { problems.push(`層 ${lid}: 既定 ${o.name}: ${bad}`); continue; } // 形の悪い置き換えは受け取らない（持ち主も委任も前のまま）
+      had.chain.push({ lid, req: o.with, delegable: delegable.includes(o.name) });
+    }
+    for (const d of layer?.defaults ?? []) {
+      if (typeof d?.name !== 'string' || !d.name) { problems.push(`層 ${lid}: 既定に name が無い`); continue; }
+      if (defaults.has(d.name)) { problems.push(`層 ${lid}: 既定 ${d.name} はもうある（変えるときは overrides）`); continue; }
+      const bad = shapeProblem(d.requirement); // 外す（null）のは overrides だけ。最初の既定には要求が要る
+      if (bad) { problems.push(`層 ${lid}: 既定 ${d.name}: ${bad}`); continue; }
+      defaults.set(d.name, { chain: [{ lid, req: d.requirement, delegable: delegable.includes(d.name) }] });
+    }
+    const named = new Set((layer?.defaults ?? []).map((d) => d?.name));
+    for (const n of delegable) if (!defaults.has(n) && !named.has(n)) problems.push(`層 ${lid}: 委任する既定 ${n} が無い`);
+  });
+  for (const [name, d] of defaults) applied.push({ name, chain: d.chain });
+  return { defaults, applied };
+}
+
+/**
+ * 通らなかった置き換え（failed の番号）を飛ばして既定の並びをたどり、今の候補（at、無ければ -1）と、委任の無い置き換え（その時の持ち主つき）を返す。
+ * 通らなかった置き換えは持ち主も委任も変えないので、その下の層の置き換えは、戻った先の委任で確かめる
+ */
+function walkChain(chain, failed = new Set()) {
+  let at = -1; const denied = [];
+  chain.forEach((c, k) => {
+    if (failed.has(k)) return;
+    if (k === 0) at = 0;
+    else if (at >= 0 && chain[at].delegable) at = k;
+    else denied.push({ k, owner: at >= 0 ? chain[at].lid : null });
+  });
+  return { at, denied };
+}
+
+/**
+ * 定義を見ずに確かめられることだけを確かめる（format 1 の定義を使う Project でも、方針の保存の前に使う）。
+ * 要求の形、既定の名前の重なり、上に無い既定の置き換え、無い既定の委任、委任されていない既定の置き換え・外し。
+ * 置き換えが通るかどうかは定義が要るので、どの通り方でも委任の無い置き換えだけを問題にする（残りは resolvePolicy で確かめる）。
+ * 条件・役割・工程の id が定義にあるかは確かめない。
+ */
+export function checkPolicyLayers(layers = []) {
+  const problems = [];
+  if (!Array.isArray(layers)) return ['層は並びで渡す'];
+  layers.forEach((layer, li) => {
+    if (!layer || typeof layer !== 'object' || Array.isArray(layer)) { problems.push(`層 #${li}: 層はオブジェクト`); return; }
+    if (!isId(layer.id)) problems.push(`層 #${li}: id が要る`);
+    for (const f of ['mandatory', 'defaults', 'delegable', 'overrides']) if (layer[f] !== undefined && !Array.isArray(layer[f])) problems.push(`層 ${layer.id ?? `#${li}`}: ${f} は並び`);
+  });
+  if (problems.length) return problems;
+  const { applied } = registerLayers(layers, problems);
+  for (const e of applied) {
+    if (!e.chain) { const bad = shapeProblem(e.req); if (bad) problems.push(`層 ${e.lid}: ${bad}`); continue; }
+    // 置き換え k は、それより前のどれか（そこまでがすべて通らなかったときに持ち主になれるもの）が委任していれば、通ることがある。
+    // どの通り方でも委任の無い置き換えだけを問題にする（resolvePolicy は、どの通り方でもこれを問題にする）
+    const owners = new Map(walkChain(e.chain).denied.map((d) => [d.k, d.owner]));
+    // 定義に依らず必ず通る置き換え（外す null、工程を指さない operation）の前の層には持ち主が戻らない（持ち主になりうるのは、間にそれが無いものだけ）
+    const reachable = [true];
+    for (let k = 1; k < e.chain.length; k++) {
+      reachable[k] = e.chain.slice(0, k).some((c, i) => reachable[i] && c.delegable && !e.chain.slice(i + 1, k).some((m, j) => reachable[i + 1 + j] && alwaysPasses(m.req)));
+      if (reachable[k]) continue;
+      const owner = owners.get(k);
+      problems.push(owner ? `層 ${e.chain[k].lid}: 既定 ${e.name} は ${owner} が委任していないので変えられない` : `層 ${e.chain[k].lid}: 既定 ${e.name} は効いていないので変えられない`);
+    }
+  }
+  return problems;
+}
+
+/** 形が通れば、定義に依らず必ず通る置き換え（外す null と、工程を指さない operation）。持ち主はその前の層に戻らない */
+const alwaysPasses = (r) => r === null || (r.type === 'operation' && r.phase === undefined);
+
 /** 状態によらない形の確かめ。既定の置き換えは、これを通ったものだけ受け取る */
 function shapeProblem(r) {
   if (!r || typeof r !== 'object' || !TYPES.includes(r.type)) return `要求の type は ${TYPES.join('・')} のどれか`;
@@ -241,6 +290,9 @@ function shapeProblem(r) {
   if (r.type === 'add-condition') {
     if (!isId(r.id)) return `足す条件の id の形が違う: ${r.id}`;
     if (!HUMAN_DECISION.includes(r.kind)) return `条件 ${r.id}: 足せるのは confirmation・approval だけ`;
+    if (!isId(r.phase)) return `条件 ${r.id}: phase（足す工程の id）が要る`;
+    if (!isId(r.target)) return `条件 ${r.id}: target（対象の成果物の id）が要る`;
+    if (r.text !== undefined && typeof r.text !== 'string') return `条件 ${r.id}: text は文字列`;
     return roles(r.approvers?.roles, `条件 ${r.id}`) ?? count(r.approvers.count, `条件 ${r.id}`);
   }
   if (r.type === 'enable-separation') return typeof r.separation !== 'string' ? 'enable-separation には separation が要る' : null;
@@ -249,9 +301,12 @@ function shapeProblem(r) {
     if (!isId(sp.id)) return `分離 ${sp.id}: id の形が違う`;
     if (!['distinct-persons', 'not-performer'].includes(sp.type)) return `分離 ${sp.id}: type は distinct-persons・not-performer のどれか`;
     if (!Array.isArray(sp.conditions) || !sp.conditions.length || !sp.conditions.every((c) => typeof c === 'string') || new Set(sp.conditions).size !== sp.conditions.length) return `分離 ${sp.id}: conditions は重ならない 1 つ以上の条件`;
+    if (sp.type === 'distinct-persons' && sp.conditions.length < 2) return `分離 ${sp.id}: distinct-persons には 2 つ以上の条件が要る`;
+    if (sp.text !== undefined && typeof sp.text !== 'string') return `分離 ${sp.id}: text は文字列`;
     return null;
   }
   if (typeof r.operation !== 'string' || !r.operation) return 'operation は操作の名前（使う側が決める）';
+  if (r.phase !== undefined && !isId(r.phase)) return `操作 ${r.operation}: phase は工程の id`;
   return roles(r.approvers?.roles, `操作 ${r.operation}`) ?? count(r.approvers.count, `操作 ${r.operation}`);
 }
 

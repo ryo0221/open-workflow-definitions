@@ -21,5 +21,7 @@ export interface EffectivePolicy {
   problems: string[];
 }
 export function resolvePolicy(definition: unknown, layers?: PolicyLayer[]): EffectivePolicy;
+/** 定義を見ずに層だけを確かめる（format 1 の定義を使う Project でも使える）。問題の文の並びを返す。 */
+export function checkPolicyLayers(layers: unknown): string[];
 export function canonicalJson(value: unknown): string;
 export function digest(value: unknown): Promise<string>;
