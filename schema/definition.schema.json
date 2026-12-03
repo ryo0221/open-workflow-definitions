@@ -16,8 +16,11 @@
   ],
   "properties": {
     "format": {
-      "const": 1,
-      "description": "定義の形の版"
+      "enum": [
+        1,
+        2
+      ],
+      "description": "定義の形の版。2 は達成条件の種類（kind）・担当の役割（performers）・職務分離（separations）を使う形。2 を知らない利用側は読み込みで断る。1 の定義にこれらの欄は書けない"
     },
     "id": {
       "$ref": "#/$defs/id"
@@ -372,6 +375,15 @@
               "AI"
             ]
           },
+          "kind": {
+            "enum": [
+              "verification",
+              "completion",
+              "confirmation",
+              "approval"
+            ],
+            "description": "条件の種類（format 2 だけ。format 2 では必ず書く）。verification は AI・機械の検証（checkedBy は AI）。completion は担当者が仕事を終えた記録、confirmation は人の内容の確認、approval は権限を持つ人の正式承認（どれも checkedBy は 人）。AI の検証は人の確認・承認の代わりにならない"
+          },
           "target": {
             "$ref": "#/$defs/id",
             "description": "確かめる成果物"
@@ -405,6 +417,70 @@
                 "description": "要る人数（既定 1）"
               }
             }
+          },
+          "performers": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "roles"
+            ],
+            "description": "completion の条件だけ（format 2）。この仕事の担当になれる役割。人数は持たず、誰が担当かは使う側が決める",
+            "properties": {
+              "roles": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "description": "担当になれる役割（roles の id）"
+              }
+            }
+          }
+        }
+      }
+    },
+    "separations": {
+      "type": "array",
+      "description": "職務分離（format 2 だけ）。人数（approvers.count）とは別に、条件を満たす自然人どうしの分離を宣言する。役割名・アカウントが違うだけでは別人としない。AI・サービスアカウントは数えない",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "conditions",
+          "applies"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "type": {
+            "enum": [
+              "distinct-persons",
+              "not-performer"
+            ],
+            "description": "distinct-persons：挙げた条件を満たすために数える人が、条件をまたいで互いに別の自然人。not-performer：挙げた条件を満たすために数える人が、対象版の作業者の集合（作成・変更した人〔AI に頼んだ人を含む〕・実施した人・completion を記録した人）に入らない。作業者の集合は使う側が対象版ごとに固定し、確定できなければ独立性未確認として保留する"
+          },
+          "conditions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "description": "対象の達成条件（confirmation か approval）"
+          },
+          "applies": {
+            "enum": [
+              "always",
+              "when-policy"
+            ],
+            "description": "always：仕事の性質が分離を求める。どの方針でも効き、一人では満たせない。when-policy：適用方針が有効にしたときだけ効く"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "分離の説明"
           }
         }
       }

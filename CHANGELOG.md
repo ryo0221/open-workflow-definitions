@@ -1,5 +1,15 @@
 # 変更の記録
 
+## 定義の形 format 2・完了・確認・承認・職務分離（2026-12-03）
+
+#35 の S1。設計 docs/approval-policy-contract.md（#38）の D1–D3 を schema・共通の検査・生成検査器に入れた。公開している定義はすべて format 1 のままで、意味も検査の結果も変えていない。
+
+- `format` は 1 か 2。2 は達成条件の `kind`（verification・completion・confirmation・approval）を必ず持ち、`checkedBy` と食い違う組を断る。format 1 には `kind`・`performers`・`separations` を書けない（暗黙に読み替えない）。format 2 を知らない利用側は読み込みで断る。
+- `approvers` は confirmation・approval だけに書け、意味は変えない。completion には担当になれる役割 `performers { roles }` を書ける。役割が使われているかは `performers` も数える。
+- format 2 の工程は completion・confirmation・approval のどれかが要り、completion は 1 つまで。人の確認が要らない工程は completion（と verification）で書く。
+- `separations[]`：`distinct-persons`（条件をまたいで別の自然人。2 つ以上の条件、同じ成果物）と `not-performer`（対象版の作業者の集合に入らない人）。`applies` は always か when-policy。対象は confirmation・approval の条件だけ。
+- 試験 AP-T1–T8・T11：#33・#34 の定義を移行表（設計 §7）どおりに format 2 へ写した版が通り、見本（EV の循環事業・法人向けサブスク・経費精算）もそのまま通ることを含む。定義の新版はまだ出さない（S4）。
+
 ## new-business-planning 1.1.0・見せ方 mindmap（2026-12-03）
 
 要る仕事（ND）と探索の枝（BR）を、親の枝でつないだ木として確認・編集できるようにした。#14 のマインドマップの変更だけを 1.0.0（#34）の上に載せ直した。既存の成果物・項目・ID・引用と網羅の規則・役割・達成条件・承認条件は変えていない。
