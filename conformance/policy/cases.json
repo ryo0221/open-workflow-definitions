@@ -1153,6 +1153,83 @@
           "条件 extra.nested: approvers.roles は重ならない役割の id の並び"
         ]
       }
+    },
+    {
+      "title": "必須の要求が足す id は既定が先に取れない（既定の方を問題にし、必須の分離が効く）",
+      "layers": [
+        {
+          "id": "organization",
+          "mandatory": [
+            {
+              "type": "add-separation",
+              "separation": {
+                "id": "extra.control",
+                "type": "distinct-persons",
+                "conditions": [
+                  "decide.finance",
+                  "decide.legal"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "control",
+              "requirement": {
+                "type": "add-condition",
+                "id": "extra.control",
+                "phase": "decide",
+                "target": "decision",
+                "kind": "confirmation",
+                "approvers": {
+                  "roles": [
+                    "owner"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker",
+          "extra.control"
+        ],
+        "operations": [],
+        "problems": [
+          "既定 control: 条件 extra.control: id は必須の要求が足す"
+        ]
+      }
+    },
+    {
+      "title": "必須の要求に null は書けない（外せるのは既定だけ）",
+      "layers": [
+        {
+          "id": "organization",
+          "mandatory": [
+            null
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "要求の type は"
+        ]
+      }
     }
   ]
 }

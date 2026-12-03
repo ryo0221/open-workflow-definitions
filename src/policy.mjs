@@ -92,7 +92,7 @@ export function resolvePolicy(def, layers = []) {
   const same = (x, y) => canonicalJson({ ...x, origin: 0 }) === canonicalJson({ ...y, origin: 0 });
 
   /** 1 つの要求を確かめ、dry でなければ効かせる。問題があればその文を返す（何も変えない）。 */
-  function apply(lid, r, dry) {
+  function apply(lid, r, dry, isDefault = false) {
     const bad = shapeProblem(r);
     if (bad) return bad;
     if (r.type === 'raise-kind') {
@@ -120,6 +120,7 @@ export function resolvePolicy(def, layers = []) {
       const count = r.approvers.count ?? 1;
       if (!Number.isInteger(count) || count < 1) return `条件 ${r.id}: approvers.count は 1 以上の整数`;
       const had = condition(r.id);
+      if (isDefault && !had && reserved.has(r.id)) return `条件 ${r.id}: id は必須の要求が足すので、既定では足せない`;
       const next = { id: r.id, text: r.text ?? '', kind: r.kind, checkedBy: '人', target: r.target, approvers: { roles: [...rs], count }, origin: [lid] };
       if (had) {
         if (had.origin.includes('definition') || !same(had, next)) return `条件 ${r.id} はもうある（同じ id で別の中身は足せない）`;
@@ -139,6 +140,7 @@ export function resolvePolicy(def, layers = []) {
       const why = separationProblem(s, cs, acceptance, phases);
       if (why) return `分離 ${s.id}: ${why}`;
       const had = separations.find((x) => x.id === s.id);
+      if (isDefault && !had && reserved.has(s.id)) return `分離 ${s.id}: id は必須の要求が足すので、既定では足せない`;
       const next = { id: s.id, type: s.type, conditions: [...cs], applies: 'always', ...(s.text ? { text: s.text } : {}), active: true, origin: [lid] };
       if (had) {
         if (had.origin.includes('definition') || !same(had, next)) return `分離 ${s.id} はもうある（同じ id で別の中身は足せない）`;
@@ -166,6 +168,8 @@ export function resolvePolicy(def, layers = []) {
   // 効かせる順：その時点の候補の種類で、足す条件 → 強める要求 → 足す分離。通らない要求は、ほかの要求が効いて通るようになるまで繰り返し試す。
   // 既定は今の候補（いちばん新しい置き換え）から試し、どうしても通らなければ問題にして一つ前の既定に戻る。外した（null）既定は効かせない
   const RANK = { 'add-condition': 0, 'add-separation': 2 };
+  // 必須の要求が足す id は既定に取らせない（既定は必須を下回れない）。外した（null）既定だけが null を持てる
+  const reserved = new Set(applied.filter((e) => !e.chain).flatMap((e) => adds(e.req)));
   const pending = applied.map((e) => (e.chain ? { name: e.name, chain: e.chain, at: e.chain.length - 1 } : { lid: e.lid, req: e.req }));
   const current = (e) => (e.chain ? e.chain[e.at] : e);
   const rank = (e) => RANK[current(e).req?.type] ?? 1;
@@ -173,8 +177,8 @@ export function resolvePolicy(def, layers = []) {
     let progress = false;
     for (const e of [...pending].sort((a, b) => rank(a) - rank(b))) {
       const c = current(e);
-      if (c.req === null || !apply(c.lid, c.req, true)) {
-        if (c.req !== null) apply(c.lid, c.req, false);
+      if ((e.chain && c.req === null) || !apply(c.lid, c.req, true, !!e.chain)) {
+        if (c.req !== null) apply(c.lid, c.req, false, !!e.chain);
         pending.splice(pending.indexOf(e), 1); progress = true;
       }
     }
@@ -195,7 +199,7 @@ export function resolvePolicy(def, layers = []) {
     }
     for (const e of back) {
       const c = current(e);
-      problems.push(`層 ${c.lid}: 既定 ${e.name}: ${apply(c.lid, c.req, true)}`);
+      problems.push(`層 ${c.lid}: 既定 ${e.name}: ${apply(c.lid, c.req, true, true)}`);
       if (e.at === 0) pending.splice(pending.indexOf(e), 1); else e.at -= 1;
     }
   }
