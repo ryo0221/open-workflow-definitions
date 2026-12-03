@@ -145,6 +145,27 @@ OWD は「方針が条件に足せる要求の語彙」と「強めることし�
 - 結果が満たせない（役割に人がいない・分離を満たす人数が足りない）ときは、その条件だけを保留にする（§6.3）。弱い方針へ自動で落とさない。
 - 要求の対象・重なり・矛盾は機械で検査できる形にする。OWD は合成の結果を確かめる見本（入力の定義と要求の並び → 期待する実効条件）を置き、Host はそれで自分の解決器を試せる。
 
+### 4.1a 要求と層の形（S2）
+
+S2 で、§4.1 の規則を純粋な関数 `resolvePolicy(定義, 層の並び)`（`workflow-definitions/policy`）と見本 `conformance/policy/cases.json` にした。層の名前や保存の形は使う側が決め、関数には上の層から下の層の順に渡す。
+
+| 要求の `type` | 欄 | 意味 |
+|---|---|---|
+| `raise-kind` | `condition`・`to: "approval"` | `confirmation` を `approval` にする。ほかの向きは問題 |
+| `count` | `condition`・`count` | 人数を増やす。定義の人数より少ない値は問題、ほかの層より少ない値は効かない（多い方） |
+| `add-condition` | `id`・`phase`・`target`・`kind`（confirmation・approval）・`approvers`・`text` | 条件を足す。定義の id と重ねられない |
+| `enable-separation` | `separation` | 定義の `when-policy` の分離を効かせる |
+| `add-separation` | `separation { id, type, conditions, text }` | 新しい分離を足す（効く）。検査は定義の分離と同じ（同じ成果物・同じ作業単位） |
+| `operation` | `operation`・`phase`（任意）・`approvers` | 使う側の操作（公開・支出など）に正式承認を求める。同じ操作・工程・役割は人数の多い方 |
+
+層は `{ id, version?, mandatory?, defaults?, delegable?, overrides? }`。
+
+- `mandatory`：すべての層の分を足す。下の層は外せない。
+- `defaults`：名前（`id`）付きの要求。持ち主の層が `delegable` に名前を挙げたものだけ、下の層が `overrides: [{ id, with: 要求 | null }]` で置き換える・外す。委任の無い既定を変えようとすると問題にし、元の既定を効かせたままにする。
+- 既定は定義と必須の上に足すだけなので、外したり弱めたりしても、定義の条件と必須は下回らない。
+- 結果は、実効の条件（`origin` に由来の層）・工程ごとの条件・分離（`active`）・操作の要求・問題（`problems`）。問題のある要求は効かせない。使う側は問題のある方針の保存を断る。
+- `format: 1` の定義には何も合わせない（問題を返し、定義のまま）。
+
 ### 4.2 Host が持つもの
 
 - 方針の層（PaoBub なら Organization・Workspace・Project）と、その保存・版・継承・委任範囲・固定・例外の権限
@@ -221,7 +242,7 @@ OWD は「方針が条件に足せる要求の語彙」と「強めることし�
 確認・承認の証跡は次と一緒に固定する：定義の ID・版・digest、適用した方針の各層の ID・版・digest、実効条件の digest、工程、達成条件、`per` の単位、成果物の正確な版、操作、評価の根拠。
 
 - digest は JSON を RFC 8785（JSON Canonicalization Scheme）で正準化し、SHA-256 を取って `sha256:<小文字 16 進>` で表す。Unicode の正規化はしない（RFC 8785 どおり）。
-- OWD は正準化の見本（入力の JSON → 期待する digest）を置く。Host はそれで自分の実装を試す。
+- OWD は正準化の見本（入力の JSON → 期待する digest）を `conformance/jcs/cases.json` に置き、関数 `canonicalJson`・`digest`（`workflow-definitions/policy`。Web Crypto の SHA-256）を持つ。最初の 2 件は RFC 8785 の本文の例。Host はそれで自分の実装を試す。
 - 定義の digest は、配布した定義ファイルの JSON を同じ方法で正準化して取る（空白や欄の順の違いで値が変わらないように）。
 - PaoBub の今の `definitionDigest`（`id`・`version` を除いた本文。定義の写しや版の比較に使う）は置き換えない。証跡に固定する digest は、`id`・`version` を含めた定義全体の RFC 8785 の値として別に持つ。
 

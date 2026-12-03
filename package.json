@@ -14,11 +14,16 @@
       "types": "./src/check.d.ts",
       "import": "./src/check.mjs"
     },
+    "./policy": {
+      "types": "./src/policy.d.ts",
+      "import": "./src/policy.mjs"
+    },
     "./schema": "./schema/definition.schema.json"
   },
   "files": [
     "src",
     "schema",
+    "conformance",
     "THIRD_PARTY_NOTICES.md"
   ],
   "devDependencies": {

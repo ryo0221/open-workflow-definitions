@@ -1,0 +1,128 @@
+{
+  "about": "方針の要求の合成の見本（docs/approval-policy-contract.md §4.1、AP-T9）。layers は上の層から下の層の順。expect は実効の条件の要点：kind・人数・足した条件・効いている分離・操作の要求と、問題の文の一部。使う側は自分の解決器にこの入力を渡し、同じ結果になることを確かめる",
+  "definition": {
+    "format": 2, "id": "policy-sample", "version": "1.0.0", "title": "方針の見本", "purpose": "方針の合成を確かめる",
+    "phases": [
+      { "id": "make", "name": "作る", "purpose": "作る", "after": [], "deliverables": ["draft"], "acceptance": ["make.verified", "make.done"] },
+      { "id": "decide", "name": "決める", "purpose": "決める", "after": ["make"], "deliverables": ["decision"], "acceptance": ["decide.checked", "decide.finance", "decide.legal"] }
+    ],
+    "deliverables": [
+      { "id": "draft", "name": "下書き", "form": "文書", "outline": [{ "heading": "本文", "describe": "内容" }] },
+      { "id": "decision", "name": "判断", "form": "文書", "outline": [{ "heading": "判断", "describe": "内容" }] }
+    ],
+    "roles": [{ "id": "maker", "name": "担当" }, { "id": "owner", "name": "責任者" }, { "id": "finance", "name": "財務" }, { "id": "legal", "name": "法務" }],
+    "acceptance": [
+      { "id": "make.verified", "kind": "verification", "checkedBy": "AI", "target": "draft", "text": "形が合っている" },
+      { "id": "make.done", "kind": "completion", "checkedBy": "人", "target": "draft", "text": "担当者が終えた", "performers": { "roles": ["maker"] } },
+      { "id": "decide.checked", "kind": "confirmation", "checkedBy": "人", "target": "decision", "text": "確かめた", "approvers": { "roles": ["owner"] } },
+      { "id": "decide.finance", "kind": "approval", "checkedBy": "人", "target": "decision", "text": "財務の承認", "approvers": { "roles": ["finance"] } },
+      { "id": "decide.legal", "kind": "approval", "checkedBy": "人", "target": "decision", "text": "法務の承認", "approvers": { "roles": ["legal"] } }
+    ],
+    "separations": [
+      { "id": "decide.independent", "type": "distinct-persons", "conditions": ["decide.finance", "decide.legal"], "applies": "when-policy" },
+      { "id": "decide.not-maker", "type": "not-performer", "conditions": ["decide.checked"], "applies": "always" }
+    ]
+  },
+  "cases": [
+    {
+      "title": "方針が無ければ定義のまま（when-policy の分離は効かない）",
+      "layers": [],
+      "expect": { "kinds": { "decide.checked": "confirmation" }, "counts": { "decide.finance": 1 }, "added": [], "activeSeparations": ["decide.not-maker"], "operations": [], "problems": [] }
+    },
+    {
+      "title": "個人の方針：何も足さない層は定義のまま",
+      "layers": [{ "id": "personal" }],
+      "expect": { "kinds": { "decide.checked": "confirmation" }, "counts": { "decide.finance": 1 }, "added": [], "activeSeparations": ["decide.not-maker"], "operations": [], "problems": [] }
+    },
+    {
+      "title": "必須の引き上げ・人数・分離の有効化",
+      "layers": [{ "id": "workspace", "mandatory": [
+        { "type": "raise-kind", "condition": "decide.checked", "to": "approval" },
+        { "type": "count", "condition": "decide.finance", "count": 2 },
+        { "type": "enable-separation", "separation": "decide.independent" }
+      ] }],
+      "expect": { "kinds": { "decide.checked": "approval" }, "counts": { "decide.finance": 2 }, "added": [], "activeSeparations": ["decide.independent", "decide.not-maker"], "operations": [], "problems": [] }
+    },
+    {
+      "title": "論理積：上の層の確認と下の層の承認の両方が要る。下の層の少ない人数は上の層の人数を下げない",
+      "layers": [
+        { "id": "organization", "mandatory": [
+          { "type": "add-condition", "id": "decide.compliance", "phase": "decide", "target": "decision", "kind": "confirmation", "approvers": { "roles": ["compliance"] }, "text": "法令順守の確認" },
+          { "type": "count", "condition": "decide.finance", "count": 2 }
+        ] },
+        { "id": "project", "mandatory": [
+          { "type": "add-condition", "id": "decide.sponsor", "phase": "decide", "target": "decision", "kind": "approval", "approvers": { "roles": ["sponsor"] }, "text": "出資者の承認" },
+          { "type": "count", "condition": "decide.finance", "count": 1 },
+          { "type": "count", "condition": "decide.compliance", "count": 2 }
+        ] }
+      ],
+      "expect": { "kinds": { "decide.compliance": "confirmation", "decide.sponsor": "approval" }, "counts": { "decide.finance": 2, "decide.compliance": 2 }, "added": ["decide.compliance", "decide.sponsor"], "activeSeparations": ["decide.not-maker"], "operations": [], "problems": [] }
+    },
+    {
+      "title": "足した条件を新しい分離で結ぶ",
+      "layers": [{ "id": "workspace", "mandatory": [
+        { "type": "add-condition", "id": "decide.compliance", "phase": "decide", "target": "decision", "kind": "approval", "approvers": { "roles": ["compliance"] } },
+        { "type": "add-separation", "separation": { "id": "decide.compliance-independent", "type": "distinct-persons", "conditions": ["decide.finance", "decide.compliance"] } }
+      ] }],
+      "expect": { "kinds": { "decide.compliance": "approval" }, "counts": {}, "added": ["decide.compliance"], "activeSeparations": ["decide.compliance-independent", "decide.not-maker"], "operations": [], "problems": [] }
+    },
+    {
+      "title": "弱める要求は効かせず問題にする（定義の条件は残る）",
+      "layers": [{ "id": "project", "mandatory": [
+        { "type": "raise-kind", "condition": "make.done", "to": "approval" },
+        { "type": "raise-kind", "condition": "decide.finance", "to": "confirmation" },
+        { "type": "count", "condition": "decide.finance", "count": 0 },
+        { "type": "remove-condition", "condition": "decide.legal" },
+        { "type": "add-condition", "id": "decide.legal", "phase": "decide", "target": "decision", "kind": "confirmation", "approvers": { "roles": ["owner"] } }
+      ] }],
+      "expect": { "kinds": { "make.done": "completion", "decide.finance": "approval", "decide.legal": "approval" }, "counts": { "decide.finance": 1, "decide.legal": 1 }, "added": [], "activeSeparations": ["decide.not-maker"], "operations": [],
+        "problems": ["make.done: completion は引き上げられない", "decide.finance: 引き上げは approval へだけ", "decide.finance: count は 1 以上の整数", "要求の type は", "条件 decide.legal はもうある"] }
+    },
+    {
+      "title": "委任された既定は下の層が外せる。委任されていない既定は変えられない",
+      "layers": [
+        { "id": "workspace",
+          "defaults": [
+            { "id": "publish-approval", "type": "operation", "operation": "publish", "approvers": { "roles": ["owner"] } },
+            { "id": "legal-two", "type": "count", "condition": "decide.legal", "count": 2 }
+          ],
+          "delegable": ["publish-approval"] },
+        { "id": "project", "overrides": [
+          { "id": "publish-approval", "with": null },
+          { "id": "legal-two", "with": null }
+        ] }
+      ],
+      "expect": { "kinds": {}, "counts": { "decide.legal": 2 }, "added": [], "activeSeparations": ["decide.not-maker"], "operations": [], "problems": ["既定 legal-two は workspace が委任していないので変えられない"] }
+    },
+    {
+      "title": "既定を委任の範囲で弱めても、必須は下回らない",
+      "layers": [
+        { "id": "workspace",
+          "mandatory": [{ "type": "count", "condition": "decide.finance", "count": 2 }],
+          "defaults": [{ "id": "finance-three", "type": "count", "condition": "decide.finance", "count": 3 }],
+          "delegable": ["finance-three"] },
+        { "id": "project", "overrides": [{ "id": "finance-three", "with": { "type": "count", "condition": "decide.finance", "count": 1 } }] }
+      ],
+      "expect": { "kinds": {}, "counts": { "decide.finance": 2 }, "added": [], "activeSeparations": ["decide.not-maker"], "operations": [], "problems": [] }
+    },
+    {
+      "title": "操作に正式承認を求める（工程を限る・限らない）。同じ操作と役割は人数の多い方",
+      "layers": [
+        { "id": "organization", "mandatory": [{ "type": "operation", "operation": "publish", "approvers": { "roles": ["owner"] } }] },
+        { "id": "project", "mandatory": [
+          { "type": "operation", "operation": "publish", "approvers": { "roles": ["owner"], "count": 2 } },
+          { "type": "operation", "operation": "spend", "phase": "decide", "approvers": { "roles": ["finance"] } }
+        ] }
+      ],
+      "expect": { "kinds": {}, "counts": {}, "added": [], "activeSeparations": ["decide.not-maker"],
+        "operations": [{ "operation": "publish", "approvers": { "roles": ["owner"], "count": 2 }, "origin": ["organization", "project"] }, { "operation": "spend", "phase": "decide", "approvers": { "roles": ["finance"], "count": 1 }, "origin": ["project"] }], "problems": [] }
+    },
+    {
+      "title": "別の作業単位の条件を結ぶ分離は足せない",
+      "layers": [{ "id": "workspace", "mandatory": [
+        { "type": "add-separation", "separation": { "id": "cross", "type": "distinct-persons", "conditions": ["decide.checked", "make.done"] } }
+      ] }],
+      "expect": { "kinds": {}, "counts": {}, "added": [], "activeSeparations": ["decide.not-maker"], "operations": [], "problems": ["分離 cross: 達成条件 make.done は confirmation か approval にする"] }
+    }
+  ]
+}
