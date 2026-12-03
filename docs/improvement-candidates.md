@@ -25,7 +25,7 @@
 | 改善の作業（実装・試作・試行・効果の計測・採否） | 人が工程・成果物・測定できる達成条件・担当の役割として書く（`add`） | 共通の検査 `definition`（人の確認の無い工程、知らない参照、使われない役割など） |
 | 工程の先行依存 | 人が**工程の id**で `after` を書く | 業務フローの作業・辺の id を使えば `flow-as-after`、循環は `definition` |
 | 業務フローの順序の辺（sequence） | 工程の順に写さない（扱わない） | メモに書けば `unknown-flow-edge` |
-| 分岐・差し戻し・例外の辺（branch・rework・exception） | 採用した改善案の作業に触れるものは、その行で足した達成条件か成果物への**メモ**（`flowNotes`）として残す。工程の順にはしない | `unnoted-flow-edge`・`note-target` |
+| 分岐・差し戻し・例外の辺（branch・rework・exception） | 採用した改善案の作業に触れるものは、**その改善案の行**で足した達成条件か成果物への**メモ**（`flowNotes`）として残す（2 つの改善案に触れる辺は両方の行に）。工程の順にはしない | `unnoted-flow-edge`・`note-target` |
 | 今の定義の要素 | 変えない・置き換えない。候補は足すだけ | `changes-base` |
 | format・id・version・gates など | 候補では変えない。format 1 の定義に format 2 の欄（`kind` など）を足すと共通の検査で断る | `mapping-shape`・`definition` |
 
@@ -43,7 +43,7 @@
 }
 ```
 
-`flow` は、業務フローを工程の順へ写していないことと、分岐・差し戻し・例外の扱いを確かめるためだけに渡します。
+`flow` は、業務フローを工程の順へ写していないことと、分岐・差し戻し・例外の扱いを確かめるためだけに渡します。`nodes` を省いても、辺の両端と改善案の `tasks` は業務の作業として扱います。
 
 ## 対応表
 
@@ -63,7 +63,7 @@
 ## 関数
 
 - `composeCandidate({ base, handoff, mapping })` → `{ definition, trace, problems }`。`base` は候補を作るときの Project の実効の定義。`problems` は `{ code, message }` で、空でない候補は承認・適用しない。版（`version`）は `base` のまま返し、上げ方は使う側が決める。
-- `candidateDigest(input)` → `sha256:…`。`{ kind: "workflow-candidate", format: 1, base: digest(base), handoff, mapping, definition }` を RFC 8785 で正準化した SHA-256（`workflow-definitions/policy` の `digest`）。文・メモ・見送りの理由まで含むので、どれを直しても digest が変わります。問題のある候補には digest を出しません。
+- `candidateDigest(input)` → `sha256:…`。`{ kind: "workflow-candidate", format: 1, base: digest(base), handoff, mapping, definition }` を RFC 8785 で正準化した SHA-256（`workflow-definitions/policy` の `digest`）。文・メモ・見送りの理由まで含むので、どれを直しても digest が変わります。問題のある候補には digest を出しません。入力は待つ前に写し取り、その写しだけから作ります。
 - `checkApplication(input, current, approval)` → `{ ok, digest, definition, problems }`。`approval` は `{ candidate: digest, decision: "approved" | "rejected" }`。次のときは適用しません。
   - 候補に問題がある（`candidate-invalid`）
   - 承認が無い・却下（`not-approved`）
@@ -78,9 +78,9 @@
 
 試験 `test/candidate.test.mjs`：
 
-- IC-T1：候補を作る（正常 1 件、負例 18 件。after に業務フローの id、メモの無い差し戻し、採用した案の扱い漏れ、無版の出典、今の要素の置き換え、format を上げる欄、循環、人の確認の無い工程など）
+- IC-T1：候補を作る（正常 1 件、負例 22 件。after に業務フローの id（辺の端だけにある作業も）、メモの無い差し戻し・ほかの改善案の行に移したメモ、形の崩れた配列、採用した案の扱い漏れ、無版の出典、今の要素の置き換え、format を上げる欄、循環、人の確認の無い工程など）
 - IC-T2：digest が見本の値と一致し、鍵の順に左右されない。問題のある候補に digest を出さない
-- IC-T3：承認した digest の候補だけを適用できる（正常 1 件、負例 8 件）
+- IC-T3：承認した digest の候補だけを適用できる（正常 1 件、負例 8 件。判定を待つ間に入力を書き換えても写し取った候補で判定する）
 
 ## 範囲の外
 

@@ -503,7 +503,8 @@
         }
       ],
       "codes": [
-        "duplicate-mapping"
+        "duplicate-mapping",
+        "unnoted-flow-edge"
       ]
     },
     {
@@ -657,6 +658,139 @@
       ],
       "codes": [
         "definition"
+      ]
+    },
+    {
+      "title": "業務フローの nodes が無く、辺の端にだけある作業を after に使った",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/handoff/flow/nodes"
+        },
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/add/phases/1/after",
+          "value": [
+            "T-manual"
+          ]
+        }
+      ],
+      "codes": [
+        "flow-as-after",
+        "definition"
+      ]
+    },
+    {
+      "title": "add.phases が配列でない",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/add/phases",
+          "value": {}
+        }
+      ],
+      "codes": [
+        "mapping-shape",
+        "definition"
+      ]
+    },
+    {
+      "title": "改善案の tasks が配列でない",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/handoff/improvements/0/tasks",
+          "value": {}
+        }
+      ],
+      "codes": [
+        "handoff-shape"
+      ]
+    },
+    {
+      "title": "差し戻しのメモをほかの改善案の行に移した",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/mapping/deferred/0"
+        },
+        {
+          "op": "replace",
+          "path": "/mapping/rows/0/flowNotes",
+          "value": []
+        },
+        {
+          "op": "add",
+          "path": "/mapping/rows/-",
+          "value": {
+            "improvement": "IMP-02",
+            "add": {
+              "phases": [
+                {
+                  "id": "form-check",
+                  "name": "必須欄の確認",
+                  "purpose": "申請フォームの必須欄を確かめる。",
+                  "after": [
+                    "process"
+                  ],
+                  "deliverables": [
+                    "form-record"
+                  ],
+                  "acceptance": [
+                    "form.approved"
+                  ]
+                }
+              ],
+              "deliverables": [
+                {
+                  "id": "form-record",
+                  "name": "必須欄の記録",
+                  "form": "文書",
+                  "outline": [
+                    {
+                      "heading": "必須欄の記録",
+                      "describe": "必須欄と差し戻しの件数を書く。"
+                    }
+                  ]
+                }
+              ],
+              "acceptance": [
+                {
+                  "id": "form.approved",
+                  "text": "必須欄で差し戻しが減ったかを件数で記録している。",
+                  "checkedBy": "人",
+                  "target": "form-record",
+                  "approvers": {
+                    "roles": [
+                      "process-owner"
+                    ],
+                    "count": 1
+                  }
+                }
+              ]
+            },
+            "flowNotes": [
+              {
+                "edge": "E-03",
+                "in": "form.approved",
+                "text": "差し戻し"
+              },
+              {
+                "edge": "E-04",
+                "in": "form.approved",
+                "text": "分岐"
+              },
+              {
+                "edge": "E-05",
+                "in": "form.approved",
+                "text": "例外"
+              }
+            ]
+          }
+        }
+      ],
+      "codes": [
+        "unnoted-flow-edge"
       ]
     },
     {

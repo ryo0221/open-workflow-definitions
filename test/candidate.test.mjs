@@ -87,3 +87,26 @@ for (const c of cases.approvalCases) {
 test('IC-T3: 承認した digest は今の定義の digest と別（今の定義だけが変わっても気づける）', async () => {
   assert.notEqual(cases.expect.digest, await digest(cases.input.base));
 });
+
+test('IC-T3: 判定を待つ間に入力を書き換えても、写し取った候補で判定する', async () => {
+  const input = clone(cases.input);
+  const pending = checkApplication(input, input.base, { candidate: cases.expect.digest, decision: 'approved' });
+  input.base.title = '待っている間に直した題';
+  input.mapping.rows[0].add.acceptance[0].text = '待っている間に直した文';
+  const r = await pending;
+  assert.equal(r.ok, true);
+  assert.equal(r.digest, cases.expect.digest);
+  assert.equal(r.definition.title, cases.input.base.title, '返す定義は写し取った候補のもの');
+  // 書き換えた後の入力と今の定義で判定し直すと、前の承認は効かない
+  const again = await checkApplication(input, input.base, { candidate: cases.expect.digest, decision: 'approved' });
+  assert.deepEqual(codes(again.problems), ['stale-approval']);
+});
+
+test('IC-T1: 形の崩れた入力でも例外を投げずに問題を返す', async () => {
+  for (const bad of [null, {}, { base: cases.input.base }, { ...cases.input, mapping: { rows: [{ improvement: 'IMP-01', add: { phases: 'x', acceptance: {} } }] } }, { ...cases.input, handoff: { ...cases.input.handoff, flow: { nodes: 'x', edges: {} } } }]) {
+    const r = composeCandidate(bad);
+    assert.ok(r.problems.length > 0);
+    const a = await checkApplication(bad, cases.input.base, { candidate: cases.expect.digest, decision: 'approved' });
+    assert.deepEqual(codes(a.problems), ['candidate-invalid']);
+  }
+});

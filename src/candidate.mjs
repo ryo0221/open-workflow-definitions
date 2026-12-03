@@ -16,6 +16,7 @@ const ADDABLE = ['phases', 'deliverables', 'acceptance', 'roles', 'items', 'rule
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const nonEmpty = (v) => typeof v === 'string' && v.trim() !== '';
 const clone = (v) => JSON.parse(JSON.stringify(v));
+const tasksOf = (x) => (Array.isArray(x.tasks) ? x.tasks.filter(nonEmpty) : []);
 const unknownKeys = (v, keys) => Object.keys(v).filter((k) => !keys.includes(k));
 
 /**
@@ -55,17 +56,17 @@ export function composeCandidate(input) {
     }
     const f = handoff.flow;
     if (f !== undefined) {
-      if (!isObj(f) || !Array.isArray(f.nodes ?? []) || !Array.isArray(f.edges ?? [])) bad('handoff-shape', '業務フロー flow は { nodes, edges }');
+      if (!isObj(f) || (f.nodes !== undefined && !Array.isArray(f.nodes)) || (f.edges !== undefined && !Array.isArray(f.edges))) bad('handoff-shape', '業務フロー flow は { nodes, edges }');
       else {
-        for (const n of f.nodes ?? []) { if (nonEmpty(n)) flowIds.add(n); else bad('handoff-shape', '業務フローの nodes は作業 id の配列'); }
-        for (const [i, e] of (f.edges ?? []).entries()) {
+        for (const n of Array.isArray(f.nodes) ? f.nodes : []) { if (nonEmpty(n)) flowIds.add(n); else bad('handoff-shape', '業務フローの nodes は作業 id の配列'); }
+        for (const [i, e] of (Array.isArray(f.edges) ? f.edges : []).entries()) {
           if (!isObj(e) || !nonEmpty(e.id) || !nonEmpty(e.from) || !nonEmpty(e.to) || !EDGE_KINDS.includes(e.kind)) { bad('handoff-shape', `業務フローの辺 [${i}] は id・from・to・kind（${EDGE_KINDS.join('・')}）を持つ`); continue; }
           if (edges.has(e.id)) bad('handoff-shape', `業務フローの辺 ${e.id} が 2 つある`);
-          edges.set(e.id, e); flowIds.add(e.id);
+          edges.set(e.id, e); flowIds.add(e.id); flowIds.add(e.from); flowIds.add(e.to); // nodes が無い・足りない引き渡しでも、辺の両端は業務の作業
         }
       }
     }
-    for (const x of improvements.values()) for (const t of x.tasks ?? []) flowIds.add(t);
+    for (const x of improvements.values()) for (const t of tasksOf(x)) flowIds.add(t);
   }
 
   // 3 対応表：採用した改善案ごとに 1 行以上、または見送りの理由
@@ -77,7 +78,7 @@ export function composeCandidate(input) {
   for (const k of ADDABLE) definition[k] = definition[k] ?? [];
   const baseIds = new Map(ADDABLE.map((k) => [k, new Set((base[k] ?? []).map((x) => x?.id))]));
   const addedIds = new Map(ADDABLE.map((k) => [k, new Set()]));
-  const noted = new Map(); // 辺 id → 行の改善案
+  const noted = new Set(); // 改善案 id + 辺 id（メモはその改善案の行に残す）
   const rows = [];
   for (const [i, row] of mapping.rows.entries()) {
     const at = `対応表の行 [${i}]`;
@@ -103,7 +104,7 @@ export function composeCandidate(input) {
     }
     if (!own.phases.length) bad('mapping-shape', `${at}：工程を 1 つ以上足す`);
     // after は人が工程の id で書く。業務フローの作業・辺の id（とその順）を after に使わない
-    for (const p of row.add.phases ?? []) for (const a of Array.isArray(p?.after) ? p.after : []) {
+    for (const p of Array.isArray(row.add.phases) ? row.add.phases : []) for (const a of Array.isArray(p?.after) ? p.after : []) {
       if (flowIds.has(a)) bad('flow-as-after', `${at}：工程 ${p.id} の after の ${a} は業務フローの作業・辺。業務フローの順・分岐・差戻しを工程の順に写さない（工程の id で人が書く）`);
     }
     const notes = row.flowNotes ?? [];
@@ -115,7 +116,7 @@ export function composeCandidate(input) {
       if (!e) bad('unknown-flow-edge', `${at}：flowNotes の辺 ${n.edge} は業務フローに無い`);
       else if (e.kind === 'sequence') bad('unknown-flow-edge', `${at}：flowNotes の辺 ${n.edge} は順序の辺。メモに残すのは分岐・差戻し・例外の辺`);
       if (!own.acceptance.includes(n.in) && !own.deliverables.includes(n.in)) bad('note-target', `${at}：flowNotes の ${n.edge} は、この行で足した達成条件か成果物（in）に残す（${n.in} は足していない）`);
-      if (e) noted.set(n.edge, row.improvement);
+      if (e) noted.add(`${row.improvement}\u0000${n.edge}`);
     }
     if (imp) mapped.set(imp.id, (mapped.get(imp.id) ?? 0) + 1);
     rows.push({ improvement: row.improvement, added: Object.fromEntries(Object.entries(own).filter(([, v]) => v.length)), flowNotes: (Array.isArray(notes) ? notes : []).filter(isObj).map((n) => ({ edge: n.edge, in: n.in })) });
@@ -133,15 +134,15 @@ export function composeCandidate(input) {
     if (x.state === 'adopted' && !mapped.has(x.id) && !held.has(x.id)) bad('unmapped-improvement', `採用した改善案 ${x.id} に対応表の行も見送りの理由も無い`);
   }
   // 採用した改善案の作業に触れる分岐・差戻し・例外の辺は、達成条件・成果物のメモとして明示的に残す（after にしない）
-  const adoptedTasks = new Map();
-  for (const x of improvements.values()) if (mapped.has(x.id)) for (const t of x.tasks ?? []) adoptedTasks.set(t, x.id);
+  // メモは、その辺が触れる改善案ごとに、その改善案の行に要る（ほかの改善案の行のメモでは足りない）
   const flowTrace = [];
   for (const e of edges.values()) {
     if (e.kind === 'sequence') continue;
-    const touches = adoptedTasks.has(e.from) || adoptedTasks.has(e.to);
-    if (!touches) continue;
-    if (noted.has(e.id)) flowTrace.push({ edge: e.id, kind: e.kind, as: 'note' });
-    else bad('unnoted-flow-edge', `業務フローの ${e.kind} の辺 ${e.id}（${e.from} → ${e.to}）は採用した改善案の作業に触れる。工程の順にせず、試行・達成条件のメモ（flowNotes）に残す`);
+    const touching = [...improvements.values()].filter((x) => x.state === 'adopted' && mapped.has(x.id) && (tasksOf(x).includes(e.from) || tasksOf(x).includes(e.to)));
+    if (!touching.length) continue;
+    const missing = touching.filter((x) => !noted.has(`${x.id}\u0000${e.id}`));
+    for (const x of missing) bad('unnoted-flow-edge', `業務フローの ${e.kind} の辺 ${e.id}（${e.from} → ${e.to}）は採用した改善案 ${x.id} の作業に触れる。工程の順にせず、${x.id} の行の試行・達成条件のメモ（flowNotes）に残す`);
+    if (!missing.length) flowTrace.push({ edge: e.id, kind: e.kind, as: 'note' });
   }
 
   // 4 候補の定義を共通の検査にかける（循環・知らない参照・人の確認の無い工程・format に無い欄など）
@@ -158,9 +159,16 @@ export function composeCandidate(input) {
  * 問題のある候補には digest を出さない（承認させない）。
  */
 export async function candidateDigest(input) {
-  const r = composeCandidate(input);
+  return (await pinned(input)).digest;
+}
+
+// 入力を待つ前に写し取り、その写しだけから候補と digest を作る（使う側が待っている間に入力を書き換えても、前の値と混ざらない）
+async function pinned(input) {
+  const snap = structuredClone(input);
+  const r = composeCandidate(snap);
   if (r.problems.length) throw new Error('問題のある工程候補には digest を出さない：' + r.problems.map((p) => p.code).join(', '));
-  return digest({ kind: 'workflow-candidate', format: 1, base: await digest(input.base), handoff: input.handoff, mapping: input.mapping, definition: r.definition });
+  const base = await digest(snap.base);
+  return { r, base, digest: await digest({ kind: 'workflow-candidate', format: 1, base, handoff: snap.handoff, mapping: snap.mapping, definition: r.definition }) };
 }
 
 /**
@@ -171,11 +179,13 @@ export async function candidateDigest(input) {
  */
 export async function checkApplication(input, current, approval) {
   const problems = [];
-  const r = composeCandidate(input);
-  if (r.problems.length) return { ok: false, digest: null, definition: null, problems: [{ code: 'candidate-invalid', message: '工程候補に問題がある：' + r.problems.map((p) => p.code).join(', ') }] };
-  const d = await candidateDigest(input);
-  let moved = !isObj(current);
-  if (!moved) { try { moved = (await digest(current)) !== (await digest(input.base)); } catch { moved = true; } }
+  let snap, now;
+  try { snap = structuredClone(input); now = structuredClone(current); } catch { snap = undefined; }
+  const checked = snap === undefined ? null : composeCandidate(snap);
+  if (!checked || checked.problems.length) return { ok: false, digest: null, definition: null, problems: [{ code: 'candidate-invalid', message: '工程候補に問題がある：' + (checked ? checked.problems.map((p) => p.code).join(', ') : '写し取れない値') }] };
+  const { r, base, digest: d } = await pinned(snap);
+  let moved = !isObj(now);
+  if (!moved) { try { moved = (await digest(now)) !== base; } catch { moved = true; } }
   if (moved) problems.push({ code: 'base-moved', message: '候補を作った後に Project の実効の定義が変わった。今の定義から候補を作り直し、承認し直す' });
   if (!isObj(approval) || approval.decision !== 'approved') problems.push({ code: 'not-approved', message: '工程候補は承認されていない' });
   else if (approval.candidate !== d) problems.push({ code: 'stale-approval', message: `承認は別の候補（${String(approval.candidate)}）に対するもの。今の候補は ${d}。差分を見て承認し直す` });
