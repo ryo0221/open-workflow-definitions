@@ -6,7 +6,7 @@
 
 - `workflow-definitions/policy`：`resolvePolicy(定義, 層)` は、層ごとの必須（論理積、強めるだけ）と既定（委任された範囲だけ下の層が変えられる）を format 2 の定義に合わせ、実効の条件・分離・操作の要求と由来、問題を返す。要求は raise-kind・count・add-condition・enable-separation・add-separation・operation。弱める要求・委任の無い変更・知らない要求は効かせず問題にする。層の名前（Workspace・Project など）は持たない。
 - `canonicalJson`・`digest`：RFC 8785 の正準化と SHA-256（`sha256:<16 進>`）。対になっていないサロゲートは値でも鍵でも断る。
-- 見本 `conformance/policy/cases.json`（AP-T9、15 件）と `conformance/jcs/cases.json`（AP-T10、RFC 8785 の例を含む 5 件）。パッケージに含める。
+- 見本 `conformance/policy/cases.json`（AP-T9、18 件）と `conformance/jcs/cases.json`（AP-T10、RFC 8785 の例を含む 5 件）。パッケージに含める。
 
 ## 定義の形 format 2・完了・確認・承認・職務分離（2026-12-03）
 

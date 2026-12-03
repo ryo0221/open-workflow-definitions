@@ -959,6 +959,200 @@
         "operations": [],
         "problems": []
       }
+    },
+    {
+      "title": "ほかの既定が前の既定に戻って足す条件を、置き換えが参照しても効く（指す先が足されうる候補は後で戻す）",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "first",
+              "requirement": {
+                "type": "add-condition",
+                "id": "extra.first",
+                "phase": "decide",
+                "target": "decision",
+                "kind": "confirmation",
+                "approvers": {
+                  "roles": [
+                    "owner"
+                  ],
+                  "count": 1
+                }
+              }
+            },
+            {
+              "name": "second",
+              "requirement": {
+                "type": "add-condition",
+                "id": "extra.second",
+                "phase": "decide",
+                "target": "decision",
+                "kind": "confirmation",
+                "approvers": {
+                  "roles": [
+                    "owner"
+                  ],
+                  "count": 1
+                }
+              }
+            }
+          ],
+          "delegable": [
+            "first",
+            "second"
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "first",
+              "with": {
+                "type": "count",
+                "condition": "extra.second",
+                "count": 3
+              }
+            },
+            {
+              "name": "second",
+              "with": {
+                "type": "count",
+                "condition": "extra.missing",
+                "count": 2
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {
+          "extra.second": "confirmation"
+        },
+        "counts": {
+          "extra.second": 3
+        },
+        "added": [
+          "extra.second"
+        ],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "既定 second: 人数を変える条件 extra.missing が無い"
+        ]
+      }
+    },
+    {
+      "title": "形の悪い置き換えは受け取らないので、持ち主も委任も前のまま（下の層がさらに置き換えられる）",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "fin",
+              "requirement": {
+                "type": "count",
+                "condition": "decide.finance",
+                "count": 2
+              }
+            }
+          ],
+          "delegable": [
+            "fin"
+          ]
+        },
+        {
+          "id": "division",
+          "overrides": [
+            {
+              "name": "fin",
+              "with": {
+                "type": "count",
+                "condition": "decide.finance",
+                "count": 0
+              }
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "fin",
+              "with": {
+                "type": "count",
+                "condition": "decide.finance",
+                "count": 3
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {
+          "decide.finance": 3
+        },
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "既定 fin: 条件 decide.finance: count は 1 以上の整数"
+        ]
+      }
+    },
+    {
+      "title": "役割の id は文字列だけ（入れ子の並びは id の形に見えても断る）",
+      "layers": [
+        {
+          "id": "organization",
+          "mandatory": [
+            {
+              "type": "operation",
+              "operation": "publish",
+              "approvers": {
+                "roles": [
+                  [
+                    "finance"
+                  ]
+                ]
+              }
+            },
+            {
+              "type": "add-condition",
+              "id": "extra.nested",
+              "phase": "decide",
+              "target": "decision",
+              "kind": "confirmation",
+              "approvers": {
+                "roles": [
+                  [
+                    "owner"
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "操作 publish: approvers.roles は重ならない役割の id の並び",
+          "条件 extra.nested: approvers.roles は重ならない役割の id の並び"
+        ]
+      }
     }
   ]
 }

@@ -4,6 +4,7 @@
 
 const ID = /^[a-z][a-z0-9-]*(\.[a-z0-9-]+)*$/;
 const HUMAN_DECISION = ['confirmation', 'approval'];
+const isId = (x) => typeof x === 'string' && ID.test(x);
 const TYPES = ['raise-kind', 'count', 'add-condition', 'enable-separation', 'add-separation', 'operation'];
 
 // ==== RFC 8785（JSON Canonicalization Scheme）====
@@ -72,6 +73,8 @@ export function resolvePolicy(def, layers = []) {
       if (!had) { problems.push(`層 ${lid}: 変える既定 ${o?.name} が上の層に無い`); continue; }
       if (!had.delegable) { problems.push(`層 ${lid}: 既定 ${o.name} は ${had.owner} が委任していないので変えられない`); continue; }
       if (o.with === undefined) { problems.push(`層 ${lid}: 既定 ${o.name} の with が無い（外すときは null）`); continue; }
+      const bad = o.with === null ? null : shapeProblem(o.with);
+      if (bad) { problems.push(`層 ${lid}: 既定 ${o.name}: ${bad}`); continue; } // 形の悪い置き換えは受け取らない（持ち主も委任も前のまま）
       had.chain.push({ lid, req: o.with });
       had.owner = lid; had.delegable = delegable.includes(o.name);
     }
@@ -90,7 +93,8 @@ export function resolvePolicy(def, layers = []) {
 
   /** 1 つの要求を確かめ、dry でなければ効かせる。問題があればその文を返す（何も変えない）。 */
   function apply(lid, r, dry) {
-    if (!r || !TYPES.includes(r.type)) return `要求の type は ${TYPES.join('・')} のどれか`;
+    const bad = shapeProblem(r);
+    if (bad) return bad;
     if (r.type === 'raise-kind') {
       const a = condition(r.condition);
       if (!a) return `引き上げる条件 ${r.condition} が無い`;
@@ -107,12 +111,12 @@ export function resolvePolicy(def, layers = []) {
       if (!dry && r.count > a.approvers.count) { a.approvers.count = r.count; addOrigin(a, lid); }
     } else if (r.type === 'add-condition') {
       const p = phases.find((x) => x.id === r.phase);
-      if (!ID.test(r.id ?? '')) return `足す条件の id の形が違う: ${r.id}`;
+      if (!isId(r.id)) return `足す条件の id の形が違う: ${r.id}`;
       if (!p) return `条件 ${r.id}: 工程 ${r.phase} が無い`;
       if (!HUMAN_DECISION.includes(r.kind)) return `条件 ${r.id}: 足せるのは confirmation・approval だけ`;
       if (!(p.deliverables ?? []).includes(r.target)) return `条件 ${r.id}: 対象 ${r.target} は工程 ${p.id} の成果物でない`;
       const rs = r.approvers?.roles;
-      if (!Array.isArray(rs) || !rs.length || !rs.every((x) => ID.test(x ?? '')) || new Set(rs).size !== rs.length) return `条件 ${r.id}: approvers.roles は重ならない役割の id の並び`;
+      if (!Array.isArray(rs) || !rs.length || !rs.every(isId) || new Set(rs).size !== rs.length) return `条件 ${r.id}: approvers.roles は重ならない役割の id の並び`;
       const count = r.approvers.count ?? 1;
       if (!Number.isInteger(count) || count < 1) return `条件 ${r.id}: approvers.count は 1 以上の整数`;
       const had = condition(r.id);
@@ -147,7 +151,7 @@ export function resolvePolicy(def, layers = []) {
       if (typeof r.operation !== 'string' || !r.operation) return 'operation は操作の名前（使う側が決める）';
       if (r.phase !== undefined && !phases.some((p) => p.id === r.phase)) return `操作 ${r.operation}: 工程 ${r.phase} が無い`;
       const rs = r.approvers?.roles;
-      if (!Array.isArray(rs) || !rs.length || !rs.every((x) => ID.test(x ?? '')) || new Set(rs).size !== rs.length) return `操作 ${r.operation}: approvers.roles は重ならない役割の id の並び`;
+      if (!Array.isArray(rs) || !rs.length || !rs.every(isId) || new Set(rs).size !== rs.length) return `操作 ${r.operation}: approvers.roles は重ならない役割の id の並び`;
       const count = r.approvers.count ?? 1;
       if (!Number.isInteger(count) || count < 1) return `操作 ${r.operation}: approvers.count は 1 以上の整数`;
       if (dry) return null;
@@ -177,7 +181,19 @@ export function resolvePolicy(def, layers = []) {
     if (progress) continue;
     const stuck = pending.filter((e) => e.chain);
     if (!stuck.length) break;
-    for (const e of stuck) {
+    // 戻す既定を選ぶ：まだ無い条件・分離を指すだけの候補は、ほかの既定が戻って足すかもしれないので後回しにする。
+    // 1) 指す先が揃っているのに通らない候補 → 2) 指す先をどの候補も足さない候補 → 3) 古い既定が、ほかの候補の指す先を足す既定（1 つ）→ 4) 残り全部
+    const missing = (e) => refs(current(e).req).filter((id) => !condition(id) && !separations.some((x) => x.id === id));
+    const provides = (e, from, to) => e.chain.slice(from, to).flatMap((c) => adds(c.req));
+    const allProvided = new Set(pending.flatMap((e) => (e.chain ? provides(e, 0, e.at + 1) : adds(e.req))));
+    let back = stuck.filter((e) => !missing(e).length);
+    if (!back.length) back = stuck.filter((e) => missing(e).some((id) => !allProvided.has(id)));
+    if (!back.length) {
+      const wanted = new Set(stuck.flatMap(missing));
+      const one = stuck.find((e) => provides(e, 0, e.at).some((id) => wanted.has(id)));
+      back = one ? [one] : stuck;
+    }
+    for (const e of back) {
       const c = current(e);
       problems.push(`層 ${c.lid}: 既定 ${e.name}: ${apply(c.lid, c.req, true)}`);
       if (e.at === 0) pending.splice(pending.indexOf(e), 1); else e.at -= 1;
@@ -190,8 +206,48 @@ export function resolvePolicy(def, layers = []) {
   };
 }
 
+/** 状態によらない形の確かめ。既定の置き換えは、これを通ったものだけ受け取る */
+function shapeProblem(r) {
+  if (!r || typeof r !== 'object' || !TYPES.includes(r.type)) return `要求の type は ${TYPES.join('・')} のどれか`;
+  const roles = (rs, what) => (!Array.isArray(rs) || !rs.length || !rs.every(isId) || new Set(rs).size !== rs.length ? `${what}: approvers.roles は重ならない役割の id の並び` : null);
+  const count = (n, what) => (n !== undefined && (!Number.isInteger(n) || n < 1) ? `${what}: approvers.count は 1 以上の整数` : null);
+  if (r.type === 'raise-kind') return typeof r.condition !== 'string' ? 'raise-kind には condition が要る' : r.to !== 'approval' ? `条件 ${r.condition}: 引き上げは approval へだけ` : null;
+  if (r.type === 'count') return typeof r.condition !== 'string' ? 'count には condition が要る' : !Number.isInteger(r.count) || r.count < 1 ? `条件 ${r.condition}: count は 1 以上の整数` : null;
+  if (r.type === 'add-condition') {
+    if (!isId(r.id)) return `足す条件の id の形が違う: ${r.id}`;
+    if (!HUMAN_DECISION.includes(r.kind)) return `条件 ${r.id}: 足せるのは confirmation・approval だけ`;
+    return roles(r.approvers?.roles, `条件 ${r.id}`) ?? count(r.approvers.count, `条件 ${r.id}`);
+  }
+  if (r.type === 'enable-separation') return typeof r.separation !== 'string' ? 'enable-separation には separation が要る' : null;
+  if (r.type === 'add-separation') {
+    const sp = r.separation ?? {};
+    if (!isId(sp.id)) return `分離 ${sp.id}: id の形が違う`;
+    if (!['distinct-persons', 'not-performer'].includes(sp.type)) return `分離 ${sp.id}: type は distinct-persons・not-performer のどれか`;
+    if (!Array.isArray(sp.conditions) || !sp.conditions.length || !sp.conditions.every((c) => typeof c === 'string') || new Set(sp.conditions).size !== sp.conditions.length) return `分離 ${sp.id}: conditions は重ならない 1 つ以上の条件`;
+    return null;
+  }
+  if (typeof r.operation !== 'string' || !r.operation) return 'operation は操作の名前（使う側が決める）';
+  return roles(r.approvers?.roles, `操作 ${r.operation}`) ?? count(r.approvers.count, `操作 ${r.operation}`);
+}
+
+/** 要求が指す、方針で足せる条件・分離の id */
+function refs(r) {
+  if (!r) return [];
+  if (r.type === 'raise-kind' || r.type === 'count') return [r.condition];
+  if (r.type === 'enable-separation') return [r.separation];
+  if (r.type === 'add-separation') return [...(r.separation?.conditions ?? [])];
+  return [];
+}
+
+/** 要求が足す条件・分離の id */
+function adds(r) {
+  if (r?.type === 'add-condition') return [r.id];
+  if (r?.type === 'add-separation') return [r.separation?.id];
+  return [];
+}
+
 function separationProblem(s, cs, acceptance, phases) {
-  if (!ID.test(s.id ?? '')) return 'id の形が違う';
+  if (!isId(s.id)) return 'id の形が違う';
   if (!['distinct-persons', 'not-performer'].includes(s.type)) return 'type は distinct-persons・not-performer のどれか';
   if (!cs.length || new Set(cs).size !== cs.length) return 'conditions は重ならない 1 つ以上の条件';
   for (const c of cs) {
