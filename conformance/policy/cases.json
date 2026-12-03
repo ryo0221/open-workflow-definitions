@@ -1745,6 +1745,79 @@
       "problems": [
         "層 project: 条件 new: phase（足す工程の id）が要る"
       ]
+    },
+    {
+      "title": "工程を指さない operation の置き換えも必ず通るので、持ち主は前の層に戻らない",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "n",
+              "requirement": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ],
+          "delegable": [
+            "n"
+          ]
+        },
+        {
+          "id": "division",
+          "overrides": [
+            {
+              "name": "n",
+              "with": {
+                "type": "operation",
+                "operation": "publish",
+                "approvers": {
+                  "roles": [
+                    "reviewer"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "n",
+              "with": null
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "層 project: 既定 n は division が委任していないので変えられない"
+      ]
+    },
+    {
+      "title": "distinct-persons には 2 つ以上の条件が要る",
+      "layers": [
+        {
+          "id": "workspace",
+          "mandatory": [
+            {
+              "type": "add-separation",
+              "separation": {
+                "id": "sep-one",
+                "type": "distinct-persons",
+                "conditions": [
+                  "decide.checked"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "層 workspace: 分離 sep-one: distinct-persons には 2 つ以上の条件が要る"
+      ]
     }
   ]
 }

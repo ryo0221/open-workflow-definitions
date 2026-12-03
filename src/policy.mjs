@@ -127,7 +127,7 @@ export function resolvePolicy(def, layers = []) {
       if (!dry) { separations.push(next); ids.add(s.id); }
     } else if (r.type === 'operation') {
       if (typeof r.operation !== 'string' || !r.operation) return 'operation は操作の名前（使う側が決める）';
-  if (r.phase !== undefined && !isId(r.phase)) return `操作 ${r.operation}: phase は工程の id`;
+      if (r.phase !== undefined && !isId(r.phase)) return `操作 ${r.operation}: phase は工程の id`;
       if (r.phase !== undefined && !phases.some((p) => p.id === r.phase)) return `操作 ${r.operation}: 工程 ${r.phase} が無い`;
       const rs = r.approvers?.roles;
       if (!Array.isArray(rs) || !rs.length || !rs.every(isId) || new Set(rs).size !== rs.length) return `操作 ${r.operation}: approvers.roles は重ならない役割の id の並び`;
@@ -265,10 +265,10 @@ export function checkPolicyLayers(layers = []) {
     // 置き換え k は、それより前のどれか（そこまでがすべて通らなかったときに持ち主になれるもの）が委任していれば、通ることがある。
     // どの通り方でも委任の無い置き換えだけを問題にする（resolvePolicy は、どの通り方でもこれを問題にする）
     const owners = new Map(walkChain(e.chain).denied.map((d) => [d.k, d.owner]));
-    // 外す置き換え（null）は必ず通るので、その前の層には持ち主が戻らない（持ち主になりうるのは、間に null の無いものだけ）
+    // 定義に依らず必ず通る置き換え（外す null、工程を指さない operation）の前の層には持ち主が戻らない（持ち主になりうるのは、間にそれが無いものだけ）
     const reachable = [true];
     for (let k = 1; k < e.chain.length; k++) {
-      reachable[k] = e.chain.slice(0, k).some((c, i) => reachable[i] && c.delegable && !e.chain.slice(i + 1, k).some((m, j) => reachable[i + 1 + j] && m.req === null));
+      reachable[k] = e.chain.slice(0, k).some((c, i) => reachable[i] && c.delegable && !e.chain.slice(i + 1, k).some((m, j) => reachable[i + 1 + j] && alwaysPasses(m.req)));
       if (reachable[k]) continue;
       const owner = owners.get(k);
       problems.push(owner ? `層 ${e.chain[k].lid}: 既定 ${e.name} は ${owner} が委任していないので変えられない` : `層 ${e.chain[k].lid}: 既定 ${e.name} は効いていないので変えられない`);
@@ -276,6 +276,9 @@ export function checkPolicyLayers(layers = []) {
   }
   return problems;
 }
+
+/** 形が通れば、定義に依らず必ず通る置き換え（外す null と、工程を指さない operation）。持ち主はその前の層に戻らない */
+const alwaysPasses = (r) => r === null || (r.type === 'operation' && r.phase === undefined);
 
 /** 状態によらない形の確かめ。既定の置き換えは、これを通ったものだけ受け取る */
 function shapeProblem(r) {
@@ -298,6 +301,8 @@ function shapeProblem(r) {
     if (!isId(sp.id)) return `分離 ${sp.id}: id の形が違う`;
     if (!['distinct-persons', 'not-performer'].includes(sp.type)) return `分離 ${sp.id}: type は distinct-persons・not-performer のどれか`;
     if (!Array.isArray(sp.conditions) || !sp.conditions.length || !sp.conditions.every((c) => typeof c === 'string') || new Set(sp.conditions).size !== sp.conditions.length) return `分離 ${sp.id}: conditions は重ならない 1 つ以上の条件`;
+    if (sp.type === 'distinct-persons' && sp.conditions.length < 2) return `分離 ${sp.id}: distinct-persons には 2 つ以上の条件が要る`;
+    if (sp.text !== undefined && typeof sp.text !== 'string') return `分離 ${sp.id}: text は文字列`;
     return null;
   }
   if (typeof r.operation !== 'string' || !r.operation) return 'operation は操作の名前（使う側が決める）';

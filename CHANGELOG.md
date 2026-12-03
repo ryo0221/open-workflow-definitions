@@ -5,8 +5,8 @@
 #35 の S3（PaoBub の H2 の前段）。schema・checker・公開している定義は変えていない。
 
 - `workflow-definitions/policy`：`checkPolicyLayers(層)` は定義を見ずに層を確かめ、問題の文を返す。層・欄の形、要求の形（必須も）、既定の名前の重なり、上の層に無い既定の置き換え、無い既定の委任、どの通り方でも委任の無い置き換え。format 1 の定義を使う Project でも方針の保存の前に使える。出る問題は `resolvePolicy` も出す。
-- `resolvePolicy` の層の読み取りと委任のたどりを `checkPolicyLayers` と共有にした。要求の形の確かめに、`add-condition` の `phase`・`target`（id の形）・`text`（文字列）と `operation` の `phase`（id の形）を足した（定義に無い id を断るのは今までどおり）。
-- 見本 `conformance/policy/cases.json` に `layerCases`（10 件）を足した。
+- `resolvePolicy` の層の読み取りと委任のたどりを `checkPolicyLayers` と共有にした。要求の形の確かめに、`add-condition` の `phase`・`target`（id の形）・`text`（文字列）、`operation` の `phase`（id の形）、`add-separation` の distinct-persons が 2 つ以上の条件を持つことを足した（定義に無い id を断るのは今までどおり）。
+- 見本 `conformance/policy/cases.json` に `layerCases`（12 件）を足した。
 
 ## 方針の要求の合成と digest の見本（2026-12-03）
 
