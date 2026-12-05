@@ -1,6 +1,6 @@
 # fiction-film@0.1.0 の設計（#44）
 
-**状態：設計の提案（改訂 1：Ryo のレビュー 2026-12-05 を反映）。定義のファイル（`definitions/fiction-film.json`）はまだ作らない。** 親は [tokiwa-ecosystem #15](https://github.com/ryo0221/tokiwa-ecosystem/issues/15)（経路B）。3リポジトリの共通契約（安定ID・時間・固定版参照・素材・出力・実行の不変条件）は tokiwa-ecosystem 判断記録 0003（提案、[`cd5100f` の版](https://github.com/ryo0221/tokiwa-ecosystem/blob/cd5100fdfd39637ab0cde16f2c20f5f93614e327/docs/decisions/0003-film-production-contract.md)）にあり、この文書は OWD が持つ部分（工程・成果物・項目の ID・達成条件・per）だけを扱う。0003 が改訂されたら、その commit に対してこの文書を照合し直す。
+**状態：設計の提案（改訂 1：Ryo のレビュー 2026-12-05 を反映）。定義のファイル（`definitions/fiction-film.json`）はまだ作らない。** 親は [tokiwa-ecosystem #15](https://github.com/ryo0221/tokiwa-ecosystem/issues/15)（経路B）。3リポジトリの共通契約（安定ID・時間・固定版参照・素材・出力・実行の不変条件）は tokiwa-ecosystem 判断記録 0003（提案、[`3811a4f` の版](https://github.com/ryo0221/tokiwa-ecosystem/blob/3811a4f/docs/decisions/0003-film-production-contract.md)）にあり、この文書は OWD が持つ部分（工程・成果物・項目の ID・達成条件・per）だけを扱う。0003 が改訂されたら、その commit に対してこの文書を照合し直す。
 
 確認した版：OWD main `a0ec3911`、PaoBub dev `19b1ca67`（2026-12-05）。継承元は [fiction-manga@1.7.0](fiction-manga.md)、per の前例は [software-refactoring@1.2.0](software-refactoring.md)。
 
@@ -111,7 +111,7 @@ rules の案（`cites`、`strictCites: true`）：
 | audio-clip | music-cue, sound-cue | 1 | 音の配置は MU か SE を引く（素材をそのまま置くときも SE か MU の cue を立てる） |
 | caption | dialogue | 1 | 字幕は台詞を引く |
 | music-cue, sound-cue | scene | 0 | 引けるが引かなくてよい（シーンをまたぐ cue がある） |
-| export | clip, audio-clip, caption, title-card | 0 | 要素は引けるが、出力の正本は edit 全体の版への参照（Host が照合） |
+| export | clip, audio-clip, caption, title-card | 0 | 要素は引けるが、出力の正本は final-edit 全体の版への参照（Host が照合） |
 
 covered の案：scene は shot が覆う（`exempt`：理由を書けば除ける）、dialogue は shot か caption が覆う（`exempt`）。
 
