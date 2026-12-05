@@ -33,10 +33,10 @@
 | storyboard | 絵コンテ | script | — | **shot-list**（ST の ID・順番・目標の尺の唯一の正本。per の上流）、storyboard（ST ごとの画角・カメラ・動き・pose。ST を引用し、ID・順・尺を持たない） |
 | animatic | 仮編集 | storyboard | — | animatic（静止画・仮の台詞・仮の音を並べた時間の固定版） |
 | shot-design | ショット設計 | animatic | shot（from: shot-list） | shot-design（レイアウト・pose の鍵・カメラ・使う素材の指定） |
-| shot-production | ショット制作 | shot-design | shot（from: shot-list） | take-media（TK の native と render）、take-record（TK の一覧・採否・省略の記録）、shot-assets（AS の manifest、ショットごとの別ファイル） |
+| shot-production | ショット制作 | shot-design | shot（from: shot-list） | take-media（TK の native と render）、take-record（TK の一覧・採否・省略の記録） |
 | picture-lock | 画の確定 | shot-production | — | edit（映像の CL の並び・字幕・タイトル。**版・全体の尺・ST の順を固定した候補**） |
-| music | 音楽 | picture-lock | — | music-native（OEP Audio の native）、music-stems、music-cues（MU）、music-assets（AS） |
-| sound | 音響 | picture-lock | — | sound-native、sound-stems、sound-cues（SE：効果音・台詞の収録・整音）、sound-assets（AS） |
+| music | 音楽 | picture-lock | — | music-native（OEP Audio の native）、music-stems、music-cues（MU） |
+| sound | 音響 | picture-lock | — | sound-native、sound-stems、sound-cues（SE：効果音・台詞の収録・整音） |
 | mix | 仕上げ | picture-lock, music, sound | — | final-edit（picture-lock の版＋音の配置 AC＋mix） |
 | screening | 試写 | mix | — | screening-record（RV の指摘と、時刻・版のアンカー） |
 | delivery | 応募・納品 | screening | — | delivery-record（EX：出力の recipe・実 bytes の hash・応募規定との照合・公開の判断） |
@@ -78,7 +78,6 @@ fiction-manga の意味を変えずに使う：theme TH、art-rule AR、characte
 | --- | --- | --- | --- | --- |
 | shot | ショット | `ST-{nnn}` | shot-list | work（per の欄）：needs＝依存、scope＝範囲、reads＝頼る道筋、shared＝共有の素材。順番と ID を分ける |
 | take | テイク | `TK-{nnn}-{nn}` | take-record | ST の番号の中で採番（並行の単位で衝突しない）。採否は明示、未採用も残す |
-| asset | 素材 | `AS-{nnn}` | 各工程の assets | 原本の bytes の hash と、由来・利用条件・AI の関与・権限を持つ記録。同じ bytes に別の AS があってよい |
 | music-cue | 音楽の cue | `MU-{nn}` | music-cues | |
 | sound-cue | 効果音の cue | `SE-{nnn}` | sound-cues | |
 | clip | 映像の clip | `CL-{nnn}` | edit | 映像だけ。1つの ST が複数の CL に分かれてよい |
@@ -86,6 +85,8 @@ fiction-manga の意味を変えずに使う：theme TH、art-rule AR、characte
 | caption | 字幕 | `CP-{nnn}` | edit | 台詞を引く字幕 |
 | title-card | タイトル・クレジット | `TC-{nn}` | edit | ショットにも台詞にも属さない文字の画面 |
 | export | 書き出し | `EX-{nn}` | delivery-record | recipe と実 bytes の組 |
+
+**素材（AS）は定義の項目にしない**。checker は項目の種類ごとに正本の成果物を一つだけ許す（`src/check.mjs`・`scripts/fixture.mjs`）が、素材はどの工程でも生まれ、PaoBub ではショットごとの manifest ファイルに置く（0003 の C4、PaoBub の設計 §4.2）。そこで AS は Host の manifest の記録とし、成果物からは固定版の参照（0003 の C3）で引く。AS の ID の形・一意の範囲は 0003 の C1 に従い、照合は Host が行う。
 
 ## 5. 達成条件の方針（W4）
 
@@ -103,20 +104,18 @@ rules の案（`cites`、`strictCites: true`）：
 | from | to | min | 意味 |
 | --- | --- | --- | --- |
 | shot | scene | 1 | ショットはシーンを引く |
+| shot | dialogue | 0 | 字幕の無い台詞は、それを話すショットが引いて覆う |
 | take | shot | 1 | テイクは自分のショットを引く |
-| take | asset | 0 | テイクが使う素材 |
 | clip | shot | 1 | 映像の clip はショットを引く |
 | clip | take | 1 | 映像の clip は TK を引く（採用済みかは Host が照合） |
-| audio-clip | music-cue, sound-cue, asset | 1 | 音の配置は MU・SE・AS のどれかを引く |
+| audio-clip | music-cue, sound-cue | 1 | 音の配置は MU か SE を引く（素材をそのまま置くときも SE か MU の cue を立てる） |
 | caption | dialogue | 1 | 字幕は台詞を引く |
-| title-card | asset | 0 | フォント・画像などの素材 |
 | music-cue, sound-cue | scene | 0 | 引けるが引かなくてよい（シーンをまたぐ cue がある） |
-| music-cue, sound-cue | asset | 0 | 使う素材 |
 | export | clip, audio-clip, caption, title-card | 0 | 要素は引けるが、出力の正本は edit 全体の版への参照（Host が照合） |
 
 covered の案：scene は shot が覆う（`exempt`：理由を書けば除ける）、dialogue は shot か caption が覆う（`exempt`）。
 
-**成果物どうしの引用**（item の引用ではなく、固定版の参照。0003 の C3。Host と OEP が照合する）：TK → take-media の native・render と AS。MU・SE → Audio の native・stem・AS。CL → 採用した TK の固定版。mix → picture-lock の版と MU・SE の版。EX → final-edit の版全体。
+**成果物どうしの引用**（item の引用ではなく、固定版の参照。0003 の C3。Host と OEP が照合する）：TK → take-media の native・render と AS。MU・SE → Audio の native・stem・AS。TC → フォント・画像の AS。CL → 採用した TK の固定版。mix → picture-lock の版と MU・SE の版。EX → final-edit の版全体。
 
 ## 6. fixture と負例（W5）
 
@@ -167,8 +166,10 @@ W1〜W4 は一つの PR でよい（定義のファイルが一つのため）�
 - **F2：shot-design と shot-production を分けるか**。推奨：分ける（レイアウトと pose の承認を、重い制作の前に人が単位ごとにできる）。代案：shot だけにまとめる（短い作品では手間が少ない）。
 - **F3：編集と音の順**。推奨：picture-lock → music/sound → mix（上の「編集と音の順」）。音の試作は animatic で先に始めてよい。代案：音を editing と並行に受け入れ、editing の変更で要確認にする（受入どうしが循環する）。
 - **F4：ショットを使わないとき**。推奨：恒久に外すなら shot-list の新しい版で削る、作ったが使わないなら省略の記録を人が受け入れる、の2通り。代案：削るだけにする（作業の記録が単位として残らない）。
+- **F6：素材（AS）の置き場所**。推奨：定義の項目にせず Host の manifest の記録にする（上の4章）。代案：一つの成果物（素材の台帳）を正本にして各工程から引く（並行のショットが同じファイルを書き、単位の範囲が重なる）。
 - **F5：編集の上の要素の種類**。推奨：CL（映像）・AC（音）・CP（字幕）・TC（タイトル）に分ける（`cites` の規則が種類ごとに書ける）。代案：CL 一つにし、min 0 にして種類ごとの照合を Host に任せる（checker で断れる負例が減る）。
 
 ## 改訂の記録
 
 - 改訂 1（2026-12-05）：Ryo のレビュー（PR #45）を反映。CL を映像に限り AC・CP・TC を足した。per の無い工程が全単位を待つことに合わせて、削る/省略の2通りと「受入済みの全単位」と「採用の集合」の分離を書いた。編集と音を picture-lock → music/sound → mix にして循環をなくした。正本の成果物を分け、各欄の所有者を一つにした。負例を checker と Host に分けた。0003 を commit で参照。
+- 改訂 1 の追記（Codex の指摘）：AS を定義の項目から外し Host の manifest の記録に（正本の成果物は種類ごとに一つ）、shot → dialogue（min 0）を足して字幕の無い台詞を覆えるようにした。
