@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { check } from '../src/check.mjs';
 import { checkFixture } from '../scripts/fixture.mjs';
-import { digest, resolvePolicy } from '../src/policy.mjs';
+import { checkPolicyLayers, digest, resolvePolicy } from '../src/policy.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const has = (problems, text) => problems.some((p) => p.includes(text));
@@ -205,6 +205,12 @@ test('AP-T12: 受入例 D2 の正の例が通る業務改善の版：比較の�
   const lowered = resolvePolicy(def, [{ id: 'workspace', mandatory: [{ type: 'classify-work', phase: 'trial', work: 'host' }] }]);
   assert.equal(lowered.phases.find((p) => p.id === 'trial').work, 'external');
   assert.ok(lowered.problems.some((p) => p.includes('external へだけ')));
+  // 分類を既定にして委任し、下の層が外して host に戻す道は無い（#47 の Ryo のレビュー P2）。分類は必須でだけ足せる
+  const viaDefault = [{ id: 'workspace', defaults: [{ name: 'compare-external', requirement: { type: 'classify-work', phase: 'compare', work: 'external' } }], delegable: ['compare-external'] }, { id: 'project', overrides: [{ name: 'compare-external', with: null }] }];
+  const undone = resolvePolicy(def, viaDefault);
+  assert.equal(undone.phases.find((p) => p.id === 'compare').work, 'host', '既定の分類は効かせない（効かせてから外せる形にしない）');
+  assert.ok(undone.problems.some((p) => p.includes('必須（mandatory）にだけ書ける')));
+  assert.ok(checkPolicyLayers(viaDefault).every((p) => undone.problems.includes(p)), 'checkPolicyLayers と resolvePolicy の問題がそろう');
   // 分類は定義の digest と実効の方針に入る（変えれば証跡の鍵が変わる）
   assert.notEqual(await digest(def), await digest(withWork(def, { compare: 'external' })));
   assert.notEqual(await digest(r.phases), await digest(raised.phases));

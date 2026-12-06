@@ -1,5 +1,5 @@
 {
-  "about": "方針の要求の合成の見本（docs/approval-policy-contract.md §4.1、AP-T9）。layers は上の層から下の層の順。expect は実効の条件の要点：kind・人数・足した条件・効いている分離・操作の要求と、問題の文の一部。使う側は自分の解決器にこの入力を渡し、同じ結果になることを確かめる。expect.work は工程の仕事の場（分類のある工程だけ。未分類の工程は挙げない）、expect.workOrigin はその由来（§5.1）",
+  "about": "方針の要求の合成の見本（docs/approval-policy-contract.md §4.1、AP-T9）。layers は上の層から下の層の順。expect は実効の条件の要点：kind・人数・足した条件・効いている分離・操作の要求と、問題の文の一部。使う側は自分の解決器にこの入力を渡し、同じ結果になることを確かめる。expect.work は工程の仕事の場（分類のある工程だけ。未分類の工程は挙げない。書いていない見本は定義の分類のまま）、expect.workOrigin はその由来（§5.1）",
   "definition": {
     "format": 2,
     "id": "policy-sample",
@@ -49,7 +49,8 @@
         ],
         "acceptance": [
           "review.checked"
-        ]
+        ],
+        "work": "external"
       }
     ],
     "deliverables": [
@@ -1475,7 +1476,7 @@
       }
     },
     {
-      "title": "仕事の場：方針が無ければ定義のまま（make は host、ほかは未分類）",
+      "title": "仕事の場：方針が無ければ定義のまま（make は host、review は external、decide は未分類）",
       "layers": [],
       "expect": {
         "kinds": {},
@@ -1486,18 +1487,22 @@
         ],
         "operations": [],
         "problems": [],
-        "work": {
-          "make": "host"
-        },
         "workOrigin": {
           "make": [
             "definition"
+          ],
+          "review": [
+            "definition"
           ]
+        },
+        "work": {
+          "make": "host",
+          "review": "external"
         }
       }
     },
     {
-      "title": "仕事の場：host の工程と未分類の工程を external にできる（由来は層）",
+      "title": "仕事の場：host の工程と未分類の工程を必須で external にできる（由来は層）",
       "layers": [
         {
           "id": "workspace",
@@ -1529,10 +1534,6 @@
         ],
         "operations": [],
         "problems": [],
-        "work": {
-          "make": "external",
-          "decide": "external"
-        },
         "workOrigin": {
           "make": [
             "workspace"
@@ -1540,6 +1541,66 @@
           "decide": [
             "project"
           ]
+        },
+        "work": {
+          "make": "external",
+          "review": "external",
+          "decide": "external"
+        }
+      }
+    },
+    {
+      "title": "仕事の場：複数の層が同じ工程を external にすると、由来に両方が残る。定義で external の工程は定義の由来も残る",
+      "layers": [
+        {
+          "id": "workspace",
+          "mandatory": [
+            {
+              "type": "classify-work",
+              "phase": "decide",
+              "work": "external"
+            },
+            {
+              "type": "classify-work",
+              "phase": "review",
+              "work": "external"
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "mandatory": [
+            {
+              "type": "classify-work",
+              "phase": "decide",
+              "work": "external"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [],
+        "workOrigin": {
+          "decide": [
+            "workspace",
+            "project"
+          ],
+          "review": [
+            "definition",
+            "workspace"
+          ]
+        },
+        "work": {
+          "make": "host",
+          "review": "external",
+          "decide": "external"
         }
       }
     },
@@ -1580,7 +1641,39 @@
         ],
         "work": {
           "make": "host",
+          "review": "external",
           "decide": "external"
+        }
+      }
+    },
+    {
+      "title": "仕事の場：定義で external の工程は、方針で host にできない",
+      "layers": [
+        {
+          "id": "project",
+          "mandatory": [
+            {
+              "type": "classify-work",
+              "phase": "review",
+              "work": "host"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "external へだけ"
+        ],
+        "work": {
+          "make": "host",
+          "review": "external"
         }
       }
     },
@@ -1610,34 +1703,35 @@
           "工程 nowhere が無い"
         ],
         "work": {
-          "make": "host"
+          "make": "host",
+          "review": "external"
         }
       }
     },
     {
-      "title": "仕事の場：既定で external にでき、委任された下の層が外すと定義の分類に戻る",
+      "title": "仕事の場：classify-work は既定に書けない（委任されても下の層が外して host に戻せないように）。分類は定義のまま",
       "layers": [
         {
           "id": "workspace",
           "defaults": [
             {
-              "name": "decide-external",
+              "name": "make-external",
               "requirement": {
                 "type": "classify-work",
-                "phase": "decide",
+                "phase": "make",
                 "work": "external"
               }
             }
           ],
           "delegable": [
-            "decide-external"
+            "make-external"
           ]
         },
         {
           "id": "project",
           "overrides": [
             {
-              "name": "decide-external",
+              "name": "make-external",
               "with": null
             }
           ]
@@ -1651,9 +1745,110 @@
           "decide.not-maker"
         ],
         "operations": [],
-        "problems": [],
+        "problems": [
+          "必須（mandatory）にだけ書ける",
+          "変える既定 make-external が上の層に無い"
+        ],
         "work": {
-          "make": "host"
+          "make": "host",
+          "review": "external"
+        }
+      }
+    },
+    {
+      "title": "仕事の場：委任された既定を classify-work に置き換えることもできない",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "n",
+              "requirement": {
+                "type": "count",
+                "condition": "decide.finance",
+                "count": 2
+              }
+            }
+          ],
+          "delegable": [
+            "n"
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "n",
+              "with": {
+                "type": "classify-work",
+                "phase": "make",
+                "work": "external"
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {
+          "decide.finance": 2
+        },
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "必須（mandatory）にだけ書ける"
+        ],
+        "work": {
+          "make": "host",
+          "review": "external"
+        }
+      }
+    },
+    {
+      "title": "仕事の場：必須の external は、下の層が既定を外しても残る",
+      "layers": [
+        {
+          "id": "workspace",
+          "mandatory": [
+            {
+              "type": "classify-work",
+              "phase": "make",
+              "work": "external"
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "make-external",
+              "with": null
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "変える既定 make-external が上の層に無い"
+        ],
+        "workOrigin": {
+          "make": [
+            "workspace"
+          ]
+        },
+        "work": {
+          "make": "external",
+          "review": "external"
         }
       }
     }
@@ -2036,6 +2231,77 @@
       ],
       "problems": [
         "phase（工程の id）が要る"
+      ]
+    },
+    {
+      "title": "仕事の場の要求は既定に書けない（委任しても）",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "make-external",
+              "requirement": {
+                "type": "classify-work",
+                "phase": "make",
+                "work": "external"
+              }
+            }
+          ],
+          "delegable": [
+            "make-external"
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "make-external",
+              "with": null
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "必須（mandatory）にだけ書ける",
+        "変える既定 make-external が上の層に無い"
+      ]
+    },
+    {
+      "title": "仕事の場の要求で既定を置き換えられない",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "n",
+              "requirement": {
+                "type": "count",
+                "condition": "c-any",
+                "count": 2
+              }
+            }
+          ],
+          "delegable": [
+            "n"
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "n",
+              "with": {
+                "type": "classify-work",
+                "phase": "make",
+                "work": "external"
+              }
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "必須（mandatory）にだけ書ける"
       ]
     }
   ]

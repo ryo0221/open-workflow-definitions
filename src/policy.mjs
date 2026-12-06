@@ -218,14 +218,14 @@ function registerLayers(layers, problems) {
       const had = defaults.get(o?.name);
       if (!had) { problems.push(`層 ${lid}: 変える既定 ${o?.name} が上の層に無い`); continue; }
       if (o.with === undefined) { problems.push(`層 ${lid}: 既定 ${o.name} の with が無い（外すときは null）`); continue; }
-      const bad = o.with === null ? null : shapeProblem(o.with);
+      const bad = o.with === null ? null : shapeProblem(o.with) ?? mandatoryOnly(o.with);
       if (bad) { problems.push(`層 ${lid}: 既定 ${o.name}: ${bad}`); continue; } // 形の悪い置き換えは受け取らない（持ち主も委任も前のまま）
       had.chain.push({ lid, req: o.with, delegable: delegable.includes(o.name) });
     }
     for (const d of layer?.defaults ?? []) {
       if (typeof d?.name !== 'string' || !d.name) { problems.push(`層 ${lid}: 既定に name が無い`); continue; }
       if (defaults.has(d.name)) { problems.push(`層 ${lid}: 既定 ${d.name} はもうある（変えるときは overrides）`); continue; }
-      const bad = shapeProblem(d.requirement); // 外す（null）のは overrides だけ。最初の既定には要求が要る
+      const bad = shapeProblem(d.requirement) ?? mandatoryOnly(d.requirement); // 外す（null）のは overrides だけ。最初の既定には要求が要る
       if (bad) { problems.push(`層 ${lid}: 既定 ${d.name}: ${bad}`); continue; }
       defaults.set(d.name, { chain: [{ lid, req: d.requirement, delegable: delegable.includes(d.name) }] });
     }
@@ -283,6 +283,13 @@ export function checkPolicyLayers(layers = []) {
   }
   return problems;
 }
+
+/**
+ * 必須（mandatory）にだけ書ける要求。classify-work（§5.1）は既定にも置き換えにも書けない：
+ * 既定にすると、委任された下の層が外す・別の工程に置き換えるだけで external の分類を取り消せてしまう（外の行為の実施者の証跡を要らなくする）。
+ * 分類を外すには、上の層の方針の版を変える（使う側の影響分析・承認・再評価の対象）
+ */
+const mandatoryOnly = (r) => (r?.type === 'classify-work' ? `classify-work は必須（mandatory）にだけ書ける（既定にすると下の層が外せて external の分類を取り消せるので）` : null);
 
 /** 形が通れば、定義に依らず必ず通る置き換え（外す null と、工程を指さない operation）。持ち主はその前の層に戻らない */
 const alwaysPasses = (r) => r === null || (r.type === 'operation' && r.phase === undefined);

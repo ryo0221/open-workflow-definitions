@@ -157,7 +157,7 @@ S2 で、§4.1 の規則を純粋な関数 `resolvePolicy(定義, 層の並び)`
 | `enable-separation` | `separation` | 定義の `when-policy` の分離を効かせる |
 | `add-separation` | `separation { id, type, conditions, text }` | 新しい分離を足す（効く）。検査は定義の分離と同じ（同じ成果物・同じ作業単位） |
 | `operation` | `operation`・`phase`（任意）・`approvers` | 使う側の操作（公開・支出など）に正式承認を求める。同じ操作・工程・役割は人数の多い方 |
-| `classify-work` | `phase`・`work: "external"` | 工程の仕事の場を `external` にする（§5.1）。未分類・`host` → `external` の向きだけ。`host` へ下げる・未分類に戻す要求は無い |
+| `classify-work` | `phase`・`work: "external"` | 工程の仕事の場を `external` にする（§5.1）。未分類・`host` → `external` の向きだけ。`host` へ下げる・未分類に戻す要求は無い。必須（`mandatory`）にだけ書け、既定・置き換えには書けない |
 
 層は `{ id, version?, mandatory?, defaults?, delegable?, overrides? }`。
 
@@ -219,6 +219,8 @@ S2 で、§4.1 の規則を純粋な関数 `resolvePolicy(定義, 層の並び)`
 
 - 未分類を明示する値は置かない（書かなければ未分類）。`format: 1` には書けない。
 - 方針は `classify-work`（§4.1a）で、未分類・`host` の工程を `external` にだけ変えられる。`external` や未分類の工程を、下位の方針が `host` の扱いに弱めることはできない。
+- `classify-work` は必須（`mandatory`）にだけ書ける。既定（`defaults`）と置き換え（`overrides[].with`）に書くと問題にし、効かせない。既定にすると、委任された下の層が外す・別の工程の分類に置き換えるだけで `external` を取り消せ、外の行為の実施者の証跡を要らなくできてしまうため。既定の一般の規則（§4.1a）は変えない。
+- 上の層の管理者が方針の版を変えて `classify-work` を外すことはできる。それは使う側（Host）の方針の版の変更として、影響の分析・承認・再評価の対象にする（必要な統制が減るなら、統制が減る変更の承認の対象）。
 - 分類は定義の digest に入り、`resolvePolicy` の実効の工程（`phases[].work`・由来 `workOrigin`）にも出る。分類を変えれば、定義または実効の方針の digest が変わる。分類の無い工程は `work` の欄を持たない（今までの実効の方針の形は変えない）。
 - Host は分類を作業の証跡に固定せず、判定の時に実効の定義・方針から読む。分類を足しただけで、過去の不完全な作業の証跡を確定に変えない。
 - 受入例 D2 の正の例（業務改善で、比較資料の作成 `compare` は `host`、試行の実施 `trial` は `external`）は AP-T12 で確かめる。公開している定義の `format: 2` 版を出すのは別の版（§7）で行う。
