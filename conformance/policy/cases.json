@@ -1,5 +1,5 @@
 {
-  "about": "方針の要求の合成の見本（docs/approval-policy-contract.md §4.1、AP-T9）。layers は上の層から下の層の順。expect は実効の条件の要点：kind・人数・足した条件・効いている分離・操作の要求と、問題の文の一部。使う側は自分の解決器にこの入力を渡し、同じ結果になることを確かめる",
+  "about": "方針の要求の合成の見本（docs/approval-policy-contract.md §4.1、AP-T9）。layers は上の層から下の層の順。expect は実効の条件の要点：kind・人数・足した条件・効いている分離・操作の要求と、問題の文の一部。使う側は自分の解決器にこの入力を渡し、同じ結果になることを確かめる。expect.work は工程の仕事の場（分類のある工程だけ。未分類の工程は挙げない）、expect.workOrigin はその由来（§5.1）",
   "definition": {
     "format": 2,
     "id": "policy-sample",
@@ -18,7 +18,8 @@
         "acceptance": [
           "make.verified",
           "make.done"
-        ]
+        ],
+        "work": "host"
       },
       {
         "id": "decide",
@@ -1472,6 +1473,189 @@
           "層 project: 既定 fin は division が委任していないので変えられない"
         ]
       }
+    },
+    {
+      "title": "仕事の場：方針が無ければ定義のまま（make は host、ほかは未分類）",
+      "layers": [],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [],
+        "work": {
+          "make": "host"
+        },
+        "workOrigin": {
+          "make": [
+            "definition"
+          ]
+        }
+      }
+    },
+    {
+      "title": "仕事の場：host の工程と未分類の工程を external にできる（由来は層）",
+      "layers": [
+        {
+          "id": "workspace",
+          "mandatory": [
+            {
+              "type": "classify-work",
+              "phase": "make",
+              "work": "external"
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "mandatory": [
+            {
+              "type": "classify-work",
+              "phase": "decide",
+              "work": "external"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [],
+        "work": {
+          "make": "external",
+          "decide": "external"
+        },
+        "workOrigin": {
+          "make": [
+            "workspace"
+          ],
+          "decide": [
+            "project"
+          ]
+        }
+      }
+    },
+    {
+      "title": "仕事の場：external を host には戻せない（弱める向きは語彙に無い）",
+      "layers": [
+        {
+          "id": "workspace",
+          "mandatory": [
+            {
+              "type": "classify-work",
+              "phase": "decide",
+              "work": "external"
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "mandatory": [
+            {
+              "type": "classify-work",
+              "phase": "decide",
+              "work": "host"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "external へだけ"
+        ],
+        "work": {
+          "make": "host",
+          "decide": "external"
+        }
+      }
+    },
+    {
+      "title": "仕事の場：無い工程は問題",
+      "layers": [
+        {
+          "id": "workspace",
+          "mandatory": [
+            {
+              "type": "classify-work",
+              "phase": "nowhere",
+              "work": "external"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [
+          "工程 nowhere が無い"
+        ],
+        "work": {
+          "make": "host"
+        }
+      }
+    },
+    {
+      "title": "仕事の場：既定で external にでき、委任された下の層が外すと定義の分類に戻る",
+      "layers": [
+        {
+          "id": "workspace",
+          "defaults": [
+            {
+              "name": "decide-external",
+              "requirement": {
+                "type": "classify-work",
+                "phase": "decide",
+                "work": "external"
+              }
+            }
+          ],
+          "delegable": [
+            "decide-external"
+          ]
+        },
+        {
+          "id": "project",
+          "overrides": [
+            {
+              "name": "decide-external",
+              "with": null
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "kinds": {},
+        "counts": {},
+        "added": [],
+        "activeSeparations": [
+          "decide.not-maker"
+        ],
+        "operations": [],
+        "problems": [],
+        "work": {
+          "make": "host"
+        }
+      }
     }
   ],
   "layerCases": [
@@ -1817,6 +2001,41 @@
       ],
       "problems": [
         "層 workspace: 分離 sep-one: distinct-persons には 2 つ以上の条件が要る"
+      ]
+    },
+    {
+      "title": "仕事の場を host にする要求は形の段階で問題",
+      "layers": [
+        {
+          "id": "workspace",
+          "mandatory": [
+            {
+              "type": "classify-work",
+              "phase": "make",
+              "work": "host"
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "external へだけ"
+      ]
+    },
+    {
+      "title": "仕事の場の要求には工程が要る",
+      "layers": [
+        {
+          "id": "workspace",
+          "mandatory": [
+            {
+              "type": "classify-work",
+              "work": "external"
+            }
+          ]
+        }
+      ],
+      "problems": [
+        "phase（工程の id）が要る"
       ]
     }
   ]

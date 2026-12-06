@@ -35,6 +35,11 @@ for (const c of policy.cases) {
     for (const id of c.expect.added) assert.ok(r.phases.some((p) => p.acceptance.includes(id)), `${id} がどれかの工程に入る`);
     assert.deepEqual(r.separations.filter((s) => s.active).map((s) => s.id).sort(), [...c.expect.activeSeparations].sort());
     assert.deepEqual(r.operations, c.expect.operations);
+    // 仕事の場（§5.1）：分類のある工程だけが work を持つ。見本が work を挙げていれば、挙げた工程だけが分類を持つ
+    if (c.expect.work) assert.deepEqual(Object.fromEntries(r.phases.filter((p) => p.work).map((p) => [p.id, p.work])), c.expect.work);
+    for (const [id, origin] of Object.entries(c.expect.workOrigin ?? {})) assert.deepEqual(r.phases.find((p) => p.id === id)?.workOrigin, origin, id);
+    // 定義の分類は弱まらない：external は external のまま、host は host か external
+    for (const p of policy.definition.phases) if (p.work) assert.ok(r.phases.find((x) => x.id === p.id).work === 'external' || p.work === 'host', p.id);
     assert.equal(r.problems.length, c.expect.problems.length, r.problems.join(' / '));
     for (const p of c.expect.problems) assert.ok(r.problems.some((x) => x.includes(p)), `問題「${p}」が無い：${r.problems.join(' / ')}`);
   });

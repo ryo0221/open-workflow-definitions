@@ -5,7 +5,7 @@
 const ID = /^[a-z][a-z0-9-]*(\.[a-z0-9-]+)*$/;
 const HUMAN_DECISION = ['confirmation', 'approval'];
 const isId = (x) => typeof x === 'string' && ID.test(x);
-const TYPES = ['raise-kind', 'count', 'add-condition', 'enable-separation', 'add-separation', 'operation'];
+const TYPES = ['raise-kind', 'count', 'add-condition', 'enable-separation', 'add-separation', 'operation', 'classify-work'];
 
 // ==== RFC 8785（JSON Canonicalization Scheme）====
 
@@ -55,11 +55,13 @@ export function resolvePolicy(def, layers = []) {
   if (def?.format !== 2) problems.push('方針を合わせられるのは format 2 の定義だけ（format 1 は今までどおり）');
   const acceptance = (def.acceptance ?? []).map((a) => ({ ...a, ...(a.approvers ? { approvers: { roles: [...a.approvers.roles], count: a.approvers.count ?? 1 } } : {}), origin: ['definition'] }));
   const separations = (def.separations ?? []).map((s) => ({ ...s, conditions: [...s.conditions], active: s.applies === 'always', origin: ['definition'] }));
-  const phases = (def.phases ?? []).map((p) => ({ ...p, acceptance: [...(p.acceptance ?? [])] }));
+  const phases = (def.phases ?? []).map((p) => ({ ...p, acceptance: [...(p.acceptance ?? [])], ...(p.work ? { workOrigin: ['definition'] } : {}) }));
+  // 実効の工程：仕事の場（work）は分類があるときだけ持ち、由来（workOrigin）を添える（§5.1。未分類は欄が無い）
+  const phaseView = (p) => ({ id: p.id, acceptance: p.acceptance, ...(p.work ? { work: p.work, workOrigin: p.workOrigin } : {}) });
   const operations = [];
   const ids = new Set([...(def.phases ?? []), ...(def.sections ?? []), ...(def.deliverables ?? []), ...acceptance, ...separations].map((x) => x.id));
 
-  if (def?.format !== 2) return { acceptance, phases: phases.map((p) => ({ id: p.id, acceptance: p.acceptance })), separations, operations, problems };
+  if (def?.format !== 2) return { acceptance, phases: phases.map(phaseView), separations, operations, problems };
 
   const { applied } = registerLayers(layers, problems);
 
@@ -125,6 +127,11 @@ export function resolvePolicy(def, layers = []) {
       }
       if (ids.has(s.id)) return `分離 ${s.id}: id が定義の工程・成果物・条件と重なる`;
       if (!dry) { separations.push(next); ids.add(s.id); }
+    } else if (r.type === 'classify-work') {
+      // 強める向きだけ：未分類・host → external。external を host に、分類を未分類に戻す要求は語彙に無い
+      const p = phases.find((x) => x.id === r.phase);
+      if (!p) return `仕事の場を決める工程 ${r.phase} が無い`;
+      if (!dry) { if (p.work !== 'external') { p.work = 'external'; p.workOrigin = [lid]; } else if (!p.workOrigin.includes(lid)) p.workOrigin.push(lid); }
     } else if (r.type === 'operation') {
       if (typeof r.operation !== 'string' || !r.operation) return 'operation は操作の名前（使う側が決める）';
       if (r.phase !== undefined && !isId(r.phase)) return `操作 ${r.operation}: phase は工程の id`;
@@ -191,7 +198,7 @@ export function resolvePolicy(def, layers = []) {
   }
   for (const e of pending) problems.push(`層 ${e.lid}: ${apply(e.lid, e.req, true)}`);
   return {
-    acceptance, phases: phases.map((p) => ({ id: p.id, acceptance: p.acceptance })),
+    acceptance, phases: phases.map(phaseView),
     separations, operations: operations.map(({ key, ...o }) => o), problems,
   };
 }
@@ -305,6 +312,7 @@ function shapeProblem(r) {
     if (sp.text !== undefined && typeof sp.text !== 'string') return `分離 ${sp.id}: text は文字列`;
     return null;
   }
+  if (r.type === 'classify-work') return !isId(r.phase) ? 'classify-work には phase（工程の id）が要る' : r.work !== 'external' ? `工程 ${r.phase}: 仕事の場は external へだけ変えられる（host にはできない）` : null;
   if (typeof r.operation !== 'string' || !r.operation) return 'operation は操作の名前（使う側が決める）';
   if (r.phase !== undefined && !isId(r.phase)) return `操作 ${r.operation}: phase は工程の id`;
   return roles(r.approvers?.roles, `操作 ${r.operation}`) ?? count(r.approvers.count, `操作 ${r.operation}`);

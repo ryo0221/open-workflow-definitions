@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { check } from '../src/check.mjs';
 import { checkFixture } from '../scripts/fixture.mjs';
+import { digest, resolvePolicy } from '../src/policy.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const has = (problems, text) => problems.some((p) => p.includes(text));
@@ -173,4 +174,38 @@ test('AP-T11: 生成した validator は schema と同じく format 2 の欄を�
   assert.ok(has(check(extra), '/separations/0'));
   const kind = base(); acc(kind, 'make.done').kind = 'review';
   assert.ok(has(check(kind), '/acceptance/1/kind'));
+});
+
+// §5.1 工程の仕事の場（OWD #46）。not-performer の作業者の集合を Host が確定できるかを、定義の意味として分ける
+const withWork = (def, work) => ({ ...def, phases: def.phases.map((p) => (work[p.id] ? { ...p, work: work[p.id] } : p)) });
+
+test('AP-T12: 工程の仕事の場（work）は format 2 の欄で、host・external のどちらか。書かなければ未分類', () => {
+  assert.deepEqual(check(withWork(base(), { make: 'host', decide: 'external' })), []);
+  assert.deepEqual(check(base()), [], '書かなくてよい（未分類）');
+  const f1 = read('../definitions/business-process-improvement.json');
+  assert.ok(has(check(withWork(f1, { trial: 'external' })), '工程 trial: work は format 2 の欄'));
+  assert.ok(has(check(withWork(base(), { make: 'inside' })), '/phases/0/work'), '知らない値は schema で落ちる');
+  assert.ok(has(check(withWork(base(), { make: 'unclassified' })), '/phases/0/work'), '未分類は書かずに表す');
+});
+
+test('AP-T12: 受入例 D2 の正の例が通る業務改善の版：比較の作成は host、試行の実施は external と分ける', async () => {
+  const def = withWork(bpi(), { process: 'host', baseline: 'host', compare: 'host', authorize: 'host', trial: 'external', measure: 'host' });
+  assert.deepEqual(check(def), []);
+  for (const f of readdirSync(new URL('../fixtures/business-process-improvement/', import.meta.url)).filter((x) => x.endsWith('.json')))
+    assert.deepEqual(checkFixture(def, read(`../fixtures/business-process-improvement/${f}`)), [], f);
+  // 独立確認を求める方針：分離が効き、分類は実効の工程にそのまま出る（Host は判定の時にここから読む）
+  const r = resolvePolicy(def, [{ id: 'workspace', mandatory: [{ type: 'enable-separation', separation: 'compare.independent' }, { type: 'enable-separation', separation: 'trial.independent' }] }]);
+  assert.deepEqual(r.problems, []);
+  assert.deepEqual(r.separations.filter((s) => s.active).map((s) => s.id).sort(), ['compare.independent', 'trial.independent']);
+  assert.equal(r.phases.find((p) => p.id === 'trial').work, 'external');
+  assert.equal(r.phases.find((p) => p.id === 'compare').work, 'host');
+  // 方針で host の工程を external にできる。逆はできない
+  const raised = resolvePolicy(def, [{ id: 'workspace', mandatory: [{ type: 'classify-work', phase: 'compare', work: 'external' }] }]);
+  assert.deepEqual([raised.phases.find((p) => p.id === 'compare').work, raised.phases.find((p) => p.id === 'compare').workOrigin], ['external', ['workspace']]);
+  const lowered = resolvePolicy(def, [{ id: 'workspace', mandatory: [{ type: 'classify-work', phase: 'trial', work: 'host' }] }]);
+  assert.equal(lowered.phases.find((p) => p.id === 'trial').work, 'external');
+  assert.ok(lowered.problems.some((p) => p.includes('external へだけ')));
+  // 分類は定義の digest と実効の方針に入る（変えれば証跡の鍵が変わる）
+  assert.notEqual(await digest(def), await digest(withWork(def, { compare: 'external' })));
+  assert.notEqual(await digest(r.phases), await digest(raised.phases));
 });
