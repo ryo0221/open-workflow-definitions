@@ -1,5 +1,14 @@
 # 変更の記録
 
+## 工程の仕事の場 work（2026-12-06）
+
+#46（PaoBub H5 の `not-performer`、ryo0221/paobub#1064 の U7 = A）。設計 docs/approval-policy-contract.md §5.1。公開している定義は変えていない（すべて format 1 のまま）。
+
+- schema・checker：`format: 2` の工程に `work`（`host`・`external`。書かなければ未分類）を足した。`format: 1` の工程に書くと問題。
+- `workflow-definitions/policy`：要求 `classify-work`（`phase`・`work: "external"`）を足した。未分類・`host` → `external` の向きだけで、`host` にする要求は形の段階で問題。必須（`mandatory`）にだけ書け、既定・置き換えに書くと問題（委任された下の層が外して `external` を取り消せないように）。`resolvePolicy` の実効の工程は、分類のある工程だけ `work` と由来 `workOrigin` を持つ。
+- 見本 `conformance/policy/cases.json`：定義の `make` を `host`、`review` を `external` にし、`expect.work`・`expect.workOrigin` の合成の見本 9 件と `layerCases` 4 件を足した（既定にした分類を下の層が外す・置き換える負例を含む）。`expect.work` を書いていない見本も、定義の分類のままであることを確かめる。
+- 試験 AP-T12（受入例 D2 の正の例が通る業務改善の format 2 版：`compare` は `host`、`trial` は `external`）。
+
 ## 改善案から工程候補を作る candidate（2026-12-03）
 
 tokiwa-ecosystem #14 の担当枠 D（#32）。設計 docs/improvement-candidates.md。schema・checker・公開している定義は変えていない。
