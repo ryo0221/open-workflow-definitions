@@ -1,5 +1,17 @@
 # 変更の記録
 
+## software-refactoring 2.0.0：構造上の原因と目標構造を計画から分ける（2026-12-08）
+
+#48（PaoBub #712 の横断構造分析）。1.2.0 は archive/ecef1244 に固定した。schema・checker・ほかの定義は変えていない（format 1 のまま）。
+
+- 工程を `inventory → root-cause → contracts → architecture → plan → implement → verify → adopt` にした。`root-cause`（構造上の原因）と `architecture`（目標構造と保証の所在）は横断の工程で、変更単位ごとに繰り返さない。
+- `root-cause` に成果物 `cause-analysis`（項目 `RC-{nnn}`、`RC → FD`）を足した。原因に入らない指摘は理由で除ける（`finding-covered-by-cause`）。契約は原因を引用できる（`CT → RC`、任意）。
+- `architecture` に `dependency-map`・`design-review` を `plan` から移し、成果物 `assurance-ledger`（項目 `AS-{nnn}`：判断の所在・通る入口と書込み経路・置換と撤去・反例と残件、`AS → CT/CP` 必須、`AS → RC` 任意）を足した。設計判断に「保証の移し方」「見直しの合図」の節を足し、「実施順と隔離」は変更単位の表へ移した。
+- 引用の向き：`dependency-map` は `change-plan` を使わない。`component-cites-change`（CP → RF）を外し、`change-cites-component`・`change-cites-assurance`（RF → CP/AS、任意）と `assurance-covered-by-change`（除ける網羅）を足した。原因には保証の配置があるか理由で除く（`cause-covered-by-assurance`）。検証は保証を引用できる（`VE → AS`、任意）。
+- 達成条件：`plan.structure`・`plan.rationale`・`plan.design-approved` を `architecture.structure`・`architecture.rationale`・`architecture.approved` へ移した。`root-cause.grouped`・`root-cause.evidenced`・`root-cause.approved`・`architecture.assured` を足した。人の承認は `root-cause`・`architecture`・`plan` に一つずつ（Project に一度。1.2.0 から 1 つ増える）。
+- 見本 `fixtures/software-refactoring/approval-entrances.json` と試験（工程の順、uses が上流だけを指す、引用が uses でたどれる、旧い CP → RF が無い、原因・保証・変更単位の網羅、条件の移管、archive のバイト列、見本の負例 4 件）。
+- 利用ガイドに root-cause・architecture・見直しの合図・人の承認の回数・1.2.x の Project を上げる手順（受入の履歴を保ち、影響する変更単位だけ追補する）を書いた。
+
 ## 工程の仕事の場 work（2026-12-06）
 
 #46（PaoBub H5 の `not-performer`、ryo0221/paobub#1064 の U7 = A）。設計 docs/approval-policy-contract.md §5.1。公開している定義は変えていない（すべて format 1 のまま）。
