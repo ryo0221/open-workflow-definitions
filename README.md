@@ -23,7 +23,7 @@
 現在は、ソフトウェア開発向けの定義例として `definitions/software-product.json` の **`software-product@1.8.0`** を収録しています。
 利用する定義ファイルと `schema/definition.schema.json` を任意のAIに渡すか、独自ツールからJSONとして読み込んで利用できます。
 
-既存ソフトウェアの責務・依存・古いコードや試験を見直すための独立した定義として、`definitions/software-refactoring.json` の **`software-refactoring@1.2.0`** を収録しています。現状調査・維持／変更する契約・改修計画・実装・検証・受入の進め方は [利用ガイド](docs/software-refactoring.md) を参照してください。通常の小さなコード整理は software-product の実装工程の中で行えます。
+既存ソフトウェアの責務・依存・古いコードや試験を見直すための独立した定義として、`definitions/software-refactoring.json` の **`software-refactoring@2.0.0`** を収録しています。現状調査・構造上の原因・維持／変更する契約・目標構造と保証の所在・変更単位と実施順・実装・検証・受入の進め方は [利用ガイド](docs/software-refactoring.md) を参照してください。通常の小さなコード整理は software-product の実装工程の中で行えます。
 
 小説の制作向けには `definitions/fiction-novel.json` の **`fiction-novel@1.3.0`** を収録しています。工程・項目と、利用側が受け持つことは [利用ガイド](docs/fiction-novel.md) を参照してください。
 
@@ -214,6 +214,7 @@ ID の重なり、存在しない参照、工程の順の循環、成果物や�
 | fiction-novel@1.1.0 | [定義](archive/bedb11dd/definitions/fiction-novel.json) | `bedb11ddc03df78174e42bd0a19804db590b48778a116208a3ab21425ac9d80e` |
 | fiction-manga@1.0.0 | [定義](archive/f5d6c93b/definitions/fiction-manga.json) | `f5d6c93bdd22ac327ede713d69613f66a3ad30e1e4c2c4d9d48aeda06ea956ba` |
 | new-business-planning@1.0.0 | [定義](archive/b6296667/definitions/new-business-planning.json) | `b629666744f9b0f46a654eb5711a7097d192dbe3dca06c9c55e86b0d9bc85821` |
+| software-refactoring@1.2.0 | [定義](archive/ecef1244/definitions/software-refactoring.json) | `ecef12444b9afdad2114d8a1bf796e416f2d78dc3dfa4ec319a98ec5e859f721` |
 
 設立定義の現行版は16工程・19成果物で、旧版と同じ `1.0.0` を宣言しています。既存案件は固定したハッシュで版を選びます。
 
