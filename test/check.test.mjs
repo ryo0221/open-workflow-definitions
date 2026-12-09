@@ -46,6 +46,12 @@ test('default gates are optional, need a name and a command, and run only in kno
   assert.ok(check({ ...fixture(), gates: [{ name: '試験', run: 'x', where: 'ci' }] }).some((m) => m.includes('(where)')));
   assert.deepEqual(check({ ...fixture(), gates: [{ name: '試験', run: 'a' }, { name: '試験', run: 'b', phases: ['ship'] }] }), ['ゲートの名前が重なっている: 試験', 'ゲート 試験: 工程 ship が無い']);
 });
+
+test('a gate may declare when it runs: work, integration or both (omitted means both)', () => {
+  assert.deepEqual(check({ ...fixture(), gates: [{ name: '関連', run: 'a', when: 'both' }, { name: '全体', run: 'b', when: 'integration' }, { name: '下書き', run: 'c', when: 'work' }, { name: '型', run: 'd' }] }), []);
+  assert.ok(check({ ...fixture(), gates: [{ name: '配備', run: 'a', when: 'deploy' }] }).some((m) => m.includes('when')));
+  assert.ok(check({ ...fixture(), placements: [{ id: 'repo', name: 'リポジトリ', gates: [{ name: '全体', run: 'a', when: 'later' }] }] }).some((m) => m.includes('when')));
+});
 test('archived definitions retain their pinned bytes, identity and version', () => {
   for (const [id, version, sha] of [
     ['japan-company-establishment', '1.0.0', 'bf5dfa49b83547b6d3277e78f621be7cdf4e084e97072d0e76cb80bbc63995f8'],
