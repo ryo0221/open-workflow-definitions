@@ -1,5 +1,13 @@
 # 変更の記録
 
+## ゲートを流す時点 when（2026-12-09）
+
+PaoBub の gate-timing（ryo0221/paobub docs/design/gate-timing.md、#1310）。公開している定義は変えていない（format 1 のまま。format 2 でも書ける）。
+
+- schema・checker：ゲート（`gates[]`・`placements[].gates[]`）に任意の `when`（`work`・`integration`・`both`）を足した。書かなければ `both`。ほかの値は問題。
+- 意味：`work` は作業の回だけ、`integration` は取り込む直前の版だけ、`both` は両方。取り込みの段を持たない利用側は `integration` も作業の時点で流す。`integration` のゲートを作業の回で通ったことにしない。
+- README の「既定のゲート」に書いた。試験（check.test.mjs）。
+
 ## software-refactoring 2.0.0：構造上の原因と目標構造を計画から分ける（2026-12-08）
 
 #48（PaoBub #712 の横断構造分析）。1.2.0 は archive/ecef1244 に固定した。schema・checker・ほかの定義は変えていない（format 1 のまま）。
