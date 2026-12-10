@@ -22,7 +22,7 @@ const upstreamOf = id => {
   return seen;
 };
 
-test('2.0.0：工程は inventory → root-cause → contracts → architecture → plan → implement → verify → adopt', () => {
+test('2.0.0〜：工程は inventory → root-cause → contracts → architecture → plan → implement → verify → adopt', () => {
   assert.deepEqual(definition.phases.map(p => p.id), ['inventory', 'root-cause', 'contracts', 'architecture', 'plan', 'implement', 'verify', 'adopt']);
   assert.deepEqual(phaseOf('root-cause').after, ['inventory']);
   assert.deepEqual(phaseOf('contracts').after, ['root-cause']);
@@ -150,4 +150,85 @@ test('見本：保証の所在（構成要素）が無い保証・指摘を引�
   const upstream = structuredClone(base);
   upstream.deliverables['dependency-map'].items[0].cites = ['RF-001'];
   assert.ok(has(checkFixture(definition, upstream), 'CP-001'), '構成要素から変更単位への旧い向きの引用');
+});
+
+const archived200 = JSON.parse(readFileSync(new URL('../archive/74f8f217/definitions/software-refactoring.json', import.meta.url), 'utf8'));
+
+test('2.0.0 は archive に固定し、バイト列が変わらない', () => {
+  const bytes = readFileSync(new URL('../archive/74f8f217/definitions/software-refactoring.json', import.meta.url));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), '74f8f217e692a926b3caeaea137db3dcaa4e317a1e0befc07c558bbff806722e');
+  assert.equal(JSON.parse(bytes).version, '2.0.0');
+});
+
+test('2.1.0：8 工程と人の承認の数は 2.0.0 から変えない（足すのは AI が確かめる条件だけ）', () => {
+  assert.equal(definition.version, '2.1.0');
+  assert.deepEqual(definition.phases.map(p => [p.id, p.after, p.deliverables, p.per]), archived200.phases.map(p => [p.id, p.after, p.deliverables, p.per]));
+  const humans = d => d.acceptance.filter(a => a.checkedBy === '人').map(a => a.id).sort();
+  assert.deepEqual(humans(definition), humans(archived200));
+  const added = definition.acceptance.filter(a => !archived200.acceptance.some(x => x.id === a.id));
+  assert.deepEqual(added.map(a => a.id).sort(), ['adopt.measured', 'architecture.metrics', 'inventory.sources']);
+  for (const a of added) assert.equal(a.checkedBy, 'AI', a.id);
+  // 2.0.0 の規則は消さず、最低数も下げない
+  for (const r of archived200.rules) assert.deepEqual(definition.rules.find(x => x.id === r.id), r, r.id);
+});
+
+test('2.1.0：調べた資料（SR）は inventory で記録し、指摘・原因から引用できる', () => {
+  assert.equal(ownerOf('source').id, 'baseline-note');
+  assert.equal(producer('baseline-note').id, 'inventory');
+  for (const from of ['finding', 'cause']) assert.ok(allows(from, 'source'), from);
+  const describe = ownerOf('source').outline.find(o => o.item === 'source').describe;
+  for (const name of ['参照先', '対象版', '取得時点', '調査結果', '根拠', '反証', '未確認', '確かめの状態']) assert.ok(describe.includes(`「${name}`), name);
+});
+
+test('2.1.0：評価指標（MT）は実装の前（architecture）に決め、改善前の基準を引用し、測定は MT を引用する', () => {
+  assert.equal(ownerOf('metric').id, 'design-review');
+  assert.equal(producer('design-review').id, 'architecture');
+  assert.equal(definition.rules.find(r => r.id === 'metric-cites-baseline').min, 1);
+  assert.equal(definition.rules.find(r => r.id === 'measurement-cites-metric').min, 1);
+  assert.ok(allows('metric', 'cause'));
+  assert.ok(allows('change', 'metric'));
+  assert.equal(allows('cause', 'metric'), false, '上流の原因から下流の評価指標を引用しない');
+  // 各 MT は、最終結果（RE）を必ず持つ（測定不能・保留も RE に理由を書く）。変更単位と単位ごとの測定は、測るだけにする理由で除ける
+  assert.equal(ownerOf('result').id, 'completion-record');
+  const strict = definition.rules.find(r => r.id === 'metric-covered-by-result');
+  assert.deepEqual({ type: strict.type, of: strict.of, by: strict.by, exempt: strict.exempt }, { type: 'covered', of: 'metric', by: ['result'], exempt: undefined });
+  assert.equal(definition.rules.find(r => r.id === 'result-cites-metric').min, 1);
+  assert.ok(definition.acceptance.find(a => a.id === 'adopt.measured').rules.includes('metric-covered-by-result'));
+  // 単位の直前・直後と、開始時の基準からの累積を分ける。開始時の基準値と改訂の履歴を残す
+  const me = ownerOf('measurement').outline.find(o => o.item === 'measurement').describe;
+  for (const name of ['比較の種類', '直前の版', '直後の版']) assert.ok(me.includes(`「${name}`), name);
+  const mt = ownerOf('metric').outline.find(o => o.item === 'metric').describe;
+  for (const name of ['重要度', '開始時の基準値', '改訂の履歴']) assert.ok(mt.includes(`「${name}`), name);
+  const re = ownerOf('result').outline.find(o => o.item === 'result').describe;
+  for (const name of ['開始時の基準値', '最終の値', '判定']) assert.ok(re.includes(`「${name}`), name);
+  assert.ok(re.includes('相殺しない'));
+  for (const [id, of, by] of [['cause-covered-by-metric', 'cause', 'metric'], ['metric-covered-by-change', 'metric', 'change'], ['metric-covered-by-measurement', 'metric', 'measurement']]) {
+    const r = definition.rules.find(x => x.id === id);
+    assert.deepEqual({ type: r.type, of: r.of, by: r.by, exempt: r.exempt }, { type: 'covered', of, by: [by], exempt: true }, id);
+  }
+  // 特定の製品・サービスの名前を汎用の定義に書かない
+  const text = JSON.stringify(definition);
+  for (const name of ['GitHub', 'Claude', 'Codex', 'PaoBub', 'gpt-']) assert.equal(text.includes(name), false, name);
+});
+
+test('見本 2.1.0：評価指標を引用しない測定・指標の無い原因・基準の無い指標・最終結果の無い指標は通らない', async () => {
+  const { checkFixture } = await import('../scripts/fixture.mjs');
+  const base = JSON.parse(readFileSync(new URL('../fixtures/software-refactoring/approval-entrances.json', import.meta.url), 'utf8'));
+  const has = (problems, text) => problems.some(p => p.includes(text));
+  const noMetric = structuredClone(base);
+  noMetric.deliverables['improvement-report'].items[0].cites = ['RF-001'];
+  assert.ok(has(checkFixture(definition, noMetric), 'ME-01'), '評価指標を引用しない測定');
+  const unobserved = structuredClone(base);
+  unobserved.deliverables['design-review'].items[1].cites = ['BL-01'];
+  assert.ok(has(checkFixture(definition, unobserved), 'RC-002'), '理由なく指標から外した原因');
+  const noBaseline = structuredClone(base);
+  noBaseline.deliverables['design-review'].items[2].cites = [];
+  assert.ok(has(checkFixture(definition, noBaseline), 'MT-03'), '改善前の基準の無い指標');
+  const noResult = structuredClone(base);
+  noResult.deliverables['completion-record'].items = noResult.deliverables['completion-record'].items.filter(i => i.id !== 'RE-03');
+  assert.ok(has(checkFixture(definition, noResult), 'MT-03'), '最終結果の無い指標');
+  const excused = structuredClone(base);
+  excused.deliverables['completion-record'].items = excused.deliverables['completion-record'].items.filter(i => i.id !== 'RE-03');
+  excused.exceptions.push({ rule: 'metric-covered-by-result', item: 'MT-03', reason: '除けない' });
+  assert.ok(has(checkFixture(definition, excused), 'MT-03'), '最終結果は理由で除けない');
 });

@@ -1,0 +1,1103 @@
+{
+  "format": 1,
+  "id": "software-refactoring",
+  "version": "2.0.0",
+  "title": "ソフトウェアのリファクタリング",
+  "purpose": "既存のソフトウェアを調査し、複数の指摘に共通する構造上の原因を確かめ、保つ契約と意図して変える振る舞いを区別したうえで、契約を守る責任境界・判定と確定の所在を設計し、そこへ安全に移る変更単位で不要なコード・複雑な依存・古い検証を整理する。変更単位ごとに人が確かめて受け入れ、元の製品の正本へ結果を反映する。",
+  "phases": [
+    {
+      "id": "inventory",
+      "name": "現状と対象",
+      "purpose": "対象の版と範囲を固定し、実際に使われる経路・依存・試験・データと、問題の根拠・未確認事項を調べる。",
+      "after": [],
+      "deliverables": [
+        "baseline-note",
+        "inventory-report"
+      ],
+      "acceptance": [
+        "inventory.baseline",
+        "inventory.findings",
+        "inventory.approved"
+      ]
+    },
+    {
+      "id": "root-cause",
+      "name": "構造上の原因",
+      "purpose": "複数の指摘を、同じ失敗を繰り返し生む構造上の原因へまとめる。原因ごとに根拠・反証・未確認を分け、見た目が似ているだけの指摘を一括しない。RF ごとに繰り返さない横断の工程。",
+      "after": [
+        "inventory"
+      ],
+      "deliverables": [
+        "cause-analysis"
+      ],
+      "acceptance": [
+        "root-cause.grouped",
+        "root-cause.evidenced",
+        "root-cause.approved"
+      ]
+    },
+    {
+      "id": "contracts",
+      "name": "守る契約と意図する変更",
+      "purpose": "外から見える振る舞い、版、権限、データ、障害時の回復を、維持する契約と承認を得て変更する契約に分ける。既存の不具合を無条件に守らない。",
+      "after": [
+        "root-cause"
+      ],
+      "deliverables": [
+        "contract-ledger"
+      ],
+      "acceptance": [
+        "contracts.classified",
+        "contracts.traced",
+        "contracts.approved"
+      ]
+    },
+    {
+      "id": "architecture",
+      "name": "目標構造と保証の所在",
+      "purpose": "維持・変更する契約を、どの責任境界・判定点・確定点で守るかを決め、そこを通る入口と書込み経路、撤去する旧判定・迂回、途中停止・再送・競合での期待を設計する。RF ごとに繰り返さない横断の工程。",
+      "after": [
+        "contracts"
+      ],
+      "deliverables": [
+        "dependency-map",
+        "assurance-ledger",
+        "design-review"
+      ],
+      "acceptance": [
+        "architecture.structure",
+        "architecture.assured",
+        "architecture.rationale",
+        "architecture.approved"
+      ]
+    },
+    {
+      "id": "plan",
+      "name": "変更単位と実施順",
+      "purpose": "目標構造へ安全に移る変更単位、範囲、依存、取り込みの順、共有資源、検証、切り戻しを決める。各保証の移し先がどの変更単位で実現されるかを対応付ける。",
+      "after": [
+        "architecture"
+      ],
+      "deliverables": [
+        "change-plan"
+      ],
+      "acceptance": [
+        "plan.traced",
+        "plan.sliced",
+        "plan.approved"
+      ]
+    },
+    {
+      "id": "implement",
+      "name": "改修と不要な経路の終了",
+      "purpose": "承認された変更単位で実装を置き換え、不要な互換・重複コードや旧試験を整理し、現在の保証が失われないようにする。",
+      "after": [
+        "plan"
+      ],
+      "per": {
+        "item": "change",
+        "from": "change-plan"
+      },
+      "deliverables": [
+        "code-refactor",
+        "implementation-record"
+      ],
+      "acceptance": [
+        "implement.scoped",
+        "implement.protected",
+        "implement.recorded",
+        "implement.approved"
+      ]
+    },
+    {
+      "id": "verify",
+      "name": "回帰と改善効果の確認",
+      "purpose": "守る契約と変更した振る舞いを現在の経路で検証し、改善の前後を同じ条件で比べ、失敗・省略・未実施を区別する。",
+      "after": [
+        "implement"
+      ],
+      "per": {
+        "item": "change",
+        "from": "change-plan"
+      },
+      "deliverables": [
+        "verification-ledger",
+        "improvement-report",
+        "improvement-assessment"
+      ],
+      "acceptance": [
+        "verify.covered",
+        "verify.measured",
+        "verify.ledger-approved",
+        "verify.assessed",
+        "verify.approved"
+      ]
+    },
+    {
+      "id": "adopt",
+      "name": "受入と正本への反映",
+      "purpose": "改善結果を受け入れるか判断し、設計・試験・運用の正本と参照を更新する。残る問題と継続する作業を明示する。",
+      "after": [
+        "verify"
+      ],
+      "deliverables": [
+        "completion-record"
+      ],
+      "acceptance": [
+        "adopt.integrated",
+        "adopt.residual",
+        "adopt.approved"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "understand",
+      "name": "調べて決める",
+      "icon": "search",
+      "phases": [
+        "inventory",
+        "root-cause",
+        "contracts"
+      ]
+    },
+    {
+      "id": "change",
+      "name": "設計して直す",
+      "icon": "wrench",
+      "phases": [
+        "architecture",
+        "plan",
+        "implement"
+      ]
+    },
+    {
+      "id": "confirm",
+      "name": "確かめて受け入れる",
+      "icon": "badge-check",
+      "phases": [
+        "verify",
+        "adopt"
+      ]
+    }
+  ],
+  "deliverables": [
+    {
+      "id": "baseline-note",
+      "name": "調査基準と限界の記録",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "基準と対象",
+          "describe": "BL-{nn} を先頭に記し、対象の製品・版・固定した参照・実行環境・機能・データ・試験・調査範囲・対象外と根拠を記録する。",
+          "item": "baseline"
+        },
+        {
+          "heading": "調査の限界",
+          "describe": "未調査の経路、静的推定のみの箇所、再現できた問題、実行していない検査とその理由・次に確認する方法を記す。"
+        }
+      ]
+    },
+    {
+      "id": "inventory-report",
+      "name": "現状と指摘の台帳",
+      "form": "表",
+      "outline": [
+        {
+          "heading": "指摘",
+          "describe": "FD-{nnn} ごとに「症状」「根拠」「影響範囲」「利用経路」「確認方法（静的推定／実行再現／未確認）」「不確実性」「優先度」「対応方針（対応／保留／除外）」「状態」を区別する。",
+          "item": "finding"
+        }
+      ],
+      "view": {
+        "as": "table",
+        "items": "finding",
+        "columns": [
+          "症状",
+          "根拠",
+          "影響範囲",
+          "利用経路",
+          "確認方法",
+          "不確実性",
+          "優先度",
+          "対応方針",
+          "状態"
+        ]
+      },
+      "uses": [
+        "baseline-note"
+      ]
+    },
+    {
+      "id": "cause-analysis",
+      "name": "構造上の原因の分析",
+      "form": "表",
+      "outline": [
+        {
+          "heading": "原因",
+          "describe": "RC-{nnn} ごとに「原因」「再発の仕組み」「根拠」「反証」「未確認」「確認方法（静的推定／実行再現／未確認）」「原因を解く対象」「対象外」を記す。「チェック不足」「試験不足」で止めず、例えば「同じ受入対象を複数の入口で独立に組み立てられる」「所有の確認と公開が別々に確定する」のように、同じ失敗を生む構造を書く。まとめる指摘は引用表で RC → FD の向きに結ぶ。原因が同じと確かめられない指摘は一括しない。",
+          "item": "cause"
+        }
+      ],
+      "uses": [
+        "baseline-note",
+        "inventory-report"
+      ],
+      "view": {
+        "as": "table",
+        "items": "cause",
+        "columns": [
+          "原因",
+          "再発の仕組み",
+          "根拠",
+          "反証",
+          "未確認",
+          "確認方法",
+          "原因を解く対象",
+          "対象外"
+        ]
+      }
+    },
+    {
+      "id": "contract-ledger",
+      "name": "維持と変更の契約表",
+      "form": "表",
+      "outline": [
+        {
+          "heading": "契約",
+          "describe": "CT-{nnn} ごとに「種類（維持／意図して変更）」「現在」「変更後」「理由」「確認者」「検証方法」「境界（権限・保存・承認・監査・版・再送・失効・復旧など）」「対象外」を記す。構造上の原因から導いた契約は RC を引用する（任意）。バグを守る契約にしない。",
+          "item": "contract"
+        }
+      ],
+      "uses": [
+        "baseline-note",
+        "inventory-report",
+        "cause-analysis"
+      ],
+      "view": {
+        "as": "table",
+        "items": "contract",
+        "columns": [
+          "種類",
+          "現在",
+          "変更後",
+          "理由",
+          "確認者",
+          "検証方法",
+          "境界",
+          "対象外"
+        ]
+      }
+    },
+    {
+      "id": "change-plan",
+      "name": "変更単位と実施計画",
+      "form": "表",
+      "outline": [
+        {
+          "heading": "変更単位",
+          "describe": "RF-{nnn} ごとに「目的」「対象」「依存（先に取り込みが要るRF。技術の依存だけ）」「取り込みの順（着手は止めず取り込みの順だけ決めるRF）」「要る判断（着手・公開の前に要る人の判断）」「範囲（変えてよい道筋。glob）」「頼る道筋（変えないが頼っている道筋）」「共有資源（直列にする資源。db-migration など）」「流れ」「リスク」「担当」「状態」「廃止する経路」「成功条件」「切り戻し」を記す。依存に計画の都合（担当が同じ・順番の好み）を書かない。契約と指摘は引用表で結ぶ。改修する構成要素を RF → CP、実現する保証の配置を RF → AS の向きで引用表に記録する。「実施順と隔離」（前提と順序、並行作業との衝突、保存済みと未保存の作業を守る方法）もこの表と同じ成果物で決める。",
+          "item": "change"
+        }
+      ],
+      "uses": [
+        "inventory-report",
+        "contract-ledger",
+        "cause-analysis",
+        "dependency-map",
+        "assurance-ledger",
+        "design-review"
+      ],
+      "view": [
+        {
+          "as": "kanban",
+          "items": "change",
+          "groupBy": "状態",
+          "columns": [
+            "未着手",
+            "実装中",
+            "検証中",
+            "完了"
+          ],
+          "card": [
+            "目的",
+            "担当",
+            "依存"
+          ]
+        },
+        {
+          "as": "table",
+          "items": "change",
+          "columns": [
+            "目的",
+            "対象",
+            "依存",
+            "リスク",
+            "担当",
+            "状態",
+            "廃止する経路",
+            "成功条件",
+            "切り戻し"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dependency-map",
+      "name": "改修後の構成と依存図",
+      "form": "図",
+      "outline": [
+        {
+          "heading": "構成要素",
+          "describe": "CP-{nnn} ごとに「名前」「役割」「責務」「入出力」「境界」「改修対象」「状態」とレイアウト位置 at を持ち、改修後の目標構成を描く。変更単位はまだ決まっていないので、構成要素から変更単位を引用しない（変更単位の側が構成要素を引用する）。",
+          "item": "component"
+        },
+        {
+          "heading": "依存",
+          "describe": "DP-{nnn} ごとに「from」「to」で構成要素のIDを指定し、「目的」「契約」「依存方向」「状態」を記す。依存が契約に関わるときは、該当する契約を DP → CT の向きで引用表に記録する。「契約」欄に名前を書くだけでは引用にならない。",
+          "item": "dependency"
+        }
+      ],
+      "uses": [
+        "contract-ledger",
+        "cause-analysis"
+      ],
+      "view": {
+        "as": "graph",
+        "nodes": [
+          "component"
+        ],
+        "edges": [
+          "dependency"
+        ]
+      }
+    },
+    {
+      "id": "assurance-ledger",
+      "name": "保証の配置表",
+      "form": "表",
+      "outline": [
+        {
+          "heading": "保証の配置",
+          "describe": "AS-{nnn} ごとに「保証」「判断の所在」「通る入口と書込み経路」「例外と理由」「置換と撤去」「反例と期待」「残件と後続」を記す。「判断の所在」はその保証を所有する関数・モジュール・保存境界で、所在の構成要素を AS → CP、守る契約を AS → CT、解く原因を AS → RC の向きで引用表に記録する。「反例と期待」には途中停止・再送・順序逆転・古い版での期待を書く。既存の DB 取引・Git の条件付き参照更新・所有世代・検証台帳などを先に評価し、新しい独自のロック・照合器・状態帳簿を作ること自体を目標にしない。Git・DB・外部保存が一つの取引でないときは、その境界と再開の方法を書く。",
+          "item": "assurance"
+        }
+      ],
+      "uses": [
+        "contract-ledger",
+        "cause-analysis",
+        "dependency-map"
+      ],
+      "view": {
+        "as": "table",
+        "items": "assurance",
+        "columns": [
+          "保証",
+          "判断の所在",
+          "通る入口と書込み経路",
+          "例外と理由",
+          "置換と撤去",
+          "反例と期待",
+          "残件と後続"
+        ]
+      }
+    },
+    {
+      "id": "design-review",
+      "name": "構成変更の設計判断",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "変更前後の構成比較",
+          "describe": "変更前と変更後の責務・境界・依存方向を、原因・構成図・保証の配置を参照して比較する。循環や二重の正本を増やさない。"
+        },
+        {
+          "heading": "保証の移し方",
+          "describe": "各保証を今どこで個別に確かめているか、目標の所在へ移したあとに独立した判定・迂回する書込み・戻り参照がどう減るかを記す。移せない入口は理由と期限を書く。"
+        },
+        {
+          "heading": "削除と保持の判断",
+          "describe": "旧互換・重複・使われない試験を削除できる根拠と、現在必要な経路を残す根拠を記す。"
+        },
+        {
+          "heading": "失敗時の対応",
+          "describe": "切り戻し、部分失敗時のデータと監査、残るリスクを記す。"
+        },
+        {
+          "heading": "見直しの合図",
+          "describe": "同じ契約の指摘が別の入口で繰り返し見つかった、局所の修正に新しい独自のロック・照合器・状態帳簿が要るようになった、共通の責任境界を変えないと満たせない条件を範囲外として局所の確認で代用し始めた、のどれかが起きたときに、原因・保証の配置のどれを見直すかを記す。"
+        }
+      ],
+      "uses": [
+        "contract-ledger",
+        "cause-analysis",
+        "dependency-map",
+        "assurance-ledger"
+      ]
+    },
+    {
+      "id": "code-refactor",
+      "name": "改修したソースコード",
+      "form": "コード",
+      "outline": [
+        {
+          "heading": "改修の対象",
+          "describe": "承認された変更単位で実装した本体。維持する契約と変更する契約を守る。"
+        },
+        {
+          "heading": "不要な経路の終了",
+          "describe": "現行の保証を残して、旧コード・互換・試験を置き換える。"
+        }
+      ],
+      "uses": [
+        "change-plan",
+        "dependency-map",
+        "assurance-ledger",
+        "design-review"
+      ]
+    },
+    {
+      "id": "implementation-record",
+      "name": "改修の変更記録",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "改修した部分",
+          "describe": "変更単位のID、固定した実装版、責務・入出力・内部依存の差を記す。"
+        },
+        {
+          "heading": "取り除いた部分",
+          "describe": "旧互換・重複・試験・参照を消した根拠と、残した理由を記す。保証を移した先は保証の配置（AS）の ID で書き、その保証を通るようになった入口・書込み経路と、撤去した独立判定・迂回を並べる。"
+        },
+        {
+          "heading": "保存と切り戻し",
+          "describe": "中断・部分失敗・復旧・未保存作業の保護、権限と監査を守る手順。"
+        },
+        {
+          "heading": "局所検査",
+          "describe": "変更単位別の型・試験・静的検査の版・結果・未実施理由。"
+        }
+      ],
+      "uses": [
+        "code-refactor",
+        "change-plan",
+        "assurance-ledger"
+      ]
+    },
+    {
+      "id": "verification-ledger",
+      "name": "検証と契約の対応表",
+      "form": "表",
+      "outline": [
+        {
+          "heading": "検証",
+          "describe": "VE-{nnn} ごとに「対象」「方法（静的／実行／人の確認）」「条件（版・環境・入力・手順）」「結果（合格／失敗／未実施／保留）」「根拠」「異常系（競合・再送・権限失効・途中失敗など）」「未実施理由（次の確認者）」を記す。",
+          "item": "check"
+        }
+      ],
+      "uses": [
+        "contract-ledger",
+        "assurance-ledger",
+        "code-refactor",
+        "implementation-record"
+      ],
+      "view": [
+        {
+          "as": "matrix",
+          "rows": "check",
+          "columns": "contract"
+        },
+        {
+          "as": "table",
+          "items": "check",
+          "columns": [
+            "対象",
+            "方法",
+            "条件",
+            "結果",
+            "根拠",
+            "異常系",
+            "未実施理由"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "improvement-report",
+      "name": "改善効果の測定表",
+      "form": "表",
+      "outline": [
+        {
+          "heading": "改善の測定",
+          "describe": "ME-{nn} ごとに「指標」「変更前」「変更後」「条件（入力・環境・負荷・版・分母）」「結論」「測定不能の理由」を記す。ゲートの件数や削除行数だけを改善効果にせず、独立して判断していた箇所・書込み口・依存の戻り・重複する復旧経路の前後を数える。改善しなかった結果も残す。",
+          "item": "measurement"
+        }
+      ],
+      "uses": [
+        "code-refactor",
+        "verification-ledger"
+      ],
+      "view": {
+        "as": "table",
+        "items": "measurement",
+        "columns": [
+          "指標",
+          "変更前",
+          "変更後",
+          "条件",
+          "結論",
+          "測定不能の理由"
+        ]
+      }
+    },
+    {
+      "id": "improvement-assessment",
+      "name": "改善の評価と副作用",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "比較の条件",
+          "describe": "変更前後の入力・環境・負荷・版・分母、指標の妥当性と不確実性。"
+        },
+        {
+          "heading": "結果の解釈",
+          "describe": "改善した点・改善しなかった点、負荷の移動、観測できなかった問題、副作用を検証・測定の結果に結び付ける。"
+        },
+        {
+          "heading": "残る危険と採用の判断",
+          "describe": "失敗・保留・未実施と、次の判断に必要な情報。"
+        }
+      ],
+      "uses": [
+        "verification-ledger",
+        "improvement-report"
+      ]
+    },
+    {
+      "id": "completion-record",
+      "name": "受入と反映の記録",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "正本への反映",
+          "describe": "受け入れた版、元の製品の設計・依存・試験対応・運用への反映先、古い参照や二重の正本がないことを記す。"
+        },
+        {
+          "heading": "残件",
+          "describe": "RS-{nn} ごとに「内容」「理由」「担当」「次の確認」「保留した根拠」を記し、指摘や変更単位との引用を残す。",
+          "item": "residual"
+        },
+        {
+          "heading": "受入の判断",
+          "describe": "変更対象・維持した契約と意図的な変更・検証結果・改善効果・副作用・保留を読み、受入／保留／差し戻しを明記する。"
+        }
+      ],
+      "uses": [
+        "change-plan",
+        "design-review",
+        "verification-ledger",
+        "improvement-report",
+        "improvement-assessment"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "baseline",
+      "name": "固定した基準と対象",
+      "idForm": "BL-{nn}"
+    },
+    {
+      "id": "finding",
+      "name": "指摘",
+      "idForm": "FD-{nnn}"
+    },
+    {
+      "id": "cause",
+      "name": "構造上の原因",
+      "idForm": "RC-{nnn}"
+    },
+    {
+      "id": "contract",
+      "name": "維持または承認した変更の契約",
+      "idForm": "CT-{nnn}"
+    },
+    {
+      "id": "change",
+      "name": "変更単位",
+      "idForm": "RF-{nnn}",
+      "work": {
+        "needs": "依存",
+        "mergeAfter": "取り込みの順",
+        "decisions": "要る判断",
+        "scope": "範囲",
+        "reads": "頼る道筋",
+        "shared": "共有資源",
+        "stream": "流れ"
+      }
+    },
+    {
+      "id": "check",
+      "name": "検証",
+      "idForm": "VE-{nnn}"
+    },
+    {
+      "id": "measurement",
+      "name": "改善の測定",
+      "idForm": "ME-{nn}"
+    },
+    {
+      "id": "residual",
+      "name": "残件",
+      "idForm": "RS-{nn}"
+    },
+    {
+      "id": "component",
+      "name": "構成要素",
+      "idForm": "CP-{nnn}"
+    },
+    {
+      "id": "dependency",
+      "name": "依存",
+      "idForm": "DP-{nnn}"
+    },
+    {
+      "id": "assurance",
+      "name": "保証の配置",
+      "idForm": "AS-{nnn}"
+    }
+  ],
+  "rules": [
+    {
+      "id": "finding-cites-baseline",
+      "type": "cites",
+      "from": "finding",
+      "to": [
+        "baseline"
+      ],
+      "min": 1
+    },
+    {
+      "id": "contract-cites-baseline",
+      "type": "cites",
+      "from": "contract",
+      "to": [
+        "baseline"
+      ],
+      "min": 1
+    },
+    {
+      "id": "change-cites-finding",
+      "type": "cites",
+      "from": "change",
+      "to": [
+        "finding"
+      ],
+      "min": 1
+    },
+    {
+      "id": "change-cites-contract",
+      "type": "cites",
+      "from": "change",
+      "to": [
+        "contract"
+      ],
+      "min": 1
+    },
+    {
+      "id": "check-cites-change",
+      "type": "cites",
+      "from": "check",
+      "to": [
+        "change"
+      ],
+      "min": 1
+    },
+    {
+      "id": "check-cites-contract",
+      "type": "cites",
+      "from": "check",
+      "to": [
+        "contract"
+      ],
+      "min": 1
+    },
+    {
+      "id": "measurement-cites-change",
+      "type": "cites",
+      "from": "measurement",
+      "to": [
+        "change"
+      ],
+      "min": 1
+    },
+    {
+      "id": "residual-cites-finding",
+      "type": "cites",
+      "from": "residual",
+      "to": [
+        "finding"
+      ],
+      "min": 0
+    },
+    {
+      "id": "residual-cites-change",
+      "type": "cites",
+      "from": "residual",
+      "to": [
+        "change"
+      ],
+      "min": 0
+    },
+    {
+      "id": "finding-covered",
+      "type": "covered",
+      "of": "finding",
+      "by": [
+        "change"
+      ],
+      "exempt": true
+    },
+    {
+      "id": "change-covered-by-check",
+      "type": "covered",
+      "of": "change",
+      "by": [
+        "check"
+      ]
+    },
+    {
+      "id": "contract-covered-by-check",
+      "type": "covered",
+      "of": "contract",
+      "by": [
+        "check"
+      ]
+    },
+    {
+      "id": "change-covered-by-measurement",
+      "type": "covered",
+      "of": "change",
+      "by": [
+        "measurement"
+      ],
+      "exempt": true
+    },
+    {
+      "id": "dependency-cites-contract",
+      "type": "cites",
+      "from": "dependency",
+      "to": [
+        "contract"
+      ],
+      "min": 0
+    },
+    {
+      "id": "cause-cites-finding",
+      "type": "cites",
+      "from": "cause",
+      "to": [
+        "finding"
+      ],
+      "min": 1
+    },
+    {
+      "id": "finding-covered-by-cause",
+      "type": "covered",
+      "of": "finding",
+      "by": [
+        "cause"
+      ],
+      "exempt": true
+    },
+    {
+      "id": "contract-cites-cause",
+      "type": "cites",
+      "from": "contract",
+      "to": [
+        "cause"
+      ],
+      "min": 0
+    },
+    {
+      "id": "assurance-cites-contract",
+      "type": "cites",
+      "from": "assurance",
+      "to": [
+        "contract"
+      ],
+      "min": 1
+    },
+    {
+      "id": "assurance-cites-component",
+      "type": "cites",
+      "from": "assurance",
+      "to": [
+        "component"
+      ],
+      "min": 1
+    },
+    {
+      "id": "assurance-cites-cause",
+      "type": "cites",
+      "from": "assurance",
+      "to": [
+        "cause"
+      ],
+      "min": 0
+    },
+    {
+      "id": "cause-covered-by-assurance",
+      "type": "covered",
+      "of": "cause",
+      "by": [
+        "assurance"
+      ],
+      "exempt": true
+    },
+    {
+      "id": "change-cites-component",
+      "type": "cites",
+      "from": "change",
+      "to": [
+        "component"
+      ],
+      "min": 0
+    },
+    {
+      "id": "change-cites-assurance",
+      "type": "cites",
+      "from": "change",
+      "to": [
+        "assurance"
+      ],
+      "min": 0
+    },
+    {
+      "id": "assurance-covered-by-change",
+      "type": "covered",
+      "of": "assurance",
+      "by": [
+        "change"
+      ],
+      "exempt": true
+    },
+    {
+      "id": "check-cites-assurance",
+      "type": "cites",
+      "from": "check",
+      "to": [
+        "assurance"
+      ],
+      "min": 0
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "inventory.baseline",
+      "text": "対象にする版、部品、試験、データと対象外の範囲が明確で、根拠を再確認できる。",
+      "checkedBy": "AI",
+      "target": "baseline-note"
+    },
+    {
+      "id": "inventory.findings",
+      "text": "各指摘は確認できる基準に結び付き、未使用の推定と実行で確認した事実を区別している。",
+      "checkedBy": "AI",
+      "target": "inventory-report",
+      "rules": [
+        "finding-cites-baseline"
+      ]
+    },
+    {
+      "id": "inventory.approved",
+      "text": "人が調査基準と限界・指摘の根拠・優先順位と保留を確認し、この対象で改善を始めると承認している。",
+      "checkedBy": "人",
+      "target": "inventory-report"
+    },
+    {
+      "id": "contracts.classified",
+      "text": "維持する契約と、意図的に変える契約が区別され、後者には変更する理由・新しい期待・承認する人がある。現在の不具合を無条件に維持しない。",
+      "checkedBy": "AI",
+      "target": "contract-ledger"
+    },
+    {
+      "id": "contracts.traced",
+      "text": "どの契約にも根拠となる固定版があり、認可・データ・承認・監査・失敗時の扱いのうち対象に必要な境界を確認した。",
+      "checkedBy": "AI",
+      "target": "contract-ledger",
+      "rules": [
+        "contract-cites-baseline"
+      ]
+    },
+    {
+      "id": "contracts.approved",
+      "text": "人が維持する動作と意図的に変更する動作を読み、変更してよい範囲を承認している。",
+      "checkedBy": "人",
+      "target": "contract-ledger"
+    },
+    {
+      "id": "plan.traced",
+      "text": "各変更単位が指摘と契約を引用し、各指摘に変更単位があるか、保留・除外する理由がある。各保証の配置に、それを実現する変更単位があるか、後続・対象外とする理由がある。",
+      "checkedBy": "AI",
+      "target": "change-plan",
+      "rules": [
+        "change-cites-finding",
+        "change-cites-contract",
+        "finding-covered",
+        "assurance-covered-by-change"
+      ]
+    },
+    {
+      "id": "plan.sliced",
+      "text": "変更単位に対象・依存・リスク・成功条件・切り戻しと実施順があり、機能追加と大規模な移動を一度に混ぜていない。保証を移す単位は、移した先を通る入口と撤去する旧経路を成功条件に含む。",
+      "checkedBy": "AI",
+      "target": "change-plan"
+    },
+    {
+      "id": "plan.approved",
+      "text": "人が変更単位と影響・順序を読み、維持する契約と保証の配置に照らして承認している。",
+      "checkedBy": "人",
+      "target": "change-plan"
+    },
+    {
+      "id": "implement.scoped",
+      "text": "変更は承認された対象と単位に従い、不要になったコード・型・試験・参照を残した理由か撤去した結果がある。",
+      "checkedBy": "AI",
+      "target": "code-refactor"
+    },
+    {
+      "id": "implement.protected",
+      "text": "現行の保存と再読込み、途中失敗、未保存の作業、権限と監査について、関係する保証を弱めていない。",
+      "checkedBy": "AI",
+      "target": "code-refactor"
+    },
+    {
+      "id": "implement.approved",
+      "text": "人がコードと変更記録・撤去した経路・局所検査の結果を照合し、承認している。",
+      "checkedBy": "人",
+      "target": "implementation-record"
+    },
+    {
+      "id": "verify.covered",
+      "text": "すべての変更単位と契約が対応する検証に結び付く。静的解析・実行・人の確認を区別し、失敗や未実施を成功へ読み替えない。",
+      "checkedBy": "AI",
+      "target": "verification-ledger",
+      "rules": [
+        "check-cites-change",
+        "check-cites-contract",
+        "change-covered-by-check",
+        "contract-covered-by-check"
+      ]
+    },
+    {
+      "id": "verify.measured",
+      "text": "各変更の改善効果を測り、測れない場合は理由がある。同じ条件で変更前後を比較し、目的と異なる指標だけで成功としない。",
+      "checkedBy": "AI",
+      "target": "improvement-report",
+      "rules": [
+        "measurement-cites-change",
+        "change-covered-by-measurement"
+      ]
+    },
+    {
+      "id": "verify.approved",
+      "text": "人が比較条件・改善効果・副作用・未実施範囲を確認し、採用の判断に足ると認めている。",
+      "checkedBy": "人",
+      "target": "improvement-assessment"
+    },
+    {
+      "id": "adopt.integrated",
+      "text": "受け入れた改修が元の製品の版と設計・試験・運用の正本に反映され、古い参照や二重の正本を新たに作っていない。",
+      "checkedBy": "AI",
+      "target": "completion-record"
+    },
+    {
+      "id": "adopt.residual",
+      "text": "保留・残件・再評価が必要な理由と担当があり、関係する指摘や変更単位を引用できる。",
+      "checkedBy": "AI",
+      "target": "completion-record",
+      "rules": [
+        "residual-cites-finding",
+        "residual-cites-change"
+      ]
+    },
+    {
+      "id": "adopt.approved",
+      "text": "人が改善の成果と残件を読み、受入・保留・やり直しを明示している。",
+      "checkedBy": "人",
+      "target": "completion-record"
+    },
+    {
+      "id": "architecture.structure",
+      "text": "構成図は構成要素と参照方向をfrom/toで区別し、契約に関わる依存から契約への引用を記録している。背景として載せる構成要素と区別し、循環・二重の正本を確認できる。構成要素から変更単位を引用しない。",
+      "checkedBy": "AI",
+      "target": "dependency-map",
+      "rules": [
+        "dependency-cites-contract"
+      ]
+    },
+    {
+      "id": "architecture.rationale",
+      "text": "構成比較・保証の移し方・削除根拠・失敗時の扱い・見直しの合図を、原因・構成図・保証の配置を参照して説明している。",
+      "checkedBy": "AI",
+      "target": "design-review"
+    },
+    {
+      "id": "architecture.approved",
+      "text": "人が原因と契約に照らして、目標構造・保証の所在・撤去する経路・失敗時の扱いを確認し、設計判断を承認している。",
+      "checkedBy": "人",
+      "target": "design-review"
+    },
+    {
+      "id": "implement.recorded",
+      "text": "変更単位ごとに修正・削除の根拠、局所検査、残す保証と切り戻しを記録している。",
+      "checkedBy": "AI",
+      "target": "implementation-record"
+    },
+    {
+      "id": "verify.ledger-approved",
+      "text": "人が契約・変更単位への検証台帳、証拠、失敗・保留・未実施を確認している。",
+      "checkedBy": "人",
+      "target": "verification-ledger"
+    },
+    {
+      "id": "verify.assessed",
+      "text": "測定の比較条件と改善・副作用・未実施の限界が評価に記録されている。",
+      "checkedBy": "AI",
+      "target": "improvement-assessment"
+    },
+    {
+      "id": "root-cause.grouped",
+      "text": "各原因は、まとめる指摘を引用し、同じ構造から再発する理由を示している。原因が同じと確かめられない指摘を、見た目が似ているだけで一括していない。どの原因にも入れない指摘には理由がある。",
+      "checkedBy": "AI",
+      "target": "cause-analysis",
+      "rules": [
+        "cause-cites-finding",
+        "finding-covered-by-cause"
+      ]
+    },
+    {
+      "id": "root-cause.evidenced",
+      "text": "各原因は、支持する固定版のコード・観測と、反証・未確認を区別している。「チェック不足」「試験不足」で止めず、再発を生む構造を書いている。",
+      "checkedBy": "AI",
+      "target": "cause-analysis"
+    },
+    {
+      "id": "root-cause.approved",
+      "text": "人が原因のまとまり・根拠・未確認を読み、この原因に対して目標構造を設計してよいと承認している。",
+      "checkedBy": "人",
+      "target": "cause-analysis"
+    },
+    {
+      "id": "architecture.assured",
+      "text": "各保証の配置が、守る契約と所在の構成要素を引用し、判断の所在・通る入口と書込み経路・置換と撤去・反例と残件を記している。各原因に保証の配置があるか、対象外とする理由がある。新しい独自のロック・照合器・状態帳簿を、既存の取引・条件付き更新・台帳を評価せずに置いていない。",
+      "checkedBy": "AI",
+      "target": "assurance-ledger",
+      "rules": [
+        "assurance-cites-contract",
+        "assurance-cites-component",
+        "cause-covered-by-assurance"
+      ]
+    }
+  ]
+}
