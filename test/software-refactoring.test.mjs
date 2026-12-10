@@ -188,6 +188,20 @@ test('2.1.0：評価指標（MT）は実装の前（architecture）に決め、�
   assert.ok(allows('metric', 'cause'));
   assert.ok(allows('change', 'metric'));
   assert.equal(allows('cause', 'metric'), false, '上流の原因から下流の評価指標を引用しない');
+  // 各 MT は、最終結果（RE）を必ず持つ（測定不能・保留も RE に理由を書く）。変更単位と単位ごとの測定は、測るだけにする理由で除ける
+  assert.equal(ownerOf('result').id, 'completion-record');
+  const strict = definition.rules.find(r => r.id === 'metric-covered-by-result');
+  assert.deepEqual({ type: strict.type, of: strict.of, by: strict.by, exempt: strict.exempt }, { type: 'covered', of: 'metric', by: ['result'], exempt: undefined });
+  assert.equal(definition.rules.find(r => r.id === 'result-cites-metric').min, 1);
+  assert.ok(definition.acceptance.find(a => a.id === 'adopt.measured').rules.includes('metric-covered-by-result'));
+  // 単位の直前・直後と、開始時の基準からの累積を分ける。開始時の基準値と改訂の履歴を残す
+  const me = ownerOf('measurement').outline.find(o => o.item === 'measurement').describe;
+  for (const name of ['比較の種類', '直前の版', '直後の版']) assert.ok(me.includes(`「${name}`), name);
+  const mt = ownerOf('metric').outline.find(o => o.item === 'metric').describe;
+  for (const name of ['重要度', '開始時の基準値', '改訂の履歴']) assert.ok(mt.includes(`「${name}`), name);
+  const re = ownerOf('result').outline.find(o => o.item === 'result').describe;
+  for (const name of ['開始時の基準値', '最終の値', '判定']) assert.ok(re.includes(`「${name}`), name);
+  assert.ok(re.includes('相殺しない'));
   for (const [id, of, by] of [['cause-covered-by-metric', 'cause', 'metric'], ['metric-covered-by-change', 'metric', 'change'], ['metric-covered-by-measurement', 'metric', 'measurement']]) {
     const r = definition.rules.find(x => x.id === id);
     assert.deepEqual({ type: r.type, of: r.of, by: r.by, exempt: r.exempt }, { type: 'covered', of, by: [by], exempt: true }, id);
@@ -197,7 +211,7 @@ test('2.1.0：評価指標（MT）は実装の前（architecture）に決め、�
   for (const name of ['GitHub', 'Claude', 'Codex', 'PaoBub', 'gpt-']) assert.equal(text.includes(name), false, name);
 });
 
-test('見本 2.1.0：評価指標を引用しない測定・指標の無い原因・基準の無い指標は通らない', async () => {
+test('見本 2.1.0：評価指標を引用しない測定・指標の無い原因・基準の無い指標・最終結果の無い指標は通らない', async () => {
   const { checkFixture } = await import('../scripts/fixture.mjs');
   const base = JSON.parse(readFileSync(new URL('../fixtures/software-refactoring/approval-entrances.json', import.meta.url), 'utf8'));
   const has = (problems, text) => problems.some(p => p.includes(text));
@@ -210,4 +224,11 @@ test('見本 2.1.0：評価指標を引用しない測定・指標の無い原�
   const noBaseline = structuredClone(base);
   noBaseline.deliverables['design-review'].items[2].cites = [];
   assert.ok(has(checkFixture(definition, noBaseline), 'MT-03'), '改善前の基準の無い指標');
+  const noResult = structuredClone(base);
+  noResult.deliverables['completion-record'].items = noResult.deliverables['completion-record'].items.filter(i => i.id !== 'RE-03');
+  assert.ok(has(checkFixture(definition, noResult), 'MT-03'), '最終結果の無い指標');
+  const excused = structuredClone(base);
+  excused.deliverables['completion-record'].items = excused.deliverables['completion-record'].items.filter(i => i.id !== 'RE-03');
+  excused.exceptions.push({ rule: 'metric-covered-by-result', item: 'MT-03', reason: '除けない' });
+  assert.ok(has(checkFixture(definition, excused), 'MT-03'), '最終結果は理由で除けない');
 });

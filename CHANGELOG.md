@@ -9,9 +9,10 @@ PaoBub の新しいリファクタリング Project の開始前の補強（ryo0
 - `baseline-note` に「改善前の測定」、`cause-analysis` に「観測できる問題」の欄。
 - 項目 `MT-{nn}`（評価指標と成功条件、`design-review`）：改善前・測り方・比較条件・目標・成功条件・許容する副作用・中間評価の時点。`MT → BL`（必須）、`MT → RC`（任意）、`cause-covered-by-metric`（除ける網羅）。`design-review` に「独立したレビュー」の節。
 - `change-plan` に「改善指標」の欄（`RF → MT`、任意、`metric-covered-by-change`）と中間評価・計画の見直しの条件。`implementation-record` の局所検査に局所の改善。
-- 測定 `ME → MT`（必須、`verify.measured` に足した）、`metric-covered-by-measurement`。`completion-record` に「全体の改善効果」。
+- 測定 `ME → MT`（必須、`verify.measured` に足した）、`metric-covered-by-measurement`。ME は変更単位の直前・直後の比較（比較の種類・直前の版・直後の版）。
+- 項目 `RE-{nn}`（評価指標ごとの最終結果、`completion-record` の「全体の改善効果」）：開始時の固定版からの累積で、開始時の基準値・最終の値・目標・判定（達成／未達／測定不能／保留）・理由。`RE → MT`（必須）、`RE → ME`（任意）、`metric-covered-by-result`（理由で除けない網羅）。必須の指標の未達をほかで相殺しない。MT に「重要度」「開始時の基準値」（基準の版を更新しても書き換えない）「改訂の履歴」。
 - 特定の製品・サービス・AI の名前は定義に書かない（試験で確かめる）。製品固有の指標・協働の方法・モデルの指定は Project の設定と計画に書く。
-- 見本 `approval-entrances` を 2.1.0 にし（SR 2 件・MT 3 件）、負例 3 件（MT を引用しない測定・指標の無い原因・基準の無い指標）と試験を足した。利用ガイドに 2.1.0 の節と 2.0.0 から上げる手順を書いた。
+- 見本 `approval-entrances` を 2.1.0 にし（SR 2 件・MT 3 件・RE 3 件）、負例 5 件（MT を引用しない測定・指標の無い原因・基準の無い指標・最終結果の無い指標・最終結果を理由で除く）と試験を足した。利用ガイドに 2.1.0 の節と 2.0.0 から上げる手順を書いた。
 
 ## ゲートを流す時点 when（2026-12-09）
 
