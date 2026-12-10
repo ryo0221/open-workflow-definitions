@@ -1,5 +1,18 @@
 # 変更の記録
 
+## software-refactoring 2.1.0：調べた資料・独立したレビュー・実装前の評価指標（2026-12-10）
+
+PaoBub の新しいリファクタリング Project の開始前の補強（ryo0221/paobub docs/design/refactoring-2-preparation.md）。2.0.0 は archive/74f8f217 に固定した。schema・checker・ほかの定義は変えていない（format 1 のまま）。
+
+- 8 工程・成果物の数・人の承認の数は変えない。足した達成条件は AI が確かめる 3 つ（`inventory.sources`・`architecture.metrics`・`adopt.measured`）。2.0.0 の規則は消さず、最低数も下げない。
+- 項目 `SR-{nnn}`（調べた資料、`baseline-note`）：種類・参照先・対象版・取得時点・調べた者・結果・根拠・反証・未確認・確かめの状態。`FD → SR`・`RC → SR`（任意）。外部の調査や AI の回答は根拠を確かめるまで「確かめた」にしない。
+- `baseline-note` に「改善前の測定」、`cause-analysis` に「観測できる問題」の欄。
+- 項目 `MT-{nn}`（評価指標と成功条件、`design-review`）：改善前・測り方・比較条件・目標・成功条件・許容する副作用・中間評価の時点。`MT → BL`（必須）、`MT → RC`（任意）、`cause-covered-by-metric`（除ける網羅）。`design-review` に「独立したレビュー」の節。
+- `change-plan` に「改善指標」の欄（`RF → MT`、任意、`metric-covered-by-change`）と中間評価・計画の見直しの条件。`implementation-record` の局所検査に局所の改善。
+- 測定 `ME → MT`（必須、`verify.measured` に足した）、`metric-covered-by-measurement`。`completion-record` に「全体の改善効果」。
+- 特定の製品・サービス・AI の名前は定義に書かない（試験で確かめる）。製品固有の指標・協働の方法・モデルの指定は Project の設定と計画に書く。
+- 見本 `approval-entrances` を 2.1.0 にし（SR 2 件・MT 3 件）、負例 3 件（MT を引用しない測定・指標の無い原因・基準の無い指標）と試験を足した。利用ガイドに 2.1.0 の節と 2.0.0 から上げる手順を書いた。
+
 ## ゲートを流す時点 when（2026-12-09）
 
 PaoBub の gate-timing（ryo0221/paobub docs/design/gate-timing.md、#1310）。公開している定義は変えていない（format 1 のまま。format 2 でも書ける）。

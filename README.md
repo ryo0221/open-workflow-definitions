@@ -219,6 +219,7 @@ ID の重なり、存在しない参照、工程の順の循環、成果物や�
 | fiction-manga@1.0.0 | [定義](archive/f5d6c93b/definitions/fiction-manga.json) | `f5d6c93bdd22ac327ede713d69613f66a3ad30e1e4c2c4d9d48aeda06ea956ba` |
 | new-business-planning@1.0.0 | [定義](archive/b6296667/definitions/new-business-planning.json) | `b629666744f9b0f46a654eb5711a7097d192dbe3dca06c9c55e86b0d9bc85821` |
 | software-refactoring@1.2.0 | [定義](archive/ecef1244/definitions/software-refactoring.json) | `ecef12444b9afdad2114d8a1bf796e416f2d78dc3dfa4ec319a98ec5e859f721` |
+| software-refactoring@2.0.0 | [定義](archive/74f8f217/definitions/software-refactoring.json) | `74f8f217e692a926b3caeaea137db3dcaa4e317a1e0befc07c558bbff806722e` |
 
 設立定義の現行版は16工程・19成果物で、旧版と同じ `1.0.0` を宣言しています。既存案件は固定したハッシュで版を選びます。
 
