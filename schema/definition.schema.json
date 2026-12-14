@@ -959,6 +959,108 @@
             "both"
           ],
           "description": "流す時点。work は作業の回（作業のあと、確かめの前）だけ、integration は作業の成果を取り込む直前の版（取り込みの候補）だけ、both は両方。書かなければ both。利用側に取り込みの段が無ければ、integration も作業の時点で流す（流さずに済ませない）。時点を変えることはゲートの実行の契約の変更として扱う"
+        },
+        "heavy": {
+          "type": "boolean",
+          "description": "重い検査。利用側は同じ機械で同時に 1 本だけ流す。流す順の指定だけで、結果の意味は変えない"
+        },
+        "results": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "format",
+            "path"
+          ],
+          "properties": {
+            "format": {
+              "enum": [
+                "vitest-json",
+                "checks-json"
+              ],
+              "description": "結果のファイルの形。vitest-json は試験ごとの結果、checks-json は検査の行（id・種類・対象・期待・実際・状態）"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "description": "コマンドが書く結果のファイル（作業の場所の root からの道筋）"
+            }
+          },
+          "description": "検査ごとの結果を宣言する。道具は終了値に加えてこのファイルを読み、行ごとに記録して引用できるようにする。読めない・形が違う・欠けた結果は通ったことにしない"
+        },
+        "compare": {
+          "const": "baseline",
+          "description": "落ちたとき、基準版でも同じ選択を流して照らし、新しい回帰と既存の失敗を分ける。results と select がそろうときだけ効く"
+        },
+        "existing": {
+          "enum": [
+            "decide",
+            "block"
+          ],
+          "description": "既存の失敗（基準版でも同じ原因で落ちる）の扱い。decide は判断する人の明示の受け入れで進める（既定）、block は受け入れさせない。通ったことにする値は無い"
+        },
+        "select": {
+          "type": "string",
+          "minLength": 1,
+          "description": "流す試験の選択を作るコマンド。流す前に一覧を作って固定し、記録に入れる"
+        },
+        "allowSkip": {
+          "const": true,
+          "description": "選んだ試験の skip を失敗にしない。書かなければ skip は未実施として扱う"
+        },
+        "environment": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "history": {
+              "oneOf": [
+                {
+                  "const": "full"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              ],
+              "description": "作業の場所に要る履歴。full は根まで、数は基準版からその深さまで"
+            },
+            "tags": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "作業の場所に要る tag（正本と同じ commit であること）"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "description": "履歴と tag の正本"
+            },
+            "prepare": {
+              "type": "string",
+              "minLength": 1,
+              "description": "本体の前に流す、試験の環境を用意するコマンド"
+            },
+            "check": {
+              "type": "string",
+              "minLength": 1,
+              "description": "用意のあとに流す、環境がそろったことを確かめるコマンド"
+            },
+            "mark": {
+              "const": "required",
+              "description": "確かめが環境の印を書くことを求める。印が無い・読めないときは環境の不備"
+            }
+          },
+          "description": "試験の環境。用意と確かめが満たされなければ本体を流さず、環境の不備として止める（作業役には返さない）"
+        },
+        "shareBaseline": {
+          "const": "across-targets",
+          "description": "基準版の回を、対象（単位・計画）の違う回と分け合う。試験の本体が対象によらないゲートだけに書く"
+        },
+        "base": {
+          "const": "pass",
+          "description": "終了値だけのゲートが、基準版でも通ることを求める（基準版で通った記録は使い回してよい）"
         }
       }
     },

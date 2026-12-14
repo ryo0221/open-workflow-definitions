@@ -52,6 +52,20 @@ test('a gate may declare when it runs: work, integration or both (omitted means 
   assert.ok(check({ ...fixture(), gates: [{ name: '配備', run: 'a', when: 'deploy' }] }).some((m) => m.includes('when')));
   assert.ok(check({ ...fixture(), placements: [{ id: 'repo', name: 'リポジトリ', gates: [{ name: '全体', run: 'a', when: 'later' }] }] }).some((m) => m.includes('when')));
 });
+test('a gate may declare per-check results, baseline comparison, its test environment and baseline rules', () => {
+  const full = { name: '関連', run: 'npm run test:some', limitSeconds: 600, heavy: true, results: { format: 'vitest-json', path: '.gate/related.json' }, compare: 'baseline', existing: 'decide', select: 'npm run test:affected -- --plan', allowSkip: true,
+    environment: { history: 'full', tags: ['v1'], source: 'https://example.com/product.git', prepare: 'npm ci', check: 'node env-check.mjs', mark: 'required' }, shareBaseline: 'across-targets' };
+  const counted = { name: '棚卸し', run: 'bash measure.sh', results: { format: 'checks-json', path: '.gate/inventory.json' } };
+  const typed = { name: '型', run: 'npm run typecheck', environment: { history: 50 }, base: 'pass', shareBaseline: 'across-targets', when: 'both' };
+  assert.deepEqual(check({ ...fixture(), gates: [full, counted, typed] }), []);
+  assert.deepEqual(check({ ...fixture(), placements: [{ id: 'repo', name: 'リポジトリ', gates: [full, counted, typed] }] }), []);
+  for (const bad of [
+    { results: { format: 'junit', path: 'a.xml' } }, { results: { format: 'checks-json' } }, { results: { format: 'checks-json', path: '' } }, { results: { format: 'checks-json', path: 'a', extra: 1 } },
+    { compare: 'previous' }, { existing: 'pass' }, { select: '' }, { allowSkip: false }, { heavy: 'yes' },
+    { environment: { history: 0 } }, { environment: { history: 'some' } }, { environment: { mark: 'optional' } }, { environment: { root: 'product' } }, { environment: { tags: ['a', 'a'] } },
+    { shareBaseline: 'always' }, { base: 'fail' },
+  ]) assert.ok(check({ ...fixture(), gates: [{ name: '試験', run: 'x', ...bad }] }).length > 0, JSON.stringify(bad));
+});
 test('archived definitions retain their pinned bytes, identity and version', () => {
   for (const [id, version, sha] of [
     ['japan-company-establishment', '1.0.0', 'bf5dfa49b83547b6d3277e78f621be7cdf4e084e97072d0e76cb80bbc63995f8'],
