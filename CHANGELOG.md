@@ -1,5 +1,12 @@
 # 変更の記録
 
+## ゲートの結果・基準版との照らし・試験の環境（2026-12-14）
+
+ゲートに検査ごとの結果（`checks-json`）を宣言した定義の変更が、schema に無い欄として採れなかった（staging の確かめ）。利用側がすでに読んでいるゲートの欄をまとめて schema に足した。公開している定義は変えていない（format 1 のまま）。
+
+- schema・checker：ゲート（`gates[]`・`placements[].gates[]`）に任意の `heavy`・`results`（`format`：`vitest-json`・`checks-json`、`path`）・`compare`（`baseline`）・`existing`（`decide`・`block`）・`select`・`allowSkip`（`true`）・`environment`（`history`・`tags`・`source`・`prepare`・`check`・`mark`）・`shareBaseline`（`across-targets`）・`base`（`pass`）を足した。ほかの値・知らない欄は今までどおり問題。
+- README の「既定のゲート」に書いた。試験（check.test.mjs）。
+
 ## software-refactoring 2.1.0：調べた資料・独立したレビュー・実装前の評価指標（2026-12-10）
 
 PaoBub の新しいリファクタリング Project の開始前の補強（ryo0221/paobub docs/design/refactoring-2-preparation.md）。2.0.0 は archive/74f8f217 に固定した。schema・checker・ほかの定義は変えていない（format 1 のまま）。
