@@ -983,6 +983,45 @@
               "type": "string",
               "minLength": 1,
               "description": "コマンドが書く結果のファイル（作業の場所の root からの道筋）"
+            },
+            "unmeasured": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "description": "format が checks-json のときだけ。名指しした行に限り、unmeasured（測れなかった）のままでもゲートを止めず確かめ役へ進める。合格の意味ではない（確かめ役はその行を『満たす』の根拠にできない）。fail・error・行の欠落は今どおり落ちる。既定（書かない）は全行 pass",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "check",
+                  "reason",
+                  "needs"
+                ],
+                "properties": {
+                  "check": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9._-]{1,64}$",
+                    "description": "行の id。1 つずつ名指しする（ワイルドカードは無い）"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "description": "なぜ今は測れないか"
+                  },
+                  "needs": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "description": "測るのに足りない材料"
+                  },
+                  "until": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "その測定が要る工程の id。その工程の受け入れでは、同じゲートの同じ行が pass でなければ受け入れを止める。書かなければ受け入れには要らない未測定として引き継ぐだけ"
+                  }
+                }
+              }
             }
           },
           "description": "検査ごとの結果を宣言する。道具は終了値に加えてこのファイルを読み、行ごとに記録して引用できるようにする。読めない・形が違う・欠けた結果は通ったことにしない"

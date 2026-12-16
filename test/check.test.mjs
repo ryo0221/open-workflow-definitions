@@ -66,6 +66,24 @@ test('a gate may declare per-check results, baseline comparison, its test enviro
     { shareBaseline: 'always' }, { base: 'fail' },
   ]) assert.ok(check({ ...fixture(), gates: [{ name: '試験', run: 'x', ...bad }] }).length > 0, JSON.stringify(bad));
 });
+test('a checks-json gate may name rows that may stay unmeasured, each with reason and missing material', () => {
+  const row = { check: 'M3.runner-refs', reason: '原典が無い', needs: 'RC 台帳', until: 'make' };
+  const gate = (unmeasured, format = 'checks-json') => ({ name: '棚卸し', run: 'bash measure.sh', results: { format, path: '.gate/inventory.json', unmeasured } });
+  assert.deepEqual(check({ ...fixture(), gates: [gate([row, { check: 'M4', reason: 'r', needs: 'n' }])] }), []);
+  assert.deepEqual(check({ ...fixture(), placements: [{ id: 'repo', name: 'リポジトリ', gates: [gate([row])] }] }), []);
+  for (const [bad, why] of [
+    [gate([row], 'vitest-json'), 'checks-json'],
+    [gate([row, { ...row }]), '重なっている'],
+    [gate([{ ...row, until: 'absent' }]), 'absent'],
+    [gate([]), ''], [gate([{ check: 'M*', reason: 'r', needs: 'n' }]), ''], [gate([{ check: 'M1', reason: '', needs: 'n' }]), ''],
+    [gate([{ check: 'M1', reason: 'r' }]), ''], [gate([{ check: 'M1', reason: 'r', needs: 'n', allow: 'all' }]), ''],
+  ]) {
+    const problems = check({ ...fixture(), gates: [bad] });
+    assert.ok(problems.length > 0 && problems.some((m) => m.includes(why)), JSON.stringify(bad));
+  }
+  const placed = check({ ...fixture(), placements: [{ id: 'repo', name: 'リポジトリ', gates: [gate([{ ...row, until: 'absent' }])] }] });
+  assert.ok(placed.some((m) => m.includes('置き場所の形 repo') && m.includes('absent')));
+});
 test('archived definitions retain their pinned bytes, identity and version', () => {
   for (const [id, version, sha] of [
     ['japan-company-establishment', '1.0.0', 'bf5dfa49b83547b6d3277e78f621be7cdf4e084e97072d0e76cb80bbc63995f8'],

@@ -279,12 +279,25 @@ function checkSemantics(def) {
       }
     }
   }
+  // 未測定のまま進める行（results.unmeasured）：checks-json のときだけ。行 id は重ならず、until は工程の id
+  const unmeasuredRules = (g, at) => {
+    const list = g.results?.unmeasured;
+    if (list === undefined) return;
+    need(g.results.format === 'checks-json', `${at}: results.unmeasured は format が checks-json のときだけ書ける`);
+    const ids = new Set();
+    for (const u of Array.isArray(list) ? list : []) {
+      need(!ids.has(u.check), `${at}: results.unmeasured の行 ${u.check} が重なっている`);
+      ids.add(u.check);
+      if (u.until !== undefined) need(P.has(u.until), `${at}: results.unmeasured の行 ${u.check} の until の工程 ${u.until} が無い`);
+    }
+  };
   // 既定のゲート：名前は重ならず、流す工程は phases にある
   const gateNames = new Set();
   for (const g of def.gates ?? []) {
     need(!gateNames.has(g.name), `ゲートの名前が重なっている: ${g.name}`);
     gateNames.add(g.name);
     for (const p of g.phases ?? []) need(P.has(p), `ゲート ${g.name}: 工程 ${p} が無い`);
+    unmeasuredRules(g, `ゲート ${g.name}`);
   }
   // 置き場所の形：ID は重ならず、ゲートは定義のゲートと同じ決まり、paths は成果物の ID
   const placementIds = new Set();
@@ -296,6 +309,7 @@ function checkSemantics(def) {
       need(!names.has(g.name), `置き場所の形 ${pl.id}: ゲートの名前が重なっている: ${g.name}`);
       names.add(g.name);
       for (const p of g.phases ?? []) need(P.has(p), `置き場所の形 ${pl.id}: ゲート ${g.name}: 工程 ${p} が無い`);
+      unmeasuredRules(g, `置き場所の形 ${pl.id}: ゲート ${g.name}`);
     }
     for (const d of Object.keys(pl.paths ?? {})) need(D.has(d), `置き場所の形 ${pl.id}: 成果物 ${d} が無い`);
   }

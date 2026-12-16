@@ -82,7 +82,7 @@ var require_equal = __commonJS({
 
 // schema-validator.mjs
 var validate = validate20;
-var schema31 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "definition.schema.json", "title": "\u30EF\u30FC\u30AF\u30D5\u30ED\u30FC\u306E\u5B9A\u7FA9", "type": "object", "additionalProperties": false, "required": ["format", "id", "version", "title", "purpose", "phases", "deliverables", "acceptance"], "properties": { "format": { "enum": [1, 2], "description": "\u5B9A\u7FA9\u306E\u5F62\u306E\u7248\u30022 \u306F\u9054\u6210\u6761\u4EF6\u306E\u7A2E\u985E\uFF08kind\uFF09\u30FB\u62C5\u5F53\u306E\u5F79\u5272\uFF08performers\uFF09\u30FB\u8077\u52D9\u5206\u96E2\uFF08separations\uFF09\u3092\u4F7F\u3046\u5F62\u30022 \u3092\u77E5\u3089\u306A\u3044\u5229\u7528\u5074\u306F\u8AAD\u307F\u8FBC\u307F\u3067\u65AD\u308B\u30021 \u306E\u5B9A\u7FA9\u306B\u3053\u308C\u3089\u306E\u6B04\u306F\u66F8\u3051\u306A\u3044" }, "id": { "$ref": "#/$defs/id" }, "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" }, "title": { "type": "string", "minLength": 1 }, "purpose": { "type": "string", "minLength": 1, "description": "\u3053\u306E\u5B9A\u7FA9\u3067\u4F55\u3092\u4F5C\u308B\u304B" }, "phases": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "purpose", "after", "deliverables", "acceptance"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "purpose": { "type": "string", "minLength": 1 }, "after": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "\u5148\u306B\u7D42\u3048\u3066\u3044\u308B\u5DE5\u7A0B" }, "deliverables": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }, "acceptance": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "\u3053\u306E\u5DE5\u7A0B\u3092\u7D42\u3048\u308B\u6761\u4EF6" }, "icon": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "description": "\u753B\u9762\u3067\u5DE5\u7A0B\u3084\u307E\u3068\u307E\u308A\u306E\u6A2A\u306B\u51FA\u3059\u30A2\u30A4\u30B3\u30F3\u306E\u540D\u524D\uFF08\u82F1\u5C0F\u6587\u5B57\u306E\u8A9E\u3092\u30CF\u30A4\u30D5\u30F3\u3067\u3064\u306A\u3050\u3002\u4F8B lightbulb\u30FBruler\u30FBfile-text\uFF09\u3002\u4F7F\u3046\u5074\u304C\u77E5\u3089\u306A\u3044\u540D\u524D\u306A\u3089\u3001\u51FA\u3055\u305A\u306B\u540D\u524D\u3060\u3051\u3092\u898B\u305B\u3066\u3088\u3044" }, "per": { "type": "object", "additionalProperties": false, "required": ["item", "from"], "description": "\u3053\u306E\u5DE5\u7A0B\u3092\u9805\u76EE\u3054\u3068\u306B\u7E70\u308A\u8FD4\u3059\u3002from \u306E\u6210\u679C\u7269\u306B\u3042\u308B item \u306E\u7A2E\u985E\u306E\u9805\u76EE\u3054\u3068\u306B\u3001\u4F5C\u696D\u5358\u4F4D\uFF08\u4F5C\u696D\u306E\u5834\u6240\u30FB\u78BA\u304B\u3081\u30FB\u53D7\u3051\u5165\u308C\u30FB\u56FA\u5B9A\u7248\uFF09\u304C\u3067\u304D\u308B\u3002\u4E0B\u6D41\u306E\u5DE5\u7A0B\u306B\u540C\u3058 per \u304C\u3042\u308C\u3070\u5358\u4F4D\u3069\u3046\u3057\u304C\u3064\u306A\u304C\u308B", "properties": { "item": { "$ref": "#/$defs/id", "description": "\u7E70\u308A\u8FD4\u3059\u9805\u76EE\u306E\u7A2E\u985E\uFF08items \u306E id\uFF09" }, "from": { "$ref": "#/$defs/id", "description": "\u305D\u306E\u9805\u76EE\u3092\u6301\u3064\u4E0A\u6D41\u306E\u5DE5\u7A0B\u306E\u6210\u679C\u7269" } } }, "work": { "type": "string", "enum": ["host", "external"], "description": "format 2\uFF1A\u3053\u306E\u5DE5\u7A0B\u306E\u4ED5\u4E8B\u304C\u3001Host \u306E\u4E2D\u3067\u8A3C\u8DE1\u3092\u53D6\u308C\u308B\u884C\u70BA\u3060\u3051\u3067\u7D42\u308F\u308B\u304B\uFF08host\uFF09\u3001Host \u306E\u5916\u306E\u884C\u70BA\uFF08\u8A66\u884C\u306E\u5B9F\u65BD\u30FB\u73FE\u5730\u3067\u306E\u4F5C\u696D\u30FB\u5916\u90E8\u306E\u9053\u5177\u3067\u306E\u4F5C\u696D\u306A\u3069\uFF09\u3092\u542B\u3080\u304B\uFF08external\uFF09\u3002\u66F8\u304B\u306A\u3051\u308C\u3070\u672A\u5206\u985E\u3002\u8077\u52D9\u5206\u96E2 not-performer \u306E\u4F5C\u696D\u8005\u306E\u96C6\u5408\u3092 Host \u304C\u78BA\u5B9A\u3067\u304D\u308B\u304B\u306B\u4F7F\u3046\uFF08docs/approval-policy-contract.md \xA75.1\uFF09" } } } }, "sections": { "type": "array", "description": "\u5DE5\u7A0B\u306E\u307E\u3068\u307E\u308A\u306E\u65E2\u5B9A\u306E\u5206\u3051\u65B9\u3002\u3069\u306E\u5DE5\u7A0B\u3082\u3061\u3087\u3046\u3069 1 \u3064\u306E\u307E\u3068\u307E\u308A\u306B\u5165\u308A\u3001\u307E\u3068\u307E\u308A\u306E\u4E26\u3073\u3068\u4E2D\u306E\u5DE5\u7A0B\u306E\u4E26\u3073\u306F\u5DE5\u7A0B\u306E\u9806\u306B\u5F93\u3046\u3002\u4F7F\u3046\u5074\u306F\u3053\u308C\u3092\u51FA\u767A\u70B9\u306B\u5206\u3051\u65B9\u3092\u5909\u3048\u3066\u3088\u3044", "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "phases"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "phases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "\u3053\u306E\u307E\u3068\u307E\u308A\u306B\u5165\u308B\u5DE5\u7A0B\u3002\u5DE5\u7A0B\u306E\u9806\u306B\u4E26\u3079\u308B" }, "icon": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "description": "\u753B\u9762\u3067\u5DE5\u7A0B\u3084\u307E\u3068\u307E\u308A\u306E\u6A2A\u306B\u51FA\u3059\u30A2\u30A4\u30B3\u30F3\u306E\u540D\u524D\uFF08\u82F1\u5C0F\u6587\u5B57\u306E\u8A9E\u3092\u30CF\u30A4\u30D5\u30F3\u3067\u3064\u306A\u3050\u3002\u4F8B lightbulb\u30FBruler\u30FBfile-text\uFF09\u3002\u4F7F\u3046\u5074\u304C\u77E5\u3089\u306A\u3044\u540D\u524D\u306A\u3089\u3001\u51FA\u3055\u305A\u306B\u540D\u524D\u3060\u3051\u3092\u898B\u305B\u3066\u3088\u3044" } } } }, "deliverables": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "form", "outline"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "form": { "type": "string", "minLength": 1, "description": "\u6210\u679C\u7269\u306E\u8868\u73FE\u5F62\u614B\u3002\u8868\u793A\u7528\u306E\u5206\u985E\u3067\u3042\u308AEditor kind\u3084\u51FA\u529B\u5F62\u5F0F\u3092\u56FA\u5B9A\u3057\u306A\u3044\u3002\u7DE8\u96C6\u30FB\u51FA\u529B\u306E\u53EF\u5426\u306FEditor Platform\u306E\u516C\u958Bcapabilities\u306B\u5F93\u3046" }, "outline": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/section" }, "description": "\u898B\u51FA\u3057\u306E\u4E26\u3073\u3002\u4EBA\u304C\u78BA\u304B\u3081\u308B\u9806" }, "uses": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "\u3082\u3068\u306B\u3059\u308B\u6210\u679C\u7269" }, "view": { "$ref": "#/$defs/view" } } } }, "items": { "type": "array", "description": "ID \u3092\u6301\u3064\u9805\u76EE\u306E\u7A2E\u985E\u3002\u5F71\u97FF\u3068\u7DB2\u7F85\u306F\u3053\u306E\u8868\u3068 rules \u3060\u3051\u3067\u6C7A\u3081\u308B", "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "idForm"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "idForm": { "type": "string", "description": "\u9805\u76EE\u306E ID \u306E\u5F62\u3002{nn}\u30FB{nnn} \u306F\u6841\u3092\u305D\u308D\u3048\u305F\u9023\u756A\u3001{n} \u306F\u9023\u756A\u3001{parent} \u306F\u89AA\u306E\u9805\u76EE\u306E ID" }, "parent": { "$ref": "#/$defs/id", "description": "\u89AA\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3002ID \u306F\u89AA\u306E ID \u304B\u3089\u4F5C\u308B" }, "work": { "type": "object", "additionalProperties": false, "minProperties": 1, "description": "\u4F5C\u696D\u5358\u4F4D\u306B\u4F7F\u3046\u6B04\u306E\u540D\u524D\uFF08\u9805\u76EE\u306E\u4E2D\u306E\u6B04\u540D\uFF09\u3002\u5024\u306F ID \u3084\u9053\u7B4B\u306E\u914D\u5217\u304B\u3001\u8AAD\u70B9\u30FB\u30B3\u30F3\u30DE\u3067\u533A\u5207\u3063\u305F\u6587\u5B57\u5217", "properties": { "needs": { "type": "string", "minLength": 1, "description": "\u7740\u624B\u306E\u524D\u306B\u53D6\u308A\u8FBC\u307F\u304C\u8981\u308B\u9805\u76EE\uFF08\u6280\u8853\u306E\u4F9D\u5B58\uFF09" }, "mergeAfter": { "type": "string", "minLength": 1, "description": "\u53D6\u308A\u8FBC\u307F\u306E\u9806\u3060\u3051\u3092\u6C7A\u3081\u308B\u9805\u76EE\uFF08\u7740\u624B\u306F\u6B62\u3081\u306A\u3044\uFF09" }, "decisions": { "type": "string", "minLength": 1, "description": "\u7740\u624B\u30FB\u516C\u958B\u306E\u524D\u306B\u8981\u308B\u4EBA\u306E\u5224\u65AD" }, "scope": { "type": "string", "minLength": 1, "description": "\u5909\u3048\u3066\u3088\u3044\u9053\u7B4B" }, "reads": { "type": "string", "minLength": 1, "description": "\u5909\u3048\u306A\u3044\u304C\u983C\u3063\u3066\u3044\u308B\u9053\u7B4B" }, "shared": { "type": "string", "minLength": 1, "description": "\u76F4\u5217\u306B\u3059\u308B\u5171\u6709\u8CC7\u6E90\u306E\u540D\u524D" }, "stream": { "type": "string", "minLength": 1, "description": "\u675F\u306D\u3066\u898B\u308B\u6D41\u308C\u306E\u540D\u524D" } } } } } }, "rules": { "type": "array", "description": "\u5F15\u7528\u3068\u7DB2\u7F85\u306E\u898F\u5247", "items": { "type": "object", "additionalProperties": false, "required": ["id", "type"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "enum": ["cites", "covered"] }, "from": { "$ref": "#/$defs/id", "description": "cites\uFF1A\u5F15\u7528\u3059\u308B\u5074\u306E\u9805\u76EE\u306E\u7A2E\u985E" }, "to": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "cites\uFF1A\u5F15\u7528\u3067\u304D\u308B\u5148\u306E\u9805\u76EE\u306E\u7A2E\u985E" }, "min": { "type": "integer", "minimum": 0, "description": "cites\uFF1A\u5C11\u306A\u304F\u3068\u3082\u3044\u304F\u3064\u5F15\u7528\u3059\u308B\u304B\u30020 \u306A\u3089\u3001\u5F15\u3051\u308B\u304C\u5F15\u304B\u306A\u304F\u3066\u3088\u3044" }, "of": { "$ref": "#/$defs/id", "description": "covered\uFF1A\u5F15\u7528\u3055\u308C\u308B\u5074\u306E\u9805\u76EE\u306E\u7A2E\u985E" }, "by": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "covered\uFF1A\u5F15\u7528\u3059\u308B\u5074\u306E\u9805\u76EE\u306E\u7A2E\u985E" }, "exempt": { "const": true, "description": "covered\uFF1A\u7406\u7531\u3092\u66F8\u3051\u3070\u9664\u3051\u308B" } } } }, "strictCites": { "const": true, "description": "true \u306A\u3089\u3001\u5F15\u7528\u306F cites \u898F\u5247\u304C\u8A31\u3059\u7A2E\u985E\u306E\u7D44\u3060\u3051\u3002\u898F\u5247\u306B\u7121\u3044\u7D44\uFF08\u5411\u304D\u304C\u9006\u30FB\u7A2E\u985E\u304C\u9055\u3046\uFF09\u306E\u5F15\u7528\u3092\u3001\u4F7F\u3046\u5074\u306F\u9055\u53CD\u3068\u3057\u3066\u51FA\u3057\u3001\u305D\u306E\u5F15\u7528\u3092\u6301\u3064\u5DE5\u7A0B\u306E\u53D7\u3051\u5165\u308C\u3092\u6B62\u3081\u3001Editor \u306E\u5019\u88DC\u304B\u3089\u9078\u3076\u53E3\u3067\u3082\u65AD\u308B\u3002\u66F8\u304B\u306A\u3051\u308C\u3070\u3001\u898F\u5247\u306B\u7121\u3044\u7D44\u306E\u6271\u3044\u306F\u4F7F\u3046\u5074\u306B\u4EFB\u305B\u308B\uFF08\u898B\u672C\u306E\u691C\u67FB\u306F\u3001\u3069\u306E\u5B9A\u7FA9\u3067\u3082\u898F\u5247\u306B\u7121\u3044\u7D44\u3092\u843D\u3068\u3059\uFF09" }, "roles": { "type": "array", "description": "\u4EBA\u306E\u9054\u6210\u6761\u4EF6\u3092\u78BA\u304B\u3081\u308B\u5F79\u5272\u3002\u4EBA\u306E\u540D\u524D\u306F\u66F8\u304B\u305A\u3001\u3069\u306E\u4EBA\u304C\u5F79\u5272\u3092\u6301\u3064\u304B\u306F\u4F7F\u3046\u5074\u304C\u6C7A\u3081\u308B", "items": { "type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1, "description": "\u5F79\u5272\u306E\u8AAC\u660E" } } } }, "acceptance": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "text", "checkedBy", "target"], "properties": { "id": { "$ref": "#/$defs/id" }, "text": { "type": "string", "minLength": 1 }, "checkedBy": { "enum": ["\u4EBA", "AI"] }, "kind": { "enum": ["verification", "completion", "confirmation", "approval"], "description": "\u6761\u4EF6\u306E\u7A2E\u985E\uFF08format 2 \u3060\u3051\u3002format 2 \u3067\u306F\u5FC5\u305A\u66F8\u304F\uFF09\u3002verification \u306F AI\u30FB\u6A5F\u68B0\u306E\u691C\u8A3C\uFF08checkedBy \u306F AI\uFF09\u3002completion \u306F\u62C5\u5F53\u8005\u304C\u4ED5\u4E8B\u3092\u7D42\u3048\u305F\u8A18\u9332\u3001confirmation \u306F\u4EBA\u306E\u5185\u5BB9\u306E\u78BA\u8A8D\u3001approval \u306F\u6A29\u9650\u3092\u6301\u3064\u4EBA\u306E\u6B63\u5F0F\u627F\u8A8D\uFF08\u3069\u308C\u3082 checkedBy \u306F \u4EBA\uFF09\u3002AI \u306E\u691C\u8A3C\u306F\u4EBA\u306E\u78BA\u8A8D\u30FB\u627F\u8A8D\u306E\u4EE3\u308F\u308A\u306B\u306A\u3089\u306A\u3044" }, "target": { "$ref": "#/$defs/id", "description": "\u78BA\u304B\u3081\u308B\u6210\u679C\u7269" }, "rules": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "\u3053\u306E\u6761\u4EF6\u3092\u6A5F\u68B0\u3067\u78BA\u304B\u3081\u308B\u898F\u5247" }, "approvers": { "type": "object", "additionalProperties": false, "required": ["roles"], "description": "\u4EBA\u306E\u6761\u4EF6\u3092\u78BA\u304B\u3081\u308B\u4EBA\u306E\u6C7A\u307E\u308A\uFF08\u4EBA\u306E\u6761\u4EF6\u3060\u3051\uFF09\u3002\u3069\u308C\u304B\u306E\u5F79\u5272\u3092\u6301\u3064\u3001\u9055\u3046\u4EBA\u306E\u78BA\u304B\u3081\u304C count \u4EBA\u5206\u3042\u308C\u3070\u6E80\u305F\u3059", "properties": { "roles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "\u78BA\u304B\u3081\u308B\u5F79\u5272\uFF08roles \u306E id\uFF09" }, "count": { "type": "integer", "minimum": 1, "description": "\u8981\u308B\u4EBA\u6570\uFF08\u65E2\u5B9A 1\uFF09" } } }, "performers": { "type": "object", "additionalProperties": false, "required": ["roles"], "description": "completion \u306E\u6761\u4EF6\u3060\u3051\uFF08format 2\uFF09\u3002\u3053\u306E\u4ED5\u4E8B\u306E\u62C5\u5F53\u306B\u306A\u308C\u308B\u5F79\u5272\u3002\u4EBA\u6570\u306F\u6301\u305F\u305A\u3001\u8AB0\u304C\u62C5\u5F53\u304B\u306F\u4F7F\u3046\u5074\u304C\u6C7A\u3081\u308B", "properties": { "roles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "\u62C5\u5F53\u306B\u306A\u308C\u308B\u5F79\u5272\uFF08roles \u306E id\uFF09" } } } } } }, "separations": { "type": "array", "description": "\u8077\u52D9\u5206\u96E2\uFF08format 2 \u3060\u3051\uFF09\u3002\u4EBA\u6570\uFF08approvers.count\uFF09\u3068\u306F\u5225\u306B\u3001\u6761\u4EF6\u3092\u6E80\u305F\u3059\u81EA\u7136\u4EBA\u3069\u3046\u3057\u306E\u5206\u96E2\u3092\u5BA3\u8A00\u3059\u308B\u3002\u5F79\u5272\u540D\u30FB\u30A2\u30AB\u30A6\u30F3\u30C8\u304C\u9055\u3046\u3060\u3051\u3067\u306F\u5225\u4EBA\u3068\u3057\u306A\u3044\u3002AI\u30FB\u30B5\u30FC\u30D3\u30B9\u30A2\u30AB\u30A6\u30F3\u30C8\u306F\u6570\u3048\u306A\u3044", "items": { "type": "object", "additionalProperties": false, "required": ["id", "type", "conditions", "applies"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "enum": ["distinct-persons", "not-performer"], "description": "distinct-persons\uFF1A\u6319\u3052\u305F\u6761\u4EF6\u3092\u6E80\u305F\u3059\u305F\u3081\u306B\u6570\u3048\u308B\u4EBA\u304C\u3001\u6761\u4EF6\u3092\u307E\u305F\u3044\u3067\u4E92\u3044\u306B\u5225\u306E\u81EA\u7136\u4EBA\u3002not-performer\uFF1A\u6319\u3052\u305F\u6761\u4EF6\u3092\u6E80\u305F\u3059\u305F\u3081\u306B\u6570\u3048\u308B\u4EBA\u304C\u3001\u5BFE\u8C61\u7248\u306E\u4F5C\u696D\u8005\u306E\u96C6\u5408\uFF08\u4F5C\u6210\u30FB\u5909\u66F4\u3057\u305F\u4EBA\u3014AI \u306B\u983C\u3093\u3060\u4EBA\u3092\u542B\u3080\u3015\u30FB\u5B9F\u65BD\u3057\u305F\u4EBA\u30FBcompletion \u3092\u8A18\u9332\u3057\u305F\u4EBA\uFF09\u306B\u5165\u3089\u306A\u3044\u3002\u4F5C\u696D\u8005\u306E\u96C6\u5408\u306F\u4F7F\u3046\u5074\u304C\u5BFE\u8C61\u7248\u3054\u3068\u306B\u56FA\u5B9A\u3057\u3001\u78BA\u5B9A\u3067\u304D\u306A\u3051\u308C\u3070\u72EC\u7ACB\u6027\u672A\u78BA\u8A8D\u3068\u3057\u3066\u4FDD\u7559\u3059\u308B" }, "conditions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "\u5BFE\u8C61\u306E\u9054\u6210\u6761\u4EF6\uFF08confirmation \u304B approval\uFF09" }, "applies": { "enum": ["always", "when-policy"], "description": "always\uFF1A\u4ED5\u4E8B\u306E\u6027\u8CEA\u304C\u5206\u96E2\u3092\u6C42\u3081\u308B\u3002\u3069\u306E\u65B9\u91DD\u3067\u3082\u52B9\u304D\u3001\u4E00\u4EBA\u3067\u306F\u6E80\u305F\u305B\u306A\u3044\u3002when-policy\uFF1A\u9069\u7528\u65B9\u91DD\u304C\u6709\u52B9\u306B\u3057\u305F\u3068\u304D\u3060\u3051\u52B9\u304F" }, "text": { "type": "string", "minLength": 1, "description": "\u5206\u96E2\u306E\u8AAC\u660E" } } } }, "gates": { "type": "array", "description": "\u65E2\u5B9A\u306E\u30B2\u30FC\u30C8\u3002\u5DE5\u7A0B\u306E\u4F5C\u696D\u306E\u3042\u3068\u306B\u5229\u7528\u5074\u306E\u9053\u5177\u304C\u6D41\u3059\u691C\u67FB\u306E\u30B3\u30DE\u30F3\u30C9\u3002Project \u3092\u59CB\u3081\u308B\u3068\u304D\u306B\u5229\u7528\u5074\u306E\u8A2D\u5B9A\u3078\u5199\u3057\u3001\u5229\u7528\u5074\u304C\u81EA\u5206\u306E\u9053\u5177\u306B\u5408\u308F\u305B\u3066\u5909\u3048\u3066\u3088\u3044", "items": { "$ref": "#/$defs/gate" } }, "placements": { "type": "array", "minItems": 1, "description": "\u7F6E\u304D\u5834\u6240\u306E\u5F62\uFF08\u4EFB\u610F\uFF09\u3002\u540C\u3058\u5DE5\u7A0B\u306E\u307E\u307E\u3001\u4F5C\u308B\u3082\u306E\u3092\u7F6E\u304F\u30EA\u30DD\u30B8\u30C8\u30EA\u306E\u5F62\u3054\u3068\u306B\u3001\u65E2\u5B9A\u306E\u30B2\u30FC\u30C8\u3068\u6210\u679C\u7269\u306E\u7F6E\u304D\u5834\u6240\u3092\u5909\u3048\u308B\u3002\u5229\u7528\u5074\u306F Project \u3092\u59CB\u3081\u308B\u3068\u304D\u306B 1 \u3064\u9078\u3076\uFF08\u6700\u521D\u306E\u3082\u306E\u304C\u65E2\u5B9A\uFF09\u3002\u9078\u3093\u3060\u5F62\u306E gates \u306F\u5B9A\u7FA9\u306E gates \u306E\u4EE3\u308F\u308A\u306B\u5199\u3057\u3001paths \u306F\u6210\u679C\u7269\u306E\u7F6E\u304D\u5834\u6240\u3092\u5909\u3048\u308B", "items": { "$ref": "#/$defs/placement" } } }, "$defs": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*$" }, "section": { "type": "object", "additionalProperties": false, "required": ["heading", "describe"], "properties": { "heading": { "type": "string", "minLength": 1 }, "describe": { "type": "string", "minLength": 1, "description": "\u3053\u306E\u898B\u51FA\u3057\u306E\u4E0B\u306B\u66F8\u304F\u3053\u3068" }, "repeat": { "const": true, "description": "\u9805\u76EE\u3054\u3068\u306B\u7E70\u308A\u8FD4\u3059\u898B\u51FA\u3057\uFF08\u30B9\u30C8\u30FC\u30EA\u30FC\u3054\u3068\u30FB\u753B\u9762\u3054\u3068\u306A\u3069\uFF09\u3002\u898B\u51FA\u3057\u306E\u6587\u5B57\u306F\u9805\u76EE\u306E\u540D\u524D\u306B\u7F6E\u304D\u63DB\u3048\u308B" }, "children": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/section" } }, "item": { "$ref": "#/$defs/id", "description": "\u3053\u306E\u898B\u51FA\u3057\u306E\u4E0B\u306E\u4E00\u3064\u4E00\u3064\u304C\u3001\u3053\u306E\u7A2E\u985E\u306E\u9805\u76EE\u306B\u306A\u308B" } } }, "view": { "description": "\u6210\u679C\u7269\u306E\u898B\u305B\u65B9\uFF08\u4EFB\u610F\uFF09\u3002\u56F3\u30FB\u30AB\u30F3\u30D0\u30F3\u30FB\u30BF\u30A4\u30E0\u30E9\u30A4\u30F3\u30FB\u30AB\u30EC\u30F3\u30C0\u30FC\u30FB\u8868\u30FB\u30D5\u30A9\u30FC\u30E0\u30FB\u30DE\u30C8\u30EA\u30AF\u30B9\u30FB\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\u3092 1 \u3064\u304B\u3001\u914D\u5217\u3067\u5E7E\u3064\u3067\u3082\uFF08as \u3054\u3068\u306B 1 \u3064\u307E\u3067\uFF09\u3002\u9053\u5177\u306F\u898B\u305B\u65B9\u3054\u3068\u306B\u898B\u3048\u65B9\u3092\u51FA\u3057\u3001\u6700\u521D\u306E\u898B\u305B\u65B9\u3067\u958B\u304F\u3002\u6C7A\u3081\u306A\u3044\u6210\u679C\u7269\u306F\u3001\u9053\u5177\u304C\u4E2D\u8EAB\u306E\u5F62\u304B\u3089\u958B\u304D\u65B9\u3092\u6C7A\u3081\u308B", "oneOf": [{ "$ref": "#/$defs/oneView" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/oneView" } }] }, "graphView": { "type": "object", "additionalProperties": false, "required": ["as", "nodes"], "description": "\u56F3\uFF08as: graph\uFF09\u3002\u6210\u679C\u7269\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3054\u3068\u306B\u3001\u70B9\u30FB\u7DDA\u30FB\u67A0\u306E\u3069\u308C\u3067\u63CF\u304F\u304B\u3092\u6C7A\u3081\u308B\u3002\u9805\u76EE\u306E\u6B04 in \u306F\u5165\u308B\u67A0\u306E ID\u3001at \u306F\u70B9\u306E\u5834\u6240 [x, y]\u3001frame \u306F\u67A0\u306E\u5834\u6240\u3068\u5927\u304D\u3055 [x, y, \u5E45, \u9AD8\u3055]\uFF08\u3069\u308C\u3082\u5165\u3063\u3066\u3044\u308B\u67A0\u306E\u5DE6\u4E0A\u304B\u3089\u3002\u7121\u3051\u308C\u3070\u9053\u5177\u304C\u4E26\u3079\u308B\uFF09", "properties": { "as": { "const": "graph" }, "nodes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "\u70B9\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E" }, "edges": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "\u7DDA\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E\u3002\u9805\u76EE\u306F from\u30FBto \u306B\u70B9\u306E ID \u3092\u6301\u3064" }, "sections": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "\u67A0\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E\u3002\u67A0\u306E\u4E2D\u306E\u67A0\u306F in \u306B\u5916\u306E\u67A0\u306E ID" }, "colorBy": { "type": "string", "minLength": 1, "description": "\u70B9\u3068\u67A0\u306E\u8272\u3092\u5206\u3051\u308B\u6B04\u3002\u5024\u3054\u3068\u306B\u8272\u3092\u5909\u3048\u308B\uFF08\u67A0\u306F\u3001\u81EA\u5206\u306E ID \u304C\u305D\u306E\u5024\u306E\u3068\u304D\u3082\u305D\u306E\u8272\uFF09" }, "colors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "description": "colorBy \u306E\u5024 \u2192 \u8272\u3002\u7121\u3044\u5024\u306F\u9053\u5177\u304C\u9078\u3076" }, "edgeColorBy": { "type": "string", "minLength": 1, "description": "\u7DDA\u306E\u8272\u3092\u5206\u3051\u308B\u6B04" }, "edgeColors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "description": "edgeColorBy \u306E\u5024 \u2192 \u8272\u3002\u7121\u3044\u5024\u306F\u9053\u5177\u304C\u9078\u3076" } } }, "kanbanView": { "type": "object", "additionalProperties": false, "required": ["as", "items", "groupBy"], "description": "\u30AB\u30F3\u30D0\u30F3\uFF08as: kanban\uFF09\u30021 \u3064\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u3001\u6B04 groupBy \u306E\u5024\u3054\u3068\u306E\u5217\u306B\u30AB\u30FC\u30C9\u3067\u4E26\u3079\u308B\u3002\u30AB\u30FC\u30C9\u3092\u5225\u306E\u5217\u306B\u52D5\u304B\u3059\u3068\u3001\u305D\u306E\u6B04\u306E\u5024\u304C\u5909\u308F\u308B", "properties": { "as": { "const": "kanban" }, "items": { "$ref": "#/$defs/id", "description": "\u30AB\u30FC\u30C9\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E" }, "groupBy": { "type": "string", "minLength": 1, "description": "\u5217\u3092\u5206\u3051\u308B\u6B04" }, "columns": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u5217\u306E\u4E26\u3073\uFF08\u5024\uFF09\u3002\u66F8\u304B\u306A\u3044\u5024\u306E\u5217\u306F\u3001\u305D\u306E\u3042\u3068\u306B\u51FA\u308B" }, "card": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u30AB\u30FC\u30C9\u306B\u51FA\u3059\u6B04\u3002\u66F8\u304B\u306A\u3051\u308C\u3070\u9053\u5177\u304C\u9078\u3076" } } }, "timelineView": { "type": "object", "additionalProperties": false, "required": ["as", "items", "start", "end"], "description": "\u30BF\u30A4\u30E0\u30E9\u30A4\u30F3\uFF08as: timeline\uFF09\u30021 \u3064\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u3001\u6B04 start \u304B\u3089\u6B04 end \u307E\u3067\u306E\u5E2F\u3067\u65E5\u4ED8\u306E\u8EF8\u306B\u4E26\u3079\u308B\uFF08\u65E5\u4ED8\u306F YYYY-MM-DD\uFF09", "properties": { "as": { "const": "timeline" }, "items": { "$ref": "#/$defs/id", "description": "\u5E2F\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E" }, "start": { "type": "string", "minLength": 1, "description": "\u59CB\u307E\u308A\u306E\u65E5\u4ED8\u306E\u6B04" }, "end": { "type": "string", "minLength": 1, "description": "\u7D42\u308F\u308A\u306E\u65E5\u4ED8\u306E\u6B04" }, "groupBy": { "type": "string", "minLength": 1, "description": "\u5E2F\u306E\u884C\u3092\u5206\u3051\u308B\u6B04" }, "scale": { "enum": ["day", "week", "month"], "description": "\u8EF8\u306E\u76EE\u76DB\u308A" } } }, "calendarView": { "type": "object", "additionalProperties": false, "required": ["as", "items", "date"], "description": "\u30AB\u30EC\u30F3\u30C0\u30FC\uFF08as: calendar\uFF09\u30021 \u3064\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u3001\u6B04 date \u306E\u65E5\uFF08end \u304C\u3042\u308C\u3070 date \u304B\u3089 end \u307E\u3067\uFF09\u306B\u6708\u306E\u66A6\u3067\u4E26\u3079\u308B\uFF08\u65E5\u4ED8\u306F YYYY-MM-DD\uFF09\u3002\u671F\u9650\u306E\u3088\u3046\u306B\u65E5\u4ED8\u304C 1 \u3064\u306E\u9805\u76EE\u306B\u5411\u304F", "properties": { "as": { "const": "calendar" }, "items": { "$ref": "#/$defs/id", "description": "\u66A6\u306B\u7F6E\u304F\u9805\u76EE\u306E\u7A2E\u985E" }, "date": { "type": "string", "minLength": 1, "description": "\u65E5\u4ED8\u306E\u6B04\uFF08\u59CB\u307E\u308A\u306E\u65E5\uFF09" }, "end": { "type": "string", "minLength": 1, "description": "\u7D42\u308F\u308A\u306E\u65E5\u4ED8\u306E\u6B04\u3002\u7121\u3051\u308C\u3070 date \u306E\u65E5\u3060\u3051" } } }, "tableView": { "type": "object", "additionalProperties": false, "required": ["as", "items"], "description": "\u8868\uFF08as: table\uFF09\u30021 \u3064\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u8868\u3067\u958B\u304F\u3068\u304D\u306E\u3001\u6B04\u306E\u4E26\u3073\u30FB\u4E26\u3079\u66FF\u3048\u30FB\u307E\u3068\u3081\u65B9\u30FB\u96A0\u3059\u6B04\u3092\u6C7A\u3081\u308B\u3002\u6C7A\u3081\u306A\u3051\u308C\u3070\u9053\u5177\u304C\u6C7A\u3081\u308B", "properties": { "as": { "const": "table" }, "items": { "$ref": "#/$defs/id", "description": "\u8868\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E" }, "columns": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u6B04\u306E\u4E26\u3073\u3002\u66F8\u304B\u306A\u3044\u6B04\u306F\u3001\u305D\u306E\u3042\u3068\u306B\u51FA\u308B" }, "sort": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["by"], "properties": { "by": { "type": "string", "minLength": 1, "description": "\u4E26\u3079\u66FF\u3048\u308B\u6B04" }, "desc": { "type": "boolean", "description": "\u5927\u304D\u3044\u9806\uFF08\u65B0\u3057\u3044\u9806\uFF09\u3002\u7121\u3051\u308C\u3070\u5C0F\u3055\u3044\u9806" } } }, "description": "\u4E26\u3079\u66FF\u3048\u3002\u524D\u306E\u3082\u306E\u307B\u3069\u5148\u306B\u52B9\u304F" }, "groupBy": { "type": "string", "minLength": 1, "description": "\u884C\u3092\u307E\u3068\u3081\u308B\u6B04" }, "hide": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u96A0\u3059\u6B04" } } }, "formView": { "type": "object", "additionalProperties": false, "required": ["as", "items"], "description": "\u30D5\u30A9\u30FC\u30E0\uFF08as: form\uFF09\u30021 \u3064\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u30011 \u4EF6\u305A\u3064\u306E\u5165\u529B\u306E\u753B\u9762\u3067\u958B\u304F\u3002\u6B04\u306E\u591A\u3044\u53F0\u5E33\u306B\u5411\u304F", "properties": { "as": { "const": "form" }, "items": { "$ref": "#/$defs/id", "description": "1 \u4EF6\u305A\u3064\u958B\u304F\u9805\u76EE\u306E\u7A2E\u985E" }, "fields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u6B04\u306E\u4E26\u3073\u3002\u66F8\u304B\u306A\u3044\u6B04\u306F\u3001\u305D\u306E\u3042\u3068\u306B\u51FA\u308B" } } }, "matrixView": { "type": "object", "additionalProperties": false, "required": ["as", "rows", "columns"], "description": "\u30DE\u30C8\u30EA\u30AF\u30B9\uFF08as: matrix\uFF09\u3002\u884C\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3068\u5217\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u4E26\u3079\u3001\u5F15\u7528\u306E\u8868\u306B\u3042\u308B\u7D44\u306E\u307E\u3059\u76EE\u306B\u5370\u3092\u4ED8\u3051\u308B\u3002\u307E\u3059\u76EE\u3092\u5207\u308A\u66FF\u3048\u308B\u3068\u3001\u5F15\u7528\u306E\u8868\u306E\u7D44\u304C\u5897\u3048\u308B\u30FB\u6E1B\u308B\u3002\u884C\u3068\u5217\u306E\u7A2E\u985E\u306E\u9593\u306B\u306F\u3001\u3069\u3061\u3089\u5411\u304D\u304B\u306E\u5F15\u7528\u306E\u898F\u5247\uFF08cites\uFF09\u304C\u8981\u308B", "properties": { "as": { "const": "matrix" }, "rows": { "$ref": "#/$defs/id", "description": "\u884C\u306E\u9805\u76EE\u306E\u7A2E\u985E\uFF08\u3053\u306E\u6210\u679C\u7269\u306E\u9805\u76EE\uFF09" }, "columns": { "$ref": "#/$defs/id", "description": "\u5217\u306E\u9805\u76EE\u306E\u7A2E\u985E\uFF08\u5B9A\u7FA9\u306E\u3069\u306E\u9805\u76EE\u3067\u3082\u3088\u3044\uFF09" } } }, "mindmapView": { "type": "object", "additionalProperties": false, "required": ["as", "items", "parent"], "description": "\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\uFF08as: mindmap\uFF09\u30021 \u3064\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u3001\u6B04 parent \u306B\u66F8\u3044\u305F\u89AA\u306E\u9805\u76EE\u306E ID \u3067\u3064\u306A\u3044\u3060\u6728\u306B\u3057\u3066\u3001\u4E2D\u5FC3\u304B\u3089\u679D\u3067\u5E83\u3052\u308B\u3002\u70B9\u306E\u8B58\u5225\u306F\u9805\u76EE\u306E ID\u3002\u89AA\u306E\u7121\u3044\u9805\u76EE\u304C\u4E2D\u5FC3\u306E\u3059\u3050\u5916\u306E\u679D\u306B\u306A\u308B\u3002\u679D\u3092\u5225\u306E\u89AA\u3078\u52D5\u304B\u3059\u3068\u3001\u305D\u306E\u6B04\u306E\u5024\u3060\u3051\u304C\u5909\u308F\u308A\u3001\u9805\u76EE\u306E ID \u306F\u5909\u308F\u3089\u306A\u3044\u3002\u89AA\u5B50\u306F\u5F15\u7528\u3067\u306F\u306A\u304F\u3001\u679D\u306E\u5834\u6240\u3084\u4E26\u3073\u306F\u5DE5\u7A0B\u306E\u9806\u3084\u4F9D\u5B58\u3067\u306F\u306A\u3044", "properties": { "as": { "const": "mindmap" }, "items": { "$ref": "#/$defs/id", "description": "\u679D\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E" }, "parent": { "type": "string", "minLength": 1, "description": "\u89AA\u306E\u9805\u76EE\u306E ID \u3092\u6301\u3064\u6B04\u3002\u89AA\u306F\u540C\u3058\u7A2E\u985E\u306E\u5B9F\u5728\u3059\u308B\u9805\u76EE\u3067\u3001\u81EA\u5206\u3084\u5B50\u5B6B\u306F\u89AA\u306B\u3067\u304D\u306A\u3044\u3002\u7121\u3051\u308C\u3070\u6839\u306E\u679D\u3002id\u30FBname\u30FBversion\u30FBcites \u3068 colorBy \u306E\u6B04\u306F\u4F7F\u3048\u306A\u3044" }, "layout": { "enum": ["radial", "right", "tree"], "description": "\u679D\u306E\u5E83\u3052\u65B9\u3002radial \u306F\u4E2D\u5FC3\u304B\u3089\u56DB\u65B9\u3001right \u306F\u53F3\u3078\u3001tree \u306F\u4E0A\u304B\u3089\u4E0B\u3078\u3002\u66F8\u304B\u306A\u3051\u308C\u3070\u9053\u5177\u304C\u9078\u3076\u3002\u898B\u3048\u65B9\u3060\u3051\u3067\u3001\u9805\u76EE\u306E\u4E2D\u8EAB\u3084\u95A2\u4FC2\u306F\u5909\u3048\u306A\u3044" }, "colorBy": { "type": "string", "minLength": 1, "description": "\u679D\u306E\u8272\u3092\u5206\u3051\u308B\u6B04" }, "colors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "description": "colorBy \u306E\u5024 \u2192 \u8272\u3002\u7121\u3044\u5024\u306F\u9053\u5177\u304C\u9078\u3076" } } }, "oneView": { "oneOf": [{ "$ref": "#/$defs/graphView" }, { "$ref": "#/$defs/kanbanView" }, { "$ref": "#/$defs/timelineView" }, { "$ref": "#/$defs/calendarView" }, { "$ref": "#/$defs/tableView" }, { "$ref": "#/$defs/formView" }, { "$ref": "#/$defs/matrixView" }, { "$ref": "#/$defs/mindmapView" }] }, "gate": { "type": "object", "additionalProperties": false, "required": ["name", "run"], "properties": { "name": { "type": "string", "minLength": 1, "description": "\u30B2\u30FC\u30C8\u306E\u540D\u524D\uFF08\u7D50\u679C\u306B\u51FA\u308B\uFF09" }, "run": { "type": "string", "minLength": 1, "description": "\u6D41\u3059\u30B3\u30DE\u30F3\u30C9\uFF08\u4F5C\u696D\u306E\u5834\u6240\u3067 shell \u304C\u6D41\u3059\uFF09" }, "limitSeconds": { "type": "number", "exclusiveMinimum": 0, "description": "\u5236\u9650\u6642\u9593\uFF08\u79D2\uFF09" }, "phases": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "\u6D41\u3059\u5DE5\u7A0B\u3002\u7121\u3051\u308C\u3070\u3069\u306E\u5DE5\u7A0B\u3067\u3082\u6D41\u3059" }, "when": { "enum": ["work", "integration", "both"], "description": "\u6D41\u3059\u6642\u70B9\u3002work \u306F\u4F5C\u696D\u306E\u56DE\uFF08\u4F5C\u696D\u306E\u3042\u3068\u3001\u78BA\u304B\u3081\u306E\u524D\uFF09\u3060\u3051\u3001integration \u306F\u4F5C\u696D\u306E\u6210\u679C\u3092\u53D6\u308A\u8FBC\u3080\u76F4\u524D\u306E\u7248\uFF08\u53D6\u308A\u8FBC\u307F\u306E\u5019\u88DC\uFF09\u3060\u3051\u3001both \u306F\u4E21\u65B9\u3002\u66F8\u304B\u306A\u3051\u308C\u3070 both\u3002\u5229\u7528\u5074\u306B\u53D6\u308A\u8FBC\u307F\u306E\u6BB5\u304C\u7121\u3051\u308C\u3070\u3001integration \u3082\u4F5C\u696D\u306E\u6642\u70B9\u3067\u6D41\u3059\uFF08\u6D41\u3055\u305A\u306B\u6E08\u307E\u305B\u306A\u3044\uFF09\u3002\u6642\u70B9\u3092\u5909\u3048\u308B\u3053\u3068\u306F\u30B2\u30FC\u30C8\u306E\u5B9F\u884C\u306E\u5951\u7D04\u306E\u5909\u66F4\u3068\u3057\u3066\u6271\u3046" }, "heavy": { "type": "boolean", "description": "\u91CD\u3044\u691C\u67FB\u3002\u5229\u7528\u5074\u306F\u540C\u3058\u6A5F\u68B0\u3067\u540C\u6642\u306B 1 \u672C\u3060\u3051\u6D41\u3059\u3002\u6D41\u3059\u9806\u306E\u6307\u5B9A\u3060\u3051\u3067\u3001\u7D50\u679C\u306E\u610F\u5473\u306F\u5909\u3048\u306A\u3044" }, "results": { "type": "object", "additionalProperties": false, "required": ["format", "path"], "properties": { "format": { "enum": ["vitest-json", "checks-json"], "description": "\u7D50\u679C\u306E\u30D5\u30A1\u30A4\u30EB\u306E\u5F62\u3002vitest-json \u306F\u8A66\u9A13\u3054\u3068\u306E\u7D50\u679C\u3001checks-json \u306F\u691C\u67FB\u306E\u884C\uFF08id\u30FB\u7A2E\u985E\u30FB\u5BFE\u8C61\u30FB\u671F\u5F85\u30FB\u5B9F\u969B\u30FB\u72B6\u614B\uFF09" }, "path": { "type": "string", "minLength": 1, "description": "\u30B3\u30DE\u30F3\u30C9\u304C\u66F8\u304F\u7D50\u679C\u306E\u30D5\u30A1\u30A4\u30EB\uFF08\u4F5C\u696D\u306E\u5834\u6240\u306E root \u304B\u3089\u306E\u9053\u7B4B\uFF09" } }, "description": "\u691C\u67FB\u3054\u3068\u306E\u7D50\u679C\u3092\u5BA3\u8A00\u3059\u308B\u3002\u9053\u5177\u306F\u7D42\u4E86\u5024\u306B\u52A0\u3048\u3066\u3053\u306E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u3001\u884C\u3054\u3068\u306B\u8A18\u9332\u3057\u3066\u5F15\u7528\u3067\u304D\u308B\u3088\u3046\u306B\u3059\u308B\u3002\u8AAD\u3081\u306A\u3044\u30FB\u5F62\u304C\u9055\u3046\u30FB\u6B20\u3051\u305F\u7D50\u679C\u306F\u901A\u3063\u305F\u3053\u3068\u306B\u3057\u306A\u3044" }, "compare": { "const": "baseline", "description": "\u843D\u3061\u305F\u3068\u304D\u3001\u57FA\u6E96\u7248\u3067\u3082\u540C\u3058\u9078\u629E\u3092\u6D41\u3057\u3066\u7167\u3089\u3057\u3001\u65B0\u3057\u3044\u56DE\u5E30\u3068\u65E2\u5B58\u306E\u5931\u6557\u3092\u5206\u3051\u308B\u3002results \u3068 select \u304C\u305D\u308D\u3046\u3068\u304D\u3060\u3051\u52B9\u304F" }, "existing": { "enum": ["decide", "block"], "description": "\u65E2\u5B58\u306E\u5931\u6557\uFF08\u57FA\u6E96\u7248\u3067\u3082\u540C\u3058\u539F\u56E0\u3067\u843D\u3061\u308B\uFF09\u306E\u6271\u3044\u3002decide \u306F\u5224\u65AD\u3059\u308B\u4EBA\u306E\u660E\u793A\u306E\u53D7\u3051\u5165\u308C\u3067\u9032\u3081\u308B\uFF08\u65E2\u5B9A\uFF09\u3001block \u306F\u53D7\u3051\u5165\u308C\u3055\u305B\u306A\u3044\u3002\u901A\u3063\u305F\u3053\u3068\u306B\u3059\u308B\u5024\u306F\u7121\u3044" }, "select": { "type": "string", "minLength": 1, "description": "\u6D41\u3059\u8A66\u9A13\u306E\u9078\u629E\u3092\u4F5C\u308B\u30B3\u30DE\u30F3\u30C9\u3002\u6D41\u3059\u524D\u306B\u4E00\u89A7\u3092\u4F5C\u3063\u3066\u56FA\u5B9A\u3057\u3001\u8A18\u9332\u306B\u5165\u308C\u308B" }, "allowSkip": { "const": true, "description": "\u9078\u3093\u3060\u8A66\u9A13\u306E skip \u3092\u5931\u6557\u306B\u3057\u306A\u3044\u3002\u66F8\u304B\u306A\u3051\u308C\u3070 skip \u306F\u672A\u5B9F\u65BD\u3068\u3057\u3066\u6271\u3046" }, "environment": { "type": "object", "additionalProperties": false, "properties": { "history": { "oneOf": [{ "const": "full" }, { "type": "integer", "minimum": 1 }], "description": "\u4F5C\u696D\u306E\u5834\u6240\u306B\u8981\u308B\u5C65\u6B74\u3002full \u306F\u6839\u307E\u3067\u3001\u6570\u306F\u57FA\u6E96\u7248\u304B\u3089\u305D\u306E\u6DF1\u3055\u307E\u3067" }, "tags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "\u4F5C\u696D\u306E\u5834\u6240\u306B\u8981\u308B tag\uFF08\u6B63\u672C\u3068\u540C\u3058 commit \u3067\u3042\u308B\u3053\u3068\uFF09" }, "source": { "type": "string", "minLength": 1, "description": "\u5C65\u6B74\u3068 tag \u306E\u6B63\u672C" }, "prepare": { "type": "string", "minLength": 1, "description": "\u672C\u4F53\u306E\u524D\u306B\u6D41\u3059\u3001\u8A66\u9A13\u306E\u74B0\u5883\u3092\u7528\u610F\u3059\u308B\u30B3\u30DE\u30F3\u30C9" }, "check": { "type": "string", "minLength": 1, "description": "\u7528\u610F\u306E\u3042\u3068\u306B\u6D41\u3059\u3001\u74B0\u5883\u304C\u305D\u308D\u3063\u305F\u3053\u3068\u3092\u78BA\u304B\u3081\u308B\u30B3\u30DE\u30F3\u30C9" }, "mark": { "const": "required", "description": "\u78BA\u304B\u3081\u304C\u74B0\u5883\u306E\u5370\u3092\u66F8\u304F\u3053\u3068\u3092\u6C42\u3081\u308B\u3002\u5370\u304C\u7121\u3044\u30FB\u8AAD\u3081\u306A\u3044\u3068\u304D\u306F\u74B0\u5883\u306E\u4E0D\u5099" } }, "description": "\u8A66\u9A13\u306E\u74B0\u5883\u3002\u7528\u610F\u3068\u78BA\u304B\u3081\u304C\u6E80\u305F\u3055\u308C\u306A\u3051\u308C\u3070\u672C\u4F53\u3092\u6D41\u3055\u305A\u3001\u74B0\u5883\u306E\u4E0D\u5099\u3068\u3057\u3066\u6B62\u3081\u308B\uFF08\u4F5C\u696D\u5F79\u306B\u306F\u8FD4\u3055\u306A\u3044\uFF09" }, "shareBaseline": { "const": "across-targets", "description": "\u57FA\u6E96\u7248\u306E\u56DE\u3092\u3001\u5BFE\u8C61\uFF08\u5358\u4F4D\u30FB\u8A08\u753B\uFF09\u306E\u9055\u3046\u56DE\u3068\u5206\u3051\u5408\u3046\u3002\u8A66\u9A13\u306E\u672C\u4F53\u304C\u5BFE\u8C61\u306B\u3088\u3089\u306A\u3044\u30B2\u30FC\u30C8\u3060\u3051\u306B\u66F8\u304F" }, "base": { "const": "pass", "description": "\u7D42\u4E86\u5024\u3060\u3051\u306E\u30B2\u30FC\u30C8\u304C\u3001\u57FA\u6E96\u7248\u3067\u3082\u901A\u308B\u3053\u3068\u3092\u6C42\u3081\u308B\uFF08\u57FA\u6E96\u7248\u3067\u901A\u3063\u305F\u8A18\u9332\u306F\u4F7F\u3044\u56DE\u3057\u3066\u3088\u3044\uFF09" } } }, "placement": { "type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1, "description": "\u3069\u3093\u306A\u3068\u304D\u306B\u9078\u3076\u304B" }, "gates": { "type": "array", "items": { "$ref": "#/$defs/gate" }, "description": "\u3053\u306E\u5F62\u306E\u65E2\u5B9A\u306E\u30B2\u30FC\u30C8\u3002\u66F8\u3051\u3070\u5B9A\u7FA9\u306E gates \u306E\u4EE3\u308F\u308A\u306B\u5199\u3059\u3002\u66F8\u304B\u306A\u3051\u308C\u3070\u5B9A\u7FA9\u306E gates" }, "paths": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?![\\s\\S]*\\.\\.)[^\\\\\\r\\n\\u2028\\u2029]+$" }, "description": "\u6210\u679C\u7269\u306E ID \u2192 \u7F6E\u304D\u5834\u6240\uFF08\u30EA\u30DD\u30B8\u30C8\u30EA\u306E\u4E2D\u306E\u76F8\u5BFE\u306E path\u3002.. \u3068 \\ \u3068\u6539\u884C\u3092\u542B\u307E\u306A\u3044\u3002/ \u3067\u7D42\u308F\u308C\u3070\u5834\u6240\u306E\u4E0B\u306E\u30D5\u30A1\u30A4\u30EB\u5168\u90E8\uFF09\u3002\u66F8\u304B\u306A\u3044\u6210\u679C\u7269\u306F\u5229\u7528\u5074\u306E\u65E2\u5B9A\u306E\u7F6E\u304D\u5834\u6240" } } } } };
+var schema31 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "definition.schema.json", "title": "\u30EF\u30FC\u30AF\u30D5\u30ED\u30FC\u306E\u5B9A\u7FA9", "type": "object", "additionalProperties": false, "required": ["format", "id", "version", "title", "purpose", "phases", "deliverables", "acceptance"], "properties": { "format": { "enum": [1, 2], "description": "\u5B9A\u7FA9\u306E\u5F62\u306E\u7248\u30022 \u306F\u9054\u6210\u6761\u4EF6\u306E\u7A2E\u985E\uFF08kind\uFF09\u30FB\u62C5\u5F53\u306E\u5F79\u5272\uFF08performers\uFF09\u30FB\u8077\u52D9\u5206\u96E2\uFF08separations\uFF09\u3092\u4F7F\u3046\u5F62\u30022 \u3092\u77E5\u3089\u306A\u3044\u5229\u7528\u5074\u306F\u8AAD\u307F\u8FBC\u307F\u3067\u65AD\u308B\u30021 \u306E\u5B9A\u7FA9\u306B\u3053\u308C\u3089\u306E\u6B04\u306F\u66F8\u3051\u306A\u3044" }, "id": { "$ref": "#/$defs/id" }, "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" }, "title": { "type": "string", "minLength": 1 }, "purpose": { "type": "string", "minLength": 1, "description": "\u3053\u306E\u5B9A\u7FA9\u3067\u4F55\u3092\u4F5C\u308B\u304B" }, "phases": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "purpose", "after", "deliverables", "acceptance"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "purpose": { "type": "string", "minLength": 1 }, "after": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "\u5148\u306B\u7D42\u3048\u3066\u3044\u308B\u5DE5\u7A0B" }, "deliverables": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }, "acceptance": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "\u3053\u306E\u5DE5\u7A0B\u3092\u7D42\u3048\u308B\u6761\u4EF6" }, "icon": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "description": "\u753B\u9762\u3067\u5DE5\u7A0B\u3084\u307E\u3068\u307E\u308A\u306E\u6A2A\u306B\u51FA\u3059\u30A2\u30A4\u30B3\u30F3\u306E\u540D\u524D\uFF08\u82F1\u5C0F\u6587\u5B57\u306E\u8A9E\u3092\u30CF\u30A4\u30D5\u30F3\u3067\u3064\u306A\u3050\u3002\u4F8B lightbulb\u30FBruler\u30FBfile-text\uFF09\u3002\u4F7F\u3046\u5074\u304C\u77E5\u3089\u306A\u3044\u540D\u524D\u306A\u3089\u3001\u51FA\u3055\u305A\u306B\u540D\u524D\u3060\u3051\u3092\u898B\u305B\u3066\u3088\u3044" }, "per": { "type": "object", "additionalProperties": false, "required": ["item", "from"], "description": "\u3053\u306E\u5DE5\u7A0B\u3092\u9805\u76EE\u3054\u3068\u306B\u7E70\u308A\u8FD4\u3059\u3002from \u306E\u6210\u679C\u7269\u306B\u3042\u308B item \u306E\u7A2E\u985E\u306E\u9805\u76EE\u3054\u3068\u306B\u3001\u4F5C\u696D\u5358\u4F4D\uFF08\u4F5C\u696D\u306E\u5834\u6240\u30FB\u78BA\u304B\u3081\u30FB\u53D7\u3051\u5165\u308C\u30FB\u56FA\u5B9A\u7248\uFF09\u304C\u3067\u304D\u308B\u3002\u4E0B\u6D41\u306E\u5DE5\u7A0B\u306B\u540C\u3058 per \u304C\u3042\u308C\u3070\u5358\u4F4D\u3069\u3046\u3057\u304C\u3064\u306A\u304C\u308B", "properties": { "item": { "$ref": "#/$defs/id", "description": "\u7E70\u308A\u8FD4\u3059\u9805\u76EE\u306E\u7A2E\u985E\uFF08items \u306E id\uFF09" }, "from": { "$ref": "#/$defs/id", "description": "\u305D\u306E\u9805\u76EE\u3092\u6301\u3064\u4E0A\u6D41\u306E\u5DE5\u7A0B\u306E\u6210\u679C\u7269" } } }, "work": { "type": "string", "enum": ["host", "external"], "description": "format 2\uFF1A\u3053\u306E\u5DE5\u7A0B\u306E\u4ED5\u4E8B\u304C\u3001Host \u306E\u4E2D\u3067\u8A3C\u8DE1\u3092\u53D6\u308C\u308B\u884C\u70BA\u3060\u3051\u3067\u7D42\u308F\u308B\u304B\uFF08host\uFF09\u3001Host \u306E\u5916\u306E\u884C\u70BA\uFF08\u8A66\u884C\u306E\u5B9F\u65BD\u30FB\u73FE\u5730\u3067\u306E\u4F5C\u696D\u30FB\u5916\u90E8\u306E\u9053\u5177\u3067\u306E\u4F5C\u696D\u306A\u3069\uFF09\u3092\u542B\u3080\u304B\uFF08external\uFF09\u3002\u66F8\u304B\u306A\u3051\u308C\u3070\u672A\u5206\u985E\u3002\u8077\u52D9\u5206\u96E2 not-performer \u306E\u4F5C\u696D\u8005\u306E\u96C6\u5408\u3092 Host \u304C\u78BA\u5B9A\u3067\u304D\u308B\u304B\u306B\u4F7F\u3046\uFF08docs/approval-policy-contract.md \xA75.1\uFF09" } } } }, "sections": { "type": "array", "description": "\u5DE5\u7A0B\u306E\u307E\u3068\u307E\u308A\u306E\u65E2\u5B9A\u306E\u5206\u3051\u65B9\u3002\u3069\u306E\u5DE5\u7A0B\u3082\u3061\u3087\u3046\u3069 1 \u3064\u306E\u307E\u3068\u307E\u308A\u306B\u5165\u308A\u3001\u307E\u3068\u307E\u308A\u306E\u4E26\u3073\u3068\u4E2D\u306E\u5DE5\u7A0B\u306E\u4E26\u3073\u306F\u5DE5\u7A0B\u306E\u9806\u306B\u5F93\u3046\u3002\u4F7F\u3046\u5074\u306F\u3053\u308C\u3092\u51FA\u767A\u70B9\u306B\u5206\u3051\u65B9\u3092\u5909\u3048\u3066\u3088\u3044", "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "phases"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "phases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "\u3053\u306E\u307E\u3068\u307E\u308A\u306B\u5165\u308B\u5DE5\u7A0B\u3002\u5DE5\u7A0B\u306E\u9806\u306B\u4E26\u3079\u308B" }, "icon": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "description": "\u753B\u9762\u3067\u5DE5\u7A0B\u3084\u307E\u3068\u307E\u308A\u306E\u6A2A\u306B\u51FA\u3059\u30A2\u30A4\u30B3\u30F3\u306E\u540D\u524D\uFF08\u82F1\u5C0F\u6587\u5B57\u306E\u8A9E\u3092\u30CF\u30A4\u30D5\u30F3\u3067\u3064\u306A\u3050\u3002\u4F8B lightbulb\u30FBruler\u30FBfile-text\uFF09\u3002\u4F7F\u3046\u5074\u304C\u77E5\u3089\u306A\u3044\u540D\u524D\u306A\u3089\u3001\u51FA\u3055\u305A\u306B\u540D\u524D\u3060\u3051\u3092\u898B\u305B\u3066\u3088\u3044" } } } }, "deliverables": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "form", "outline"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "form": { "type": "string", "minLength": 1, "description": "\u6210\u679C\u7269\u306E\u8868\u73FE\u5F62\u614B\u3002\u8868\u793A\u7528\u306E\u5206\u985E\u3067\u3042\u308AEditor kind\u3084\u51FA\u529B\u5F62\u5F0F\u3092\u56FA\u5B9A\u3057\u306A\u3044\u3002\u7DE8\u96C6\u30FB\u51FA\u529B\u306E\u53EF\u5426\u306FEditor Platform\u306E\u516C\u958Bcapabilities\u306B\u5F93\u3046" }, "outline": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/section" }, "description": "\u898B\u51FA\u3057\u306E\u4E26\u3073\u3002\u4EBA\u304C\u78BA\u304B\u3081\u308B\u9806" }, "uses": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "\u3082\u3068\u306B\u3059\u308B\u6210\u679C\u7269" }, "view": { "$ref": "#/$defs/view" } } } }, "items": { "type": "array", "description": "ID \u3092\u6301\u3064\u9805\u76EE\u306E\u7A2E\u985E\u3002\u5F71\u97FF\u3068\u7DB2\u7F85\u306F\u3053\u306E\u8868\u3068 rules \u3060\u3051\u3067\u6C7A\u3081\u308B", "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "idForm"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "idForm": { "type": "string", "description": "\u9805\u76EE\u306E ID \u306E\u5F62\u3002{nn}\u30FB{nnn} \u306F\u6841\u3092\u305D\u308D\u3048\u305F\u9023\u756A\u3001{n} \u306F\u9023\u756A\u3001{parent} \u306F\u89AA\u306E\u9805\u76EE\u306E ID" }, "parent": { "$ref": "#/$defs/id", "description": "\u89AA\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3002ID \u306F\u89AA\u306E ID \u304B\u3089\u4F5C\u308B" }, "work": { "type": "object", "additionalProperties": false, "minProperties": 1, "description": "\u4F5C\u696D\u5358\u4F4D\u306B\u4F7F\u3046\u6B04\u306E\u540D\u524D\uFF08\u9805\u76EE\u306E\u4E2D\u306E\u6B04\u540D\uFF09\u3002\u5024\u306F ID \u3084\u9053\u7B4B\u306E\u914D\u5217\u304B\u3001\u8AAD\u70B9\u30FB\u30B3\u30F3\u30DE\u3067\u533A\u5207\u3063\u305F\u6587\u5B57\u5217", "properties": { "needs": { "type": "string", "minLength": 1, "description": "\u7740\u624B\u306E\u524D\u306B\u53D6\u308A\u8FBC\u307F\u304C\u8981\u308B\u9805\u76EE\uFF08\u6280\u8853\u306E\u4F9D\u5B58\uFF09" }, "mergeAfter": { "type": "string", "minLength": 1, "description": "\u53D6\u308A\u8FBC\u307F\u306E\u9806\u3060\u3051\u3092\u6C7A\u3081\u308B\u9805\u76EE\uFF08\u7740\u624B\u306F\u6B62\u3081\u306A\u3044\uFF09" }, "decisions": { "type": "string", "minLength": 1, "description": "\u7740\u624B\u30FB\u516C\u958B\u306E\u524D\u306B\u8981\u308B\u4EBA\u306E\u5224\u65AD" }, "scope": { "type": "string", "minLength": 1, "description": "\u5909\u3048\u3066\u3088\u3044\u9053\u7B4B" }, "reads": { "type": "string", "minLength": 1, "description": "\u5909\u3048\u306A\u3044\u304C\u983C\u3063\u3066\u3044\u308B\u9053\u7B4B" }, "shared": { "type": "string", "minLength": 1, "description": "\u76F4\u5217\u306B\u3059\u308B\u5171\u6709\u8CC7\u6E90\u306E\u540D\u524D" }, "stream": { "type": "string", "minLength": 1, "description": "\u675F\u306D\u3066\u898B\u308B\u6D41\u308C\u306E\u540D\u524D" } } } } } }, "rules": { "type": "array", "description": "\u5F15\u7528\u3068\u7DB2\u7F85\u306E\u898F\u5247", "items": { "type": "object", "additionalProperties": false, "required": ["id", "type"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "enum": ["cites", "covered"] }, "from": { "$ref": "#/$defs/id", "description": "cites\uFF1A\u5F15\u7528\u3059\u308B\u5074\u306E\u9805\u76EE\u306E\u7A2E\u985E" }, "to": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "cites\uFF1A\u5F15\u7528\u3067\u304D\u308B\u5148\u306E\u9805\u76EE\u306E\u7A2E\u985E" }, "min": { "type": "integer", "minimum": 0, "description": "cites\uFF1A\u5C11\u306A\u304F\u3068\u3082\u3044\u304F\u3064\u5F15\u7528\u3059\u308B\u304B\u30020 \u306A\u3089\u3001\u5F15\u3051\u308B\u304C\u5F15\u304B\u306A\u304F\u3066\u3088\u3044" }, "of": { "$ref": "#/$defs/id", "description": "covered\uFF1A\u5F15\u7528\u3055\u308C\u308B\u5074\u306E\u9805\u76EE\u306E\u7A2E\u985E" }, "by": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "covered\uFF1A\u5F15\u7528\u3059\u308B\u5074\u306E\u9805\u76EE\u306E\u7A2E\u985E" }, "exempt": { "const": true, "description": "covered\uFF1A\u7406\u7531\u3092\u66F8\u3051\u3070\u9664\u3051\u308B" } } } }, "strictCites": { "const": true, "description": "true \u306A\u3089\u3001\u5F15\u7528\u306F cites \u898F\u5247\u304C\u8A31\u3059\u7A2E\u985E\u306E\u7D44\u3060\u3051\u3002\u898F\u5247\u306B\u7121\u3044\u7D44\uFF08\u5411\u304D\u304C\u9006\u30FB\u7A2E\u985E\u304C\u9055\u3046\uFF09\u306E\u5F15\u7528\u3092\u3001\u4F7F\u3046\u5074\u306F\u9055\u53CD\u3068\u3057\u3066\u51FA\u3057\u3001\u305D\u306E\u5F15\u7528\u3092\u6301\u3064\u5DE5\u7A0B\u306E\u53D7\u3051\u5165\u308C\u3092\u6B62\u3081\u3001Editor \u306E\u5019\u88DC\u304B\u3089\u9078\u3076\u53E3\u3067\u3082\u65AD\u308B\u3002\u66F8\u304B\u306A\u3051\u308C\u3070\u3001\u898F\u5247\u306B\u7121\u3044\u7D44\u306E\u6271\u3044\u306F\u4F7F\u3046\u5074\u306B\u4EFB\u305B\u308B\uFF08\u898B\u672C\u306E\u691C\u67FB\u306F\u3001\u3069\u306E\u5B9A\u7FA9\u3067\u3082\u898F\u5247\u306B\u7121\u3044\u7D44\u3092\u843D\u3068\u3059\uFF09" }, "roles": { "type": "array", "description": "\u4EBA\u306E\u9054\u6210\u6761\u4EF6\u3092\u78BA\u304B\u3081\u308B\u5F79\u5272\u3002\u4EBA\u306E\u540D\u524D\u306F\u66F8\u304B\u305A\u3001\u3069\u306E\u4EBA\u304C\u5F79\u5272\u3092\u6301\u3064\u304B\u306F\u4F7F\u3046\u5074\u304C\u6C7A\u3081\u308B", "items": { "type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1, "description": "\u5F79\u5272\u306E\u8AAC\u660E" } } } }, "acceptance": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "text", "checkedBy", "target"], "properties": { "id": { "$ref": "#/$defs/id" }, "text": { "type": "string", "minLength": 1 }, "checkedBy": { "enum": ["\u4EBA", "AI"] }, "kind": { "enum": ["verification", "completion", "confirmation", "approval"], "description": "\u6761\u4EF6\u306E\u7A2E\u985E\uFF08format 2 \u3060\u3051\u3002format 2 \u3067\u306F\u5FC5\u305A\u66F8\u304F\uFF09\u3002verification \u306F AI\u30FB\u6A5F\u68B0\u306E\u691C\u8A3C\uFF08checkedBy \u306F AI\uFF09\u3002completion \u306F\u62C5\u5F53\u8005\u304C\u4ED5\u4E8B\u3092\u7D42\u3048\u305F\u8A18\u9332\u3001confirmation \u306F\u4EBA\u306E\u5185\u5BB9\u306E\u78BA\u8A8D\u3001approval \u306F\u6A29\u9650\u3092\u6301\u3064\u4EBA\u306E\u6B63\u5F0F\u627F\u8A8D\uFF08\u3069\u308C\u3082 checkedBy \u306F \u4EBA\uFF09\u3002AI \u306E\u691C\u8A3C\u306F\u4EBA\u306E\u78BA\u8A8D\u30FB\u627F\u8A8D\u306E\u4EE3\u308F\u308A\u306B\u306A\u3089\u306A\u3044" }, "target": { "$ref": "#/$defs/id", "description": "\u78BA\u304B\u3081\u308B\u6210\u679C\u7269" }, "rules": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "\u3053\u306E\u6761\u4EF6\u3092\u6A5F\u68B0\u3067\u78BA\u304B\u3081\u308B\u898F\u5247" }, "approvers": { "type": "object", "additionalProperties": false, "required": ["roles"], "description": "\u4EBA\u306E\u6761\u4EF6\u3092\u78BA\u304B\u3081\u308B\u4EBA\u306E\u6C7A\u307E\u308A\uFF08\u4EBA\u306E\u6761\u4EF6\u3060\u3051\uFF09\u3002\u3069\u308C\u304B\u306E\u5F79\u5272\u3092\u6301\u3064\u3001\u9055\u3046\u4EBA\u306E\u78BA\u304B\u3081\u304C count \u4EBA\u5206\u3042\u308C\u3070\u6E80\u305F\u3059", "properties": { "roles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "\u78BA\u304B\u3081\u308B\u5F79\u5272\uFF08roles \u306E id\uFF09" }, "count": { "type": "integer", "minimum": 1, "description": "\u8981\u308B\u4EBA\u6570\uFF08\u65E2\u5B9A 1\uFF09" } } }, "performers": { "type": "object", "additionalProperties": false, "required": ["roles"], "description": "completion \u306E\u6761\u4EF6\u3060\u3051\uFF08format 2\uFF09\u3002\u3053\u306E\u4ED5\u4E8B\u306E\u62C5\u5F53\u306B\u306A\u308C\u308B\u5F79\u5272\u3002\u4EBA\u6570\u306F\u6301\u305F\u305A\u3001\u8AB0\u304C\u62C5\u5F53\u304B\u306F\u4F7F\u3046\u5074\u304C\u6C7A\u3081\u308B", "properties": { "roles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "\u62C5\u5F53\u306B\u306A\u308C\u308B\u5F79\u5272\uFF08roles \u306E id\uFF09" } } } } } }, "separations": { "type": "array", "description": "\u8077\u52D9\u5206\u96E2\uFF08format 2 \u3060\u3051\uFF09\u3002\u4EBA\u6570\uFF08approvers.count\uFF09\u3068\u306F\u5225\u306B\u3001\u6761\u4EF6\u3092\u6E80\u305F\u3059\u81EA\u7136\u4EBA\u3069\u3046\u3057\u306E\u5206\u96E2\u3092\u5BA3\u8A00\u3059\u308B\u3002\u5F79\u5272\u540D\u30FB\u30A2\u30AB\u30A6\u30F3\u30C8\u304C\u9055\u3046\u3060\u3051\u3067\u306F\u5225\u4EBA\u3068\u3057\u306A\u3044\u3002AI\u30FB\u30B5\u30FC\u30D3\u30B9\u30A2\u30AB\u30A6\u30F3\u30C8\u306F\u6570\u3048\u306A\u3044", "items": { "type": "object", "additionalProperties": false, "required": ["id", "type", "conditions", "applies"], "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "enum": ["distinct-persons", "not-performer"], "description": "distinct-persons\uFF1A\u6319\u3052\u305F\u6761\u4EF6\u3092\u6E80\u305F\u3059\u305F\u3081\u306B\u6570\u3048\u308B\u4EBA\u304C\u3001\u6761\u4EF6\u3092\u307E\u305F\u3044\u3067\u4E92\u3044\u306B\u5225\u306E\u81EA\u7136\u4EBA\u3002not-performer\uFF1A\u6319\u3052\u305F\u6761\u4EF6\u3092\u6E80\u305F\u3059\u305F\u3081\u306B\u6570\u3048\u308B\u4EBA\u304C\u3001\u5BFE\u8C61\u7248\u306E\u4F5C\u696D\u8005\u306E\u96C6\u5408\uFF08\u4F5C\u6210\u30FB\u5909\u66F4\u3057\u305F\u4EBA\u3014AI \u306B\u983C\u3093\u3060\u4EBA\u3092\u542B\u3080\u3015\u30FB\u5B9F\u65BD\u3057\u305F\u4EBA\u30FBcompletion \u3092\u8A18\u9332\u3057\u305F\u4EBA\uFF09\u306B\u5165\u3089\u306A\u3044\u3002\u4F5C\u696D\u8005\u306E\u96C6\u5408\u306F\u4F7F\u3046\u5074\u304C\u5BFE\u8C61\u7248\u3054\u3068\u306B\u56FA\u5B9A\u3057\u3001\u78BA\u5B9A\u3067\u304D\u306A\u3051\u308C\u3070\u72EC\u7ACB\u6027\u672A\u78BA\u8A8D\u3068\u3057\u3066\u4FDD\u7559\u3059\u308B" }, "conditions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "\u5BFE\u8C61\u306E\u9054\u6210\u6761\u4EF6\uFF08confirmation \u304B approval\uFF09" }, "applies": { "enum": ["always", "when-policy"], "description": "always\uFF1A\u4ED5\u4E8B\u306E\u6027\u8CEA\u304C\u5206\u96E2\u3092\u6C42\u3081\u308B\u3002\u3069\u306E\u65B9\u91DD\u3067\u3082\u52B9\u304D\u3001\u4E00\u4EBA\u3067\u306F\u6E80\u305F\u305B\u306A\u3044\u3002when-policy\uFF1A\u9069\u7528\u65B9\u91DD\u304C\u6709\u52B9\u306B\u3057\u305F\u3068\u304D\u3060\u3051\u52B9\u304F" }, "text": { "type": "string", "minLength": 1, "description": "\u5206\u96E2\u306E\u8AAC\u660E" } } } }, "gates": { "type": "array", "description": "\u65E2\u5B9A\u306E\u30B2\u30FC\u30C8\u3002\u5DE5\u7A0B\u306E\u4F5C\u696D\u306E\u3042\u3068\u306B\u5229\u7528\u5074\u306E\u9053\u5177\u304C\u6D41\u3059\u691C\u67FB\u306E\u30B3\u30DE\u30F3\u30C9\u3002Project \u3092\u59CB\u3081\u308B\u3068\u304D\u306B\u5229\u7528\u5074\u306E\u8A2D\u5B9A\u3078\u5199\u3057\u3001\u5229\u7528\u5074\u304C\u81EA\u5206\u306E\u9053\u5177\u306B\u5408\u308F\u305B\u3066\u5909\u3048\u3066\u3088\u3044", "items": { "$ref": "#/$defs/gate" } }, "placements": { "type": "array", "minItems": 1, "description": "\u7F6E\u304D\u5834\u6240\u306E\u5F62\uFF08\u4EFB\u610F\uFF09\u3002\u540C\u3058\u5DE5\u7A0B\u306E\u307E\u307E\u3001\u4F5C\u308B\u3082\u306E\u3092\u7F6E\u304F\u30EA\u30DD\u30B8\u30C8\u30EA\u306E\u5F62\u3054\u3068\u306B\u3001\u65E2\u5B9A\u306E\u30B2\u30FC\u30C8\u3068\u6210\u679C\u7269\u306E\u7F6E\u304D\u5834\u6240\u3092\u5909\u3048\u308B\u3002\u5229\u7528\u5074\u306F Project \u3092\u59CB\u3081\u308B\u3068\u304D\u306B 1 \u3064\u9078\u3076\uFF08\u6700\u521D\u306E\u3082\u306E\u304C\u65E2\u5B9A\uFF09\u3002\u9078\u3093\u3060\u5F62\u306E gates \u306F\u5B9A\u7FA9\u306E gates \u306E\u4EE3\u308F\u308A\u306B\u5199\u3057\u3001paths \u306F\u6210\u679C\u7269\u306E\u7F6E\u304D\u5834\u6240\u3092\u5909\u3048\u308B", "items": { "$ref": "#/$defs/placement" } } }, "$defs": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*$" }, "section": { "type": "object", "additionalProperties": false, "required": ["heading", "describe"], "properties": { "heading": { "type": "string", "minLength": 1 }, "describe": { "type": "string", "minLength": 1, "description": "\u3053\u306E\u898B\u51FA\u3057\u306E\u4E0B\u306B\u66F8\u304F\u3053\u3068" }, "repeat": { "const": true, "description": "\u9805\u76EE\u3054\u3068\u306B\u7E70\u308A\u8FD4\u3059\u898B\u51FA\u3057\uFF08\u30B9\u30C8\u30FC\u30EA\u30FC\u3054\u3068\u30FB\u753B\u9762\u3054\u3068\u306A\u3069\uFF09\u3002\u898B\u51FA\u3057\u306E\u6587\u5B57\u306F\u9805\u76EE\u306E\u540D\u524D\u306B\u7F6E\u304D\u63DB\u3048\u308B" }, "children": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/section" } }, "item": { "$ref": "#/$defs/id", "description": "\u3053\u306E\u898B\u51FA\u3057\u306E\u4E0B\u306E\u4E00\u3064\u4E00\u3064\u304C\u3001\u3053\u306E\u7A2E\u985E\u306E\u9805\u76EE\u306B\u306A\u308B" } } }, "view": { "description": "\u6210\u679C\u7269\u306E\u898B\u305B\u65B9\uFF08\u4EFB\u610F\uFF09\u3002\u56F3\u30FB\u30AB\u30F3\u30D0\u30F3\u30FB\u30BF\u30A4\u30E0\u30E9\u30A4\u30F3\u30FB\u30AB\u30EC\u30F3\u30C0\u30FC\u30FB\u8868\u30FB\u30D5\u30A9\u30FC\u30E0\u30FB\u30DE\u30C8\u30EA\u30AF\u30B9\u30FB\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\u3092 1 \u3064\u304B\u3001\u914D\u5217\u3067\u5E7E\u3064\u3067\u3082\uFF08as \u3054\u3068\u306B 1 \u3064\u307E\u3067\uFF09\u3002\u9053\u5177\u306F\u898B\u305B\u65B9\u3054\u3068\u306B\u898B\u3048\u65B9\u3092\u51FA\u3057\u3001\u6700\u521D\u306E\u898B\u305B\u65B9\u3067\u958B\u304F\u3002\u6C7A\u3081\u306A\u3044\u6210\u679C\u7269\u306F\u3001\u9053\u5177\u304C\u4E2D\u8EAB\u306E\u5F62\u304B\u3089\u958B\u304D\u65B9\u3092\u6C7A\u3081\u308B", "oneOf": [{ "$ref": "#/$defs/oneView" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/oneView" } }] }, "graphView": { "type": "object", "additionalProperties": false, "required": ["as", "nodes"], "description": "\u56F3\uFF08as: graph\uFF09\u3002\u6210\u679C\u7269\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3054\u3068\u306B\u3001\u70B9\u30FB\u7DDA\u30FB\u67A0\u306E\u3069\u308C\u3067\u63CF\u304F\u304B\u3092\u6C7A\u3081\u308B\u3002\u9805\u76EE\u306E\u6B04 in \u306F\u5165\u308B\u67A0\u306E ID\u3001at \u306F\u70B9\u306E\u5834\u6240 [x, y]\u3001frame \u306F\u67A0\u306E\u5834\u6240\u3068\u5927\u304D\u3055 [x, y, \u5E45, \u9AD8\u3055]\uFF08\u3069\u308C\u3082\u5165\u3063\u3066\u3044\u308B\u67A0\u306E\u5DE6\u4E0A\u304B\u3089\u3002\u7121\u3051\u308C\u3070\u9053\u5177\u304C\u4E26\u3079\u308B\uFF09", "properties": { "as": { "const": "graph" }, "nodes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "\u70B9\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E" }, "edges": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "\u7DDA\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E\u3002\u9805\u76EE\u306F from\u30FBto \u306B\u70B9\u306E ID \u3092\u6301\u3064" }, "sections": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "\u67A0\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E\u3002\u67A0\u306E\u4E2D\u306E\u67A0\u306F in \u306B\u5916\u306E\u67A0\u306E ID" }, "colorBy": { "type": "string", "minLength": 1, "description": "\u70B9\u3068\u67A0\u306E\u8272\u3092\u5206\u3051\u308B\u6B04\u3002\u5024\u3054\u3068\u306B\u8272\u3092\u5909\u3048\u308B\uFF08\u67A0\u306F\u3001\u81EA\u5206\u306E ID \u304C\u305D\u306E\u5024\u306E\u3068\u304D\u3082\u305D\u306E\u8272\uFF09" }, "colors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "description": "colorBy \u306E\u5024 \u2192 \u8272\u3002\u7121\u3044\u5024\u306F\u9053\u5177\u304C\u9078\u3076" }, "edgeColorBy": { "type": "string", "minLength": 1, "description": "\u7DDA\u306E\u8272\u3092\u5206\u3051\u308B\u6B04" }, "edgeColors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "description": "edgeColorBy \u306E\u5024 \u2192 \u8272\u3002\u7121\u3044\u5024\u306F\u9053\u5177\u304C\u9078\u3076" } } }, "kanbanView": { "type": "object", "additionalProperties": false, "required": ["as", "items", "groupBy"], "description": "\u30AB\u30F3\u30D0\u30F3\uFF08as: kanban\uFF09\u30021 \u3064\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u3001\u6B04 groupBy \u306E\u5024\u3054\u3068\u306E\u5217\u306B\u30AB\u30FC\u30C9\u3067\u4E26\u3079\u308B\u3002\u30AB\u30FC\u30C9\u3092\u5225\u306E\u5217\u306B\u52D5\u304B\u3059\u3068\u3001\u305D\u306E\u6B04\u306E\u5024\u304C\u5909\u308F\u308B", "properties": { "as": { "const": "kanban" }, "items": { "$ref": "#/$defs/id", "description": "\u30AB\u30FC\u30C9\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E" }, "groupBy": { "type": "string", "minLength": 1, "description": "\u5217\u3092\u5206\u3051\u308B\u6B04" }, "columns": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u5217\u306E\u4E26\u3073\uFF08\u5024\uFF09\u3002\u66F8\u304B\u306A\u3044\u5024\u306E\u5217\u306F\u3001\u305D\u306E\u3042\u3068\u306B\u51FA\u308B" }, "card": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u30AB\u30FC\u30C9\u306B\u51FA\u3059\u6B04\u3002\u66F8\u304B\u306A\u3051\u308C\u3070\u9053\u5177\u304C\u9078\u3076" } } }, "timelineView": { "type": "object", "additionalProperties": false, "required": ["as", "items", "start", "end"], "description": "\u30BF\u30A4\u30E0\u30E9\u30A4\u30F3\uFF08as: timeline\uFF09\u30021 \u3064\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u3001\u6B04 start \u304B\u3089\u6B04 end \u307E\u3067\u306E\u5E2F\u3067\u65E5\u4ED8\u306E\u8EF8\u306B\u4E26\u3079\u308B\uFF08\u65E5\u4ED8\u306F YYYY-MM-DD\uFF09", "properties": { "as": { "const": "timeline" }, "items": { "$ref": "#/$defs/id", "description": "\u5E2F\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E" }, "start": { "type": "string", "minLength": 1, "description": "\u59CB\u307E\u308A\u306E\u65E5\u4ED8\u306E\u6B04" }, "end": { "type": "string", "minLength": 1, "description": "\u7D42\u308F\u308A\u306E\u65E5\u4ED8\u306E\u6B04" }, "groupBy": { "type": "string", "minLength": 1, "description": "\u5E2F\u306E\u884C\u3092\u5206\u3051\u308B\u6B04" }, "scale": { "enum": ["day", "week", "month"], "description": "\u8EF8\u306E\u76EE\u76DB\u308A" } } }, "calendarView": { "type": "object", "additionalProperties": false, "required": ["as", "items", "date"], "description": "\u30AB\u30EC\u30F3\u30C0\u30FC\uFF08as: calendar\uFF09\u30021 \u3064\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u3001\u6B04 date \u306E\u65E5\uFF08end \u304C\u3042\u308C\u3070 date \u304B\u3089 end \u307E\u3067\uFF09\u306B\u6708\u306E\u66A6\u3067\u4E26\u3079\u308B\uFF08\u65E5\u4ED8\u306F YYYY-MM-DD\uFF09\u3002\u671F\u9650\u306E\u3088\u3046\u306B\u65E5\u4ED8\u304C 1 \u3064\u306E\u9805\u76EE\u306B\u5411\u304F", "properties": { "as": { "const": "calendar" }, "items": { "$ref": "#/$defs/id", "description": "\u66A6\u306B\u7F6E\u304F\u9805\u76EE\u306E\u7A2E\u985E" }, "date": { "type": "string", "minLength": 1, "description": "\u65E5\u4ED8\u306E\u6B04\uFF08\u59CB\u307E\u308A\u306E\u65E5\uFF09" }, "end": { "type": "string", "minLength": 1, "description": "\u7D42\u308F\u308A\u306E\u65E5\u4ED8\u306E\u6B04\u3002\u7121\u3051\u308C\u3070 date \u306E\u65E5\u3060\u3051" } } }, "tableView": { "type": "object", "additionalProperties": false, "required": ["as", "items"], "description": "\u8868\uFF08as: table\uFF09\u30021 \u3064\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u8868\u3067\u958B\u304F\u3068\u304D\u306E\u3001\u6B04\u306E\u4E26\u3073\u30FB\u4E26\u3079\u66FF\u3048\u30FB\u307E\u3068\u3081\u65B9\u30FB\u96A0\u3059\u6B04\u3092\u6C7A\u3081\u308B\u3002\u6C7A\u3081\u306A\u3051\u308C\u3070\u9053\u5177\u304C\u6C7A\u3081\u308B", "properties": { "as": { "const": "table" }, "items": { "$ref": "#/$defs/id", "description": "\u8868\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E" }, "columns": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u6B04\u306E\u4E26\u3073\u3002\u66F8\u304B\u306A\u3044\u6B04\u306F\u3001\u305D\u306E\u3042\u3068\u306B\u51FA\u308B" }, "sort": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["by"], "properties": { "by": { "type": "string", "minLength": 1, "description": "\u4E26\u3079\u66FF\u3048\u308B\u6B04" }, "desc": { "type": "boolean", "description": "\u5927\u304D\u3044\u9806\uFF08\u65B0\u3057\u3044\u9806\uFF09\u3002\u7121\u3051\u308C\u3070\u5C0F\u3055\u3044\u9806" } } }, "description": "\u4E26\u3079\u66FF\u3048\u3002\u524D\u306E\u3082\u306E\u307B\u3069\u5148\u306B\u52B9\u304F" }, "groupBy": { "type": "string", "minLength": 1, "description": "\u884C\u3092\u307E\u3068\u3081\u308B\u6B04" }, "hide": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u96A0\u3059\u6B04" } } }, "formView": { "type": "object", "additionalProperties": false, "required": ["as", "items"], "description": "\u30D5\u30A9\u30FC\u30E0\uFF08as: form\uFF09\u30021 \u3064\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u30011 \u4EF6\u305A\u3064\u306E\u5165\u529B\u306E\u753B\u9762\u3067\u958B\u304F\u3002\u6B04\u306E\u591A\u3044\u53F0\u5E33\u306B\u5411\u304F", "properties": { "as": { "const": "form" }, "items": { "$ref": "#/$defs/id", "description": "1 \u4EF6\u305A\u3064\u958B\u304F\u9805\u76EE\u306E\u7A2E\u985E" }, "fields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u6B04\u306E\u4E26\u3073\u3002\u66F8\u304B\u306A\u3044\u6B04\u306F\u3001\u305D\u306E\u3042\u3068\u306B\u51FA\u308B" } } }, "matrixView": { "type": "object", "additionalProperties": false, "required": ["as", "rows", "columns"], "description": "\u30DE\u30C8\u30EA\u30AF\u30B9\uFF08as: matrix\uFF09\u3002\u884C\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3068\u5217\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u4E26\u3079\u3001\u5F15\u7528\u306E\u8868\u306B\u3042\u308B\u7D44\u306E\u307E\u3059\u76EE\u306B\u5370\u3092\u4ED8\u3051\u308B\u3002\u307E\u3059\u76EE\u3092\u5207\u308A\u66FF\u3048\u308B\u3068\u3001\u5F15\u7528\u306E\u8868\u306E\u7D44\u304C\u5897\u3048\u308B\u30FB\u6E1B\u308B\u3002\u884C\u3068\u5217\u306E\u7A2E\u985E\u306E\u9593\u306B\u306F\u3001\u3069\u3061\u3089\u5411\u304D\u304B\u306E\u5F15\u7528\u306E\u898F\u5247\uFF08cites\uFF09\u304C\u8981\u308B", "properties": { "as": { "const": "matrix" }, "rows": { "$ref": "#/$defs/id", "description": "\u884C\u306E\u9805\u76EE\u306E\u7A2E\u985E\uFF08\u3053\u306E\u6210\u679C\u7269\u306E\u9805\u76EE\uFF09" }, "columns": { "$ref": "#/$defs/id", "description": "\u5217\u306E\u9805\u76EE\u306E\u7A2E\u985E\uFF08\u5B9A\u7FA9\u306E\u3069\u306E\u9805\u76EE\u3067\u3082\u3088\u3044\uFF09" } } }, "mindmapView": { "type": "object", "additionalProperties": false, "required": ["as", "items", "parent"], "description": "\u30DE\u30A4\u30F3\u30C9\u30DE\u30C3\u30D7\uFF08as: mindmap\uFF09\u30021 \u3064\u306E\u9805\u76EE\u306E\u7A2E\u985E\u3092\u3001\u6B04 parent \u306B\u66F8\u3044\u305F\u89AA\u306E\u9805\u76EE\u306E ID \u3067\u3064\u306A\u3044\u3060\u6728\u306B\u3057\u3066\u3001\u4E2D\u5FC3\u304B\u3089\u679D\u3067\u5E83\u3052\u308B\u3002\u70B9\u306E\u8B58\u5225\u306F\u9805\u76EE\u306E ID\u3002\u89AA\u306E\u7121\u3044\u9805\u76EE\u304C\u4E2D\u5FC3\u306E\u3059\u3050\u5916\u306E\u679D\u306B\u306A\u308B\u3002\u679D\u3092\u5225\u306E\u89AA\u3078\u52D5\u304B\u3059\u3068\u3001\u305D\u306E\u6B04\u306E\u5024\u3060\u3051\u304C\u5909\u308F\u308A\u3001\u9805\u76EE\u306E ID \u306F\u5909\u308F\u3089\u306A\u3044\u3002\u89AA\u5B50\u306F\u5F15\u7528\u3067\u306F\u306A\u304F\u3001\u679D\u306E\u5834\u6240\u3084\u4E26\u3073\u306F\u5DE5\u7A0B\u306E\u9806\u3084\u4F9D\u5B58\u3067\u306F\u306A\u3044", "properties": { "as": { "const": "mindmap" }, "items": { "$ref": "#/$defs/id", "description": "\u679D\u306B\u3059\u308B\u9805\u76EE\u306E\u7A2E\u985E" }, "parent": { "type": "string", "minLength": 1, "description": "\u89AA\u306E\u9805\u76EE\u306E ID \u3092\u6301\u3064\u6B04\u3002\u89AA\u306F\u540C\u3058\u7A2E\u985E\u306E\u5B9F\u5728\u3059\u308B\u9805\u76EE\u3067\u3001\u81EA\u5206\u3084\u5B50\u5B6B\u306F\u89AA\u306B\u3067\u304D\u306A\u3044\u3002\u7121\u3051\u308C\u3070\u6839\u306E\u679D\u3002id\u30FBname\u30FBversion\u30FBcites \u3068 colorBy \u306E\u6B04\u306F\u4F7F\u3048\u306A\u3044" }, "layout": { "enum": ["radial", "right", "tree"], "description": "\u679D\u306E\u5E83\u3052\u65B9\u3002radial \u306F\u4E2D\u5FC3\u304B\u3089\u56DB\u65B9\u3001right \u306F\u53F3\u3078\u3001tree \u306F\u4E0A\u304B\u3089\u4E0B\u3078\u3002\u66F8\u304B\u306A\u3051\u308C\u3070\u9053\u5177\u304C\u9078\u3076\u3002\u898B\u3048\u65B9\u3060\u3051\u3067\u3001\u9805\u76EE\u306E\u4E2D\u8EAB\u3084\u95A2\u4FC2\u306F\u5909\u3048\u306A\u3044" }, "colorBy": { "type": "string", "minLength": 1, "description": "\u679D\u306E\u8272\u3092\u5206\u3051\u308B\u6B04" }, "colors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "description": "colorBy \u306E\u5024 \u2192 \u8272\u3002\u7121\u3044\u5024\u306F\u9053\u5177\u304C\u9078\u3076" } } }, "oneView": { "oneOf": [{ "$ref": "#/$defs/graphView" }, { "$ref": "#/$defs/kanbanView" }, { "$ref": "#/$defs/timelineView" }, { "$ref": "#/$defs/calendarView" }, { "$ref": "#/$defs/tableView" }, { "$ref": "#/$defs/formView" }, { "$ref": "#/$defs/matrixView" }, { "$ref": "#/$defs/mindmapView" }] }, "gate": { "type": "object", "additionalProperties": false, "required": ["name", "run"], "properties": { "name": { "type": "string", "minLength": 1, "description": "\u30B2\u30FC\u30C8\u306E\u540D\u524D\uFF08\u7D50\u679C\u306B\u51FA\u308B\uFF09" }, "run": { "type": "string", "minLength": 1, "description": "\u6D41\u3059\u30B3\u30DE\u30F3\u30C9\uFF08\u4F5C\u696D\u306E\u5834\u6240\u3067 shell \u304C\u6D41\u3059\uFF09" }, "limitSeconds": { "type": "number", "exclusiveMinimum": 0, "description": "\u5236\u9650\u6642\u9593\uFF08\u79D2\uFF09" }, "phases": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "\u6D41\u3059\u5DE5\u7A0B\u3002\u7121\u3051\u308C\u3070\u3069\u306E\u5DE5\u7A0B\u3067\u3082\u6D41\u3059" }, "when": { "enum": ["work", "integration", "both"], "description": "\u6D41\u3059\u6642\u70B9\u3002work \u306F\u4F5C\u696D\u306E\u56DE\uFF08\u4F5C\u696D\u306E\u3042\u3068\u3001\u78BA\u304B\u3081\u306E\u524D\uFF09\u3060\u3051\u3001integration \u306F\u4F5C\u696D\u306E\u6210\u679C\u3092\u53D6\u308A\u8FBC\u3080\u76F4\u524D\u306E\u7248\uFF08\u53D6\u308A\u8FBC\u307F\u306E\u5019\u88DC\uFF09\u3060\u3051\u3001both \u306F\u4E21\u65B9\u3002\u66F8\u304B\u306A\u3051\u308C\u3070 both\u3002\u5229\u7528\u5074\u306B\u53D6\u308A\u8FBC\u307F\u306E\u6BB5\u304C\u7121\u3051\u308C\u3070\u3001integration \u3082\u4F5C\u696D\u306E\u6642\u70B9\u3067\u6D41\u3059\uFF08\u6D41\u3055\u305A\u306B\u6E08\u307E\u305B\u306A\u3044\uFF09\u3002\u6642\u70B9\u3092\u5909\u3048\u308B\u3053\u3068\u306F\u30B2\u30FC\u30C8\u306E\u5B9F\u884C\u306E\u5951\u7D04\u306E\u5909\u66F4\u3068\u3057\u3066\u6271\u3046" }, "heavy": { "type": "boolean", "description": "\u91CD\u3044\u691C\u67FB\u3002\u5229\u7528\u5074\u306F\u540C\u3058\u6A5F\u68B0\u3067\u540C\u6642\u306B 1 \u672C\u3060\u3051\u6D41\u3059\u3002\u6D41\u3059\u9806\u306E\u6307\u5B9A\u3060\u3051\u3067\u3001\u7D50\u679C\u306E\u610F\u5473\u306F\u5909\u3048\u306A\u3044" }, "results": { "type": "object", "additionalProperties": false, "required": ["format", "path"], "properties": { "format": { "enum": ["vitest-json", "checks-json"], "description": "\u7D50\u679C\u306E\u30D5\u30A1\u30A4\u30EB\u306E\u5F62\u3002vitest-json \u306F\u8A66\u9A13\u3054\u3068\u306E\u7D50\u679C\u3001checks-json \u306F\u691C\u67FB\u306E\u884C\uFF08id\u30FB\u7A2E\u985E\u30FB\u5BFE\u8C61\u30FB\u671F\u5F85\u30FB\u5B9F\u969B\u30FB\u72B6\u614B\uFF09" }, "path": { "type": "string", "minLength": 1, "description": "\u30B3\u30DE\u30F3\u30C9\u304C\u66F8\u304F\u7D50\u679C\u306E\u30D5\u30A1\u30A4\u30EB\uFF08\u4F5C\u696D\u306E\u5834\u6240\u306E root \u304B\u3089\u306E\u9053\u7B4B\uFF09" }, "unmeasured": { "type": "array", "minItems": 1, "maxItems": 200, "description": "format \u304C checks-json \u306E\u3068\u304D\u3060\u3051\u3002\u540D\u6307\u3057\u3057\u305F\u884C\u306B\u9650\u308A\u3001unmeasured\uFF08\u6E2C\u308C\u306A\u304B\u3063\u305F\uFF09\u306E\u307E\u307E\u3067\u3082\u30B2\u30FC\u30C8\u3092\u6B62\u3081\u305A\u78BA\u304B\u3081\u5F79\u3078\u9032\u3081\u308B\u3002\u5408\u683C\u306E\u610F\u5473\u3067\u306F\u306A\u3044\uFF08\u78BA\u304B\u3081\u5F79\u306F\u305D\u306E\u884C\u3092\u300E\u6E80\u305F\u3059\u300F\u306E\u6839\u62E0\u306B\u3067\u304D\u306A\u3044\uFF09\u3002fail\u30FBerror\u30FB\u884C\u306E\u6B20\u843D\u306F\u4ECA\u3069\u304A\u308A\u843D\u3061\u308B\u3002\u65E2\u5B9A\uFF08\u66F8\u304B\u306A\u3044\uFF09\u306F\u5168\u884C pass", "items": { "type": "object", "additionalProperties": false, "required": ["check", "reason", "needs"], "properties": { "check": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$", "description": "\u884C\u306E id\u30021 \u3064\u305A\u3064\u540D\u6307\u3057\u3059\u308B\uFF08\u30EF\u30A4\u30EB\u30C9\u30AB\u30FC\u30C9\u306F\u7121\u3044\uFF09" }, "reason": { "type": "string", "minLength": 1, "maxLength": 500, "description": "\u306A\u305C\u4ECA\u306F\u6E2C\u308C\u306A\u3044\u304B" }, "needs": { "type": "string", "minLength": 1, "maxLength": 500, "description": "\u6E2C\u308B\u306E\u306B\u8DB3\u308A\u306A\u3044\u6750\u6599" }, "until": { "type": "string", "minLength": 1, "description": "\u305D\u306E\u6E2C\u5B9A\u304C\u8981\u308B\u5DE5\u7A0B\u306E id\u3002\u305D\u306E\u5DE5\u7A0B\u306E\u53D7\u3051\u5165\u308C\u3067\u306F\u3001\u540C\u3058\u30B2\u30FC\u30C8\u306E\u540C\u3058\u884C\u304C pass \u3067\u306A\u3051\u308C\u3070\u53D7\u3051\u5165\u308C\u3092\u6B62\u3081\u308B\u3002\u66F8\u304B\u306A\u3051\u308C\u3070\u53D7\u3051\u5165\u308C\u306B\u306F\u8981\u3089\u306A\u3044\u672A\u6E2C\u5B9A\u3068\u3057\u3066\u5F15\u304D\u7D99\u3050\u3060\u3051" } } } } }, "description": "\u691C\u67FB\u3054\u3068\u306E\u7D50\u679C\u3092\u5BA3\u8A00\u3059\u308B\u3002\u9053\u5177\u306F\u7D42\u4E86\u5024\u306B\u52A0\u3048\u3066\u3053\u306E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u3001\u884C\u3054\u3068\u306B\u8A18\u9332\u3057\u3066\u5F15\u7528\u3067\u304D\u308B\u3088\u3046\u306B\u3059\u308B\u3002\u8AAD\u3081\u306A\u3044\u30FB\u5F62\u304C\u9055\u3046\u30FB\u6B20\u3051\u305F\u7D50\u679C\u306F\u901A\u3063\u305F\u3053\u3068\u306B\u3057\u306A\u3044" }, "compare": { "const": "baseline", "description": "\u843D\u3061\u305F\u3068\u304D\u3001\u57FA\u6E96\u7248\u3067\u3082\u540C\u3058\u9078\u629E\u3092\u6D41\u3057\u3066\u7167\u3089\u3057\u3001\u65B0\u3057\u3044\u56DE\u5E30\u3068\u65E2\u5B58\u306E\u5931\u6557\u3092\u5206\u3051\u308B\u3002results \u3068 select \u304C\u305D\u308D\u3046\u3068\u304D\u3060\u3051\u52B9\u304F" }, "existing": { "enum": ["decide", "block"], "description": "\u65E2\u5B58\u306E\u5931\u6557\uFF08\u57FA\u6E96\u7248\u3067\u3082\u540C\u3058\u539F\u56E0\u3067\u843D\u3061\u308B\uFF09\u306E\u6271\u3044\u3002decide \u306F\u5224\u65AD\u3059\u308B\u4EBA\u306E\u660E\u793A\u306E\u53D7\u3051\u5165\u308C\u3067\u9032\u3081\u308B\uFF08\u65E2\u5B9A\uFF09\u3001block \u306F\u53D7\u3051\u5165\u308C\u3055\u305B\u306A\u3044\u3002\u901A\u3063\u305F\u3053\u3068\u306B\u3059\u308B\u5024\u306F\u7121\u3044" }, "select": { "type": "string", "minLength": 1, "description": "\u6D41\u3059\u8A66\u9A13\u306E\u9078\u629E\u3092\u4F5C\u308B\u30B3\u30DE\u30F3\u30C9\u3002\u6D41\u3059\u524D\u306B\u4E00\u89A7\u3092\u4F5C\u3063\u3066\u56FA\u5B9A\u3057\u3001\u8A18\u9332\u306B\u5165\u308C\u308B" }, "allowSkip": { "const": true, "description": "\u9078\u3093\u3060\u8A66\u9A13\u306E skip \u3092\u5931\u6557\u306B\u3057\u306A\u3044\u3002\u66F8\u304B\u306A\u3051\u308C\u3070 skip \u306F\u672A\u5B9F\u65BD\u3068\u3057\u3066\u6271\u3046" }, "environment": { "type": "object", "additionalProperties": false, "properties": { "history": { "oneOf": [{ "const": "full" }, { "type": "integer", "minimum": 1 }], "description": "\u4F5C\u696D\u306E\u5834\u6240\u306B\u8981\u308B\u5C65\u6B74\u3002full \u306F\u6839\u307E\u3067\u3001\u6570\u306F\u57FA\u6E96\u7248\u304B\u3089\u305D\u306E\u6DF1\u3055\u307E\u3067" }, "tags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "\u4F5C\u696D\u306E\u5834\u6240\u306B\u8981\u308B tag\uFF08\u6B63\u672C\u3068\u540C\u3058 commit \u3067\u3042\u308B\u3053\u3068\uFF09" }, "source": { "type": "string", "minLength": 1, "description": "\u5C65\u6B74\u3068 tag \u306E\u6B63\u672C" }, "prepare": { "type": "string", "minLength": 1, "description": "\u672C\u4F53\u306E\u524D\u306B\u6D41\u3059\u3001\u8A66\u9A13\u306E\u74B0\u5883\u3092\u7528\u610F\u3059\u308B\u30B3\u30DE\u30F3\u30C9" }, "check": { "type": "string", "minLength": 1, "description": "\u7528\u610F\u306E\u3042\u3068\u306B\u6D41\u3059\u3001\u74B0\u5883\u304C\u305D\u308D\u3063\u305F\u3053\u3068\u3092\u78BA\u304B\u3081\u308B\u30B3\u30DE\u30F3\u30C9" }, "mark": { "const": "required", "description": "\u78BA\u304B\u3081\u304C\u74B0\u5883\u306E\u5370\u3092\u66F8\u304F\u3053\u3068\u3092\u6C42\u3081\u308B\u3002\u5370\u304C\u7121\u3044\u30FB\u8AAD\u3081\u306A\u3044\u3068\u304D\u306F\u74B0\u5883\u306E\u4E0D\u5099" } }, "description": "\u8A66\u9A13\u306E\u74B0\u5883\u3002\u7528\u610F\u3068\u78BA\u304B\u3081\u304C\u6E80\u305F\u3055\u308C\u306A\u3051\u308C\u3070\u672C\u4F53\u3092\u6D41\u3055\u305A\u3001\u74B0\u5883\u306E\u4E0D\u5099\u3068\u3057\u3066\u6B62\u3081\u308B\uFF08\u4F5C\u696D\u5F79\u306B\u306F\u8FD4\u3055\u306A\u3044\uFF09" }, "shareBaseline": { "const": "across-targets", "description": "\u57FA\u6E96\u7248\u306E\u56DE\u3092\u3001\u5BFE\u8C61\uFF08\u5358\u4F4D\u30FB\u8A08\u753B\uFF09\u306E\u9055\u3046\u56DE\u3068\u5206\u3051\u5408\u3046\u3002\u8A66\u9A13\u306E\u672C\u4F53\u304C\u5BFE\u8C61\u306B\u3088\u3089\u306A\u3044\u30B2\u30FC\u30C8\u3060\u3051\u306B\u66F8\u304F" }, "base": { "const": "pass", "description": "\u7D42\u4E86\u5024\u3060\u3051\u306E\u30B2\u30FC\u30C8\u304C\u3001\u57FA\u6E96\u7248\u3067\u3082\u901A\u308B\u3053\u3068\u3092\u6C42\u3081\u308B\uFF08\u57FA\u6E96\u7248\u3067\u901A\u3063\u305F\u8A18\u9332\u306F\u4F7F\u3044\u56DE\u3057\u3066\u3088\u3044\uFF09" } } }, "placement": { "type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1, "description": "\u3069\u3093\u306A\u3068\u304D\u306B\u9078\u3076\u304B" }, "gates": { "type": "array", "items": { "$ref": "#/$defs/gate" }, "description": "\u3053\u306E\u5F62\u306E\u65E2\u5B9A\u306E\u30B2\u30FC\u30C8\u3002\u66F8\u3051\u3070\u5B9A\u7FA9\u306E gates \u306E\u4EE3\u308F\u308A\u306B\u5199\u3059\u3002\u66F8\u304B\u306A\u3051\u308C\u3070\u5B9A\u7FA9\u306E gates" }, "paths": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?![\\s\\S]*\\.\\.)[^\\\\\\r\\n\\u2028\\u2029]+$" }, "description": "\u6210\u679C\u7269\u306E ID \u2192 \u7F6E\u304D\u5834\u6240\uFF08\u30EA\u30DD\u30B8\u30C8\u30EA\u306E\u4E2D\u306E\u76F8\u5BFE\u306E path\u3002.. \u3068 \\ \u3068\u6539\u884C\u3092\u542B\u307E\u306A\u3044\u3002/ \u3067\u7D42\u308F\u308C\u3070\u5834\u6240\u306E\u4E0B\u306E\u30D5\u30A1\u30A4\u30EB\u5168\u90E8\uFF09\u3002\u66F8\u304B\u306A\u3044\u6210\u679C\u7269\u306F\u5229\u7528\u5074\u306E\u65E2\u5B9A\u306E\u7F6E\u304D\u5834\u6240" } } } } };
 var func1 = Object.prototype.hasOwnProperty;
 var func2 = require_ucs2length().default;
 var pattern4 = new RegExp("^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*$", "u");
@@ -2001,8 +2001,9 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate23.evaluated = { "dynamicProps": true, "dynamicItems": true };
-var schema81 = { "type": "object", "additionalProperties": false, "required": ["name", "run"], "properties": { "name": { "type": "string", "minLength": 1, "description": "\u30B2\u30FC\u30C8\u306E\u540D\u524D\uFF08\u7D50\u679C\u306B\u51FA\u308B\uFF09" }, "run": { "type": "string", "minLength": 1, "description": "\u6D41\u3059\u30B3\u30DE\u30F3\u30C9\uFF08\u4F5C\u696D\u306E\u5834\u6240\u3067 shell \u304C\u6D41\u3059\uFF09" }, "limitSeconds": { "type": "number", "exclusiveMinimum": 0, "description": "\u5236\u9650\u6642\u9593\uFF08\u79D2\uFF09" }, "phases": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "\u6D41\u3059\u5DE5\u7A0B\u3002\u7121\u3051\u308C\u3070\u3069\u306E\u5DE5\u7A0B\u3067\u3082\u6D41\u3059" }, "when": { "enum": ["work", "integration", "both"], "description": "\u6D41\u3059\u6642\u70B9\u3002work \u306F\u4F5C\u696D\u306E\u56DE\uFF08\u4F5C\u696D\u306E\u3042\u3068\u3001\u78BA\u304B\u3081\u306E\u524D\uFF09\u3060\u3051\u3001integration \u306F\u4F5C\u696D\u306E\u6210\u679C\u3092\u53D6\u308A\u8FBC\u3080\u76F4\u524D\u306E\u7248\uFF08\u53D6\u308A\u8FBC\u307F\u306E\u5019\u88DC\uFF09\u3060\u3051\u3001both \u306F\u4E21\u65B9\u3002\u66F8\u304B\u306A\u3051\u308C\u3070 both\u3002\u5229\u7528\u5074\u306B\u53D6\u308A\u8FBC\u307F\u306E\u6BB5\u304C\u7121\u3051\u308C\u3070\u3001integration \u3082\u4F5C\u696D\u306E\u6642\u70B9\u3067\u6D41\u3059\uFF08\u6D41\u3055\u305A\u306B\u6E08\u307E\u305B\u306A\u3044\uFF09\u3002\u6642\u70B9\u3092\u5909\u3048\u308B\u3053\u3068\u306F\u30B2\u30FC\u30C8\u306E\u5B9F\u884C\u306E\u5951\u7D04\u306E\u5909\u66F4\u3068\u3057\u3066\u6271\u3046" }, "heavy": { "type": "boolean", "description": "\u91CD\u3044\u691C\u67FB\u3002\u5229\u7528\u5074\u306F\u540C\u3058\u6A5F\u68B0\u3067\u540C\u6642\u306B 1 \u672C\u3060\u3051\u6D41\u3059\u3002\u6D41\u3059\u9806\u306E\u6307\u5B9A\u3060\u3051\u3067\u3001\u7D50\u679C\u306E\u610F\u5473\u306F\u5909\u3048\u306A\u3044" }, "results": { "type": "object", "additionalProperties": false, "required": ["format", "path"], "properties": { "format": { "enum": ["vitest-json", "checks-json"], "description": "\u7D50\u679C\u306E\u30D5\u30A1\u30A4\u30EB\u306E\u5F62\u3002vitest-json \u306F\u8A66\u9A13\u3054\u3068\u306E\u7D50\u679C\u3001checks-json \u306F\u691C\u67FB\u306E\u884C\uFF08id\u30FB\u7A2E\u985E\u30FB\u5BFE\u8C61\u30FB\u671F\u5F85\u30FB\u5B9F\u969B\u30FB\u72B6\u614B\uFF09" }, "path": { "type": "string", "minLength": 1, "description": "\u30B3\u30DE\u30F3\u30C9\u304C\u66F8\u304F\u7D50\u679C\u306E\u30D5\u30A1\u30A4\u30EB\uFF08\u4F5C\u696D\u306E\u5834\u6240\u306E root \u304B\u3089\u306E\u9053\u7B4B\uFF09" } }, "description": "\u691C\u67FB\u3054\u3068\u306E\u7D50\u679C\u3092\u5BA3\u8A00\u3059\u308B\u3002\u9053\u5177\u306F\u7D42\u4E86\u5024\u306B\u52A0\u3048\u3066\u3053\u306E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u3001\u884C\u3054\u3068\u306B\u8A18\u9332\u3057\u3066\u5F15\u7528\u3067\u304D\u308B\u3088\u3046\u306B\u3059\u308B\u3002\u8AAD\u3081\u306A\u3044\u30FB\u5F62\u304C\u9055\u3046\u30FB\u6B20\u3051\u305F\u7D50\u679C\u306F\u901A\u3063\u305F\u3053\u3068\u306B\u3057\u306A\u3044" }, "compare": { "const": "baseline", "description": "\u843D\u3061\u305F\u3068\u304D\u3001\u57FA\u6E96\u7248\u3067\u3082\u540C\u3058\u9078\u629E\u3092\u6D41\u3057\u3066\u7167\u3089\u3057\u3001\u65B0\u3057\u3044\u56DE\u5E30\u3068\u65E2\u5B58\u306E\u5931\u6557\u3092\u5206\u3051\u308B\u3002results \u3068 select \u304C\u305D\u308D\u3046\u3068\u304D\u3060\u3051\u52B9\u304F" }, "existing": { "enum": ["decide", "block"], "description": "\u65E2\u5B58\u306E\u5931\u6557\uFF08\u57FA\u6E96\u7248\u3067\u3082\u540C\u3058\u539F\u56E0\u3067\u843D\u3061\u308B\uFF09\u306E\u6271\u3044\u3002decide \u306F\u5224\u65AD\u3059\u308B\u4EBA\u306E\u660E\u793A\u306E\u53D7\u3051\u5165\u308C\u3067\u9032\u3081\u308B\uFF08\u65E2\u5B9A\uFF09\u3001block \u306F\u53D7\u3051\u5165\u308C\u3055\u305B\u306A\u3044\u3002\u901A\u3063\u305F\u3053\u3068\u306B\u3059\u308B\u5024\u306F\u7121\u3044" }, "select": { "type": "string", "minLength": 1, "description": "\u6D41\u3059\u8A66\u9A13\u306E\u9078\u629E\u3092\u4F5C\u308B\u30B3\u30DE\u30F3\u30C9\u3002\u6D41\u3059\u524D\u306B\u4E00\u89A7\u3092\u4F5C\u3063\u3066\u56FA\u5B9A\u3057\u3001\u8A18\u9332\u306B\u5165\u308C\u308B" }, "allowSkip": { "const": true, "description": "\u9078\u3093\u3060\u8A66\u9A13\u306E skip \u3092\u5931\u6557\u306B\u3057\u306A\u3044\u3002\u66F8\u304B\u306A\u3051\u308C\u3070 skip \u306F\u672A\u5B9F\u65BD\u3068\u3057\u3066\u6271\u3046" }, "environment": { "type": "object", "additionalProperties": false, "properties": { "history": { "oneOf": [{ "const": "full" }, { "type": "integer", "minimum": 1 }], "description": "\u4F5C\u696D\u306E\u5834\u6240\u306B\u8981\u308B\u5C65\u6B74\u3002full \u306F\u6839\u307E\u3067\u3001\u6570\u306F\u57FA\u6E96\u7248\u304B\u3089\u305D\u306E\u6DF1\u3055\u307E\u3067" }, "tags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "\u4F5C\u696D\u306E\u5834\u6240\u306B\u8981\u308B tag\uFF08\u6B63\u672C\u3068\u540C\u3058 commit \u3067\u3042\u308B\u3053\u3068\uFF09" }, "source": { "type": "string", "minLength": 1, "description": "\u5C65\u6B74\u3068 tag \u306E\u6B63\u672C" }, "prepare": { "type": "string", "minLength": 1, "description": "\u672C\u4F53\u306E\u524D\u306B\u6D41\u3059\u3001\u8A66\u9A13\u306E\u74B0\u5883\u3092\u7528\u610F\u3059\u308B\u30B3\u30DE\u30F3\u30C9" }, "check": { "type": "string", "minLength": 1, "description": "\u7528\u610F\u306E\u3042\u3068\u306B\u6D41\u3059\u3001\u74B0\u5883\u304C\u305D\u308D\u3063\u305F\u3053\u3068\u3092\u78BA\u304B\u3081\u308B\u30B3\u30DE\u30F3\u30C9" }, "mark": { "const": "required", "description": "\u78BA\u304B\u3081\u304C\u74B0\u5883\u306E\u5370\u3092\u66F8\u304F\u3053\u3068\u3092\u6C42\u3081\u308B\u3002\u5370\u304C\u7121\u3044\u30FB\u8AAD\u3081\u306A\u3044\u3068\u304D\u306F\u74B0\u5883\u306E\u4E0D\u5099" } }, "description": "\u8A66\u9A13\u306E\u74B0\u5883\u3002\u7528\u610F\u3068\u78BA\u304B\u3081\u304C\u6E80\u305F\u3055\u308C\u306A\u3051\u308C\u3070\u672C\u4F53\u3092\u6D41\u3055\u305A\u3001\u74B0\u5883\u306E\u4E0D\u5099\u3068\u3057\u3066\u6B62\u3081\u308B\uFF08\u4F5C\u696D\u5F79\u306B\u306F\u8FD4\u3055\u306A\u3044\uFF09" }, "shareBaseline": { "const": "across-targets", "description": "\u57FA\u6E96\u7248\u306E\u56DE\u3092\u3001\u5BFE\u8C61\uFF08\u5358\u4F4D\u30FB\u8A08\u753B\uFF09\u306E\u9055\u3046\u56DE\u3068\u5206\u3051\u5408\u3046\u3002\u8A66\u9A13\u306E\u672C\u4F53\u304C\u5BFE\u8C61\u306B\u3088\u3089\u306A\u3044\u30B2\u30FC\u30C8\u3060\u3051\u306B\u66F8\u304F" }, "base": { "const": "pass", "description": "\u7D42\u4E86\u5024\u3060\u3051\u306E\u30B2\u30FC\u30C8\u304C\u3001\u57FA\u6E96\u7248\u3067\u3082\u901A\u308B\u3053\u3068\u3092\u6C42\u3081\u308B\uFF08\u57FA\u6E96\u7248\u3067\u901A\u3063\u305F\u8A18\u9332\u306F\u4F7F\u3044\u56DE\u3057\u3066\u3088\u3044\uFF09" } } };
+var schema81 = { "type": "object", "additionalProperties": false, "required": ["name", "run"], "properties": { "name": { "type": "string", "minLength": 1, "description": "\u30B2\u30FC\u30C8\u306E\u540D\u524D\uFF08\u7D50\u679C\u306B\u51FA\u308B\uFF09" }, "run": { "type": "string", "minLength": 1, "description": "\u6D41\u3059\u30B3\u30DE\u30F3\u30C9\uFF08\u4F5C\u696D\u306E\u5834\u6240\u3067 shell \u304C\u6D41\u3059\uFF09" }, "limitSeconds": { "type": "number", "exclusiveMinimum": 0, "description": "\u5236\u9650\u6642\u9593\uFF08\u79D2\uFF09" }, "phases": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "\u6D41\u3059\u5DE5\u7A0B\u3002\u7121\u3051\u308C\u3070\u3069\u306E\u5DE5\u7A0B\u3067\u3082\u6D41\u3059" }, "when": { "enum": ["work", "integration", "both"], "description": "\u6D41\u3059\u6642\u70B9\u3002work \u306F\u4F5C\u696D\u306E\u56DE\uFF08\u4F5C\u696D\u306E\u3042\u3068\u3001\u78BA\u304B\u3081\u306E\u524D\uFF09\u3060\u3051\u3001integration \u306F\u4F5C\u696D\u306E\u6210\u679C\u3092\u53D6\u308A\u8FBC\u3080\u76F4\u524D\u306E\u7248\uFF08\u53D6\u308A\u8FBC\u307F\u306E\u5019\u88DC\uFF09\u3060\u3051\u3001both \u306F\u4E21\u65B9\u3002\u66F8\u304B\u306A\u3051\u308C\u3070 both\u3002\u5229\u7528\u5074\u306B\u53D6\u308A\u8FBC\u307F\u306E\u6BB5\u304C\u7121\u3051\u308C\u3070\u3001integration \u3082\u4F5C\u696D\u306E\u6642\u70B9\u3067\u6D41\u3059\uFF08\u6D41\u3055\u305A\u306B\u6E08\u307E\u305B\u306A\u3044\uFF09\u3002\u6642\u70B9\u3092\u5909\u3048\u308B\u3053\u3068\u306F\u30B2\u30FC\u30C8\u306E\u5B9F\u884C\u306E\u5951\u7D04\u306E\u5909\u66F4\u3068\u3057\u3066\u6271\u3046" }, "heavy": { "type": "boolean", "description": "\u91CD\u3044\u691C\u67FB\u3002\u5229\u7528\u5074\u306F\u540C\u3058\u6A5F\u68B0\u3067\u540C\u6642\u306B 1 \u672C\u3060\u3051\u6D41\u3059\u3002\u6D41\u3059\u9806\u306E\u6307\u5B9A\u3060\u3051\u3067\u3001\u7D50\u679C\u306E\u610F\u5473\u306F\u5909\u3048\u306A\u3044" }, "results": { "type": "object", "additionalProperties": false, "required": ["format", "path"], "properties": { "format": { "enum": ["vitest-json", "checks-json"], "description": "\u7D50\u679C\u306E\u30D5\u30A1\u30A4\u30EB\u306E\u5F62\u3002vitest-json \u306F\u8A66\u9A13\u3054\u3068\u306E\u7D50\u679C\u3001checks-json \u306F\u691C\u67FB\u306E\u884C\uFF08id\u30FB\u7A2E\u985E\u30FB\u5BFE\u8C61\u30FB\u671F\u5F85\u30FB\u5B9F\u969B\u30FB\u72B6\u614B\uFF09" }, "path": { "type": "string", "minLength": 1, "description": "\u30B3\u30DE\u30F3\u30C9\u304C\u66F8\u304F\u7D50\u679C\u306E\u30D5\u30A1\u30A4\u30EB\uFF08\u4F5C\u696D\u306E\u5834\u6240\u306E root \u304B\u3089\u306E\u9053\u7B4B\uFF09" }, "unmeasured": { "type": "array", "minItems": 1, "maxItems": 200, "description": "format \u304C checks-json \u306E\u3068\u304D\u3060\u3051\u3002\u540D\u6307\u3057\u3057\u305F\u884C\u306B\u9650\u308A\u3001unmeasured\uFF08\u6E2C\u308C\u306A\u304B\u3063\u305F\uFF09\u306E\u307E\u307E\u3067\u3082\u30B2\u30FC\u30C8\u3092\u6B62\u3081\u305A\u78BA\u304B\u3081\u5F79\u3078\u9032\u3081\u308B\u3002\u5408\u683C\u306E\u610F\u5473\u3067\u306F\u306A\u3044\uFF08\u78BA\u304B\u3081\u5F79\u306F\u305D\u306E\u884C\u3092\u300E\u6E80\u305F\u3059\u300F\u306E\u6839\u62E0\u306B\u3067\u304D\u306A\u3044\uFF09\u3002fail\u30FBerror\u30FB\u884C\u306E\u6B20\u843D\u306F\u4ECA\u3069\u304A\u308A\u843D\u3061\u308B\u3002\u65E2\u5B9A\uFF08\u66F8\u304B\u306A\u3044\uFF09\u306F\u5168\u884C pass", "items": { "type": "object", "additionalProperties": false, "required": ["check", "reason", "needs"], "properties": { "check": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$", "description": "\u884C\u306E id\u30021 \u3064\u305A\u3064\u540D\u6307\u3057\u3059\u308B\uFF08\u30EF\u30A4\u30EB\u30C9\u30AB\u30FC\u30C9\u306F\u7121\u3044\uFF09" }, "reason": { "type": "string", "minLength": 1, "maxLength": 500, "description": "\u306A\u305C\u4ECA\u306F\u6E2C\u308C\u306A\u3044\u304B" }, "needs": { "type": "string", "minLength": 1, "maxLength": 500, "description": "\u6E2C\u308B\u306E\u306B\u8DB3\u308A\u306A\u3044\u6750\u6599" }, "until": { "type": "string", "minLength": 1, "description": "\u305D\u306E\u6E2C\u5B9A\u304C\u8981\u308B\u5DE5\u7A0B\u306E id\u3002\u305D\u306E\u5DE5\u7A0B\u306E\u53D7\u3051\u5165\u308C\u3067\u306F\u3001\u540C\u3058\u30B2\u30FC\u30C8\u306E\u540C\u3058\u884C\u304C pass \u3067\u306A\u3051\u308C\u3070\u53D7\u3051\u5165\u308C\u3092\u6B62\u3081\u308B\u3002\u66F8\u304B\u306A\u3051\u308C\u3070\u53D7\u3051\u5165\u308C\u306B\u306F\u8981\u3089\u306A\u3044\u672A\u6E2C\u5B9A\u3068\u3057\u3066\u5F15\u304D\u7D99\u3050\u3060\u3051" } } } } }, "description": "\u691C\u67FB\u3054\u3068\u306E\u7D50\u679C\u3092\u5BA3\u8A00\u3059\u308B\u3002\u9053\u5177\u306F\u7D42\u4E86\u5024\u306B\u52A0\u3048\u3066\u3053\u306E\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u3001\u884C\u3054\u3068\u306B\u8A18\u9332\u3057\u3066\u5F15\u7528\u3067\u304D\u308B\u3088\u3046\u306B\u3059\u308B\u3002\u8AAD\u3081\u306A\u3044\u30FB\u5F62\u304C\u9055\u3046\u30FB\u6B20\u3051\u305F\u7D50\u679C\u306F\u901A\u3063\u305F\u3053\u3068\u306B\u3057\u306A\u3044" }, "compare": { "const": "baseline", "description": "\u843D\u3061\u305F\u3068\u304D\u3001\u57FA\u6E96\u7248\u3067\u3082\u540C\u3058\u9078\u629E\u3092\u6D41\u3057\u3066\u7167\u3089\u3057\u3001\u65B0\u3057\u3044\u56DE\u5E30\u3068\u65E2\u5B58\u306E\u5931\u6557\u3092\u5206\u3051\u308B\u3002results \u3068 select \u304C\u305D\u308D\u3046\u3068\u304D\u3060\u3051\u52B9\u304F" }, "existing": { "enum": ["decide", "block"], "description": "\u65E2\u5B58\u306E\u5931\u6557\uFF08\u57FA\u6E96\u7248\u3067\u3082\u540C\u3058\u539F\u56E0\u3067\u843D\u3061\u308B\uFF09\u306E\u6271\u3044\u3002decide \u306F\u5224\u65AD\u3059\u308B\u4EBA\u306E\u660E\u793A\u306E\u53D7\u3051\u5165\u308C\u3067\u9032\u3081\u308B\uFF08\u65E2\u5B9A\uFF09\u3001block \u306F\u53D7\u3051\u5165\u308C\u3055\u305B\u306A\u3044\u3002\u901A\u3063\u305F\u3053\u3068\u306B\u3059\u308B\u5024\u306F\u7121\u3044" }, "select": { "type": "string", "minLength": 1, "description": "\u6D41\u3059\u8A66\u9A13\u306E\u9078\u629E\u3092\u4F5C\u308B\u30B3\u30DE\u30F3\u30C9\u3002\u6D41\u3059\u524D\u306B\u4E00\u89A7\u3092\u4F5C\u3063\u3066\u56FA\u5B9A\u3057\u3001\u8A18\u9332\u306B\u5165\u308C\u308B" }, "allowSkip": { "const": true, "description": "\u9078\u3093\u3060\u8A66\u9A13\u306E skip \u3092\u5931\u6557\u306B\u3057\u306A\u3044\u3002\u66F8\u304B\u306A\u3051\u308C\u3070 skip \u306F\u672A\u5B9F\u65BD\u3068\u3057\u3066\u6271\u3046" }, "environment": { "type": "object", "additionalProperties": false, "properties": { "history": { "oneOf": [{ "const": "full" }, { "type": "integer", "minimum": 1 }], "description": "\u4F5C\u696D\u306E\u5834\u6240\u306B\u8981\u308B\u5C65\u6B74\u3002full \u306F\u6839\u307E\u3067\u3001\u6570\u306F\u57FA\u6E96\u7248\u304B\u3089\u305D\u306E\u6DF1\u3055\u307E\u3067" }, "tags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "\u4F5C\u696D\u306E\u5834\u6240\u306B\u8981\u308B tag\uFF08\u6B63\u672C\u3068\u540C\u3058 commit \u3067\u3042\u308B\u3053\u3068\uFF09" }, "source": { "type": "string", "minLength": 1, "description": "\u5C65\u6B74\u3068 tag \u306E\u6B63\u672C" }, "prepare": { "type": "string", "minLength": 1, "description": "\u672C\u4F53\u306E\u524D\u306B\u6D41\u3059\u3001\u8A66\u9A13\u306E\u74B0\u5883\u3092\u7528\u610F\u3059\u308B\u30B3\u30DE\u30F3\u30C9" }, "check": { "type": "string", "minLength": 1, "description": "\u7528\u610F\u306E\u3042\u3068\u306B\u6D41\u3059\u3001\u74B0\u5883\u304C\u305D\u308D\u3063\u305F\u3053\u3068\u3092\u78BA\u304B\u3081\u308B\u30B3\u30DE\u30F3\u30C9" }, "mark": { "const": "required", "description": "\u78BA\u304B\u3081\u304C\u74B0\u5883\u306E\u5370\u3092\u66F8\u304F\u3053\u3068\u3092\u6C42\u3081\u308B\u3002\u5370\u304C\u7121\u3044\u30FB\u8AAD\u3081\u306A\u3044\u3068\u304D\u306F\u74B0\u5883\u306E\u4E0D\u5099" } }, "description": "\u8A66\u9A13\u306E\u74B0\u5883\u3002\u7528\u610F\u3068\u78BA\u304B\u3081\u304C\u6E80\u305F\u3055\u308C\u306A\u3051\u308C\u3070\u672C\u4F53\u3092\u6D41\u3055\u305A\u3001\u74B0\u5883\u306E\u4E0D\u5099\u3068\u3057\u3066\u6B62\u3081\u308B\uFF08\u4F5C\u696D\u5F79\u306B\u306F\u8FD4\u3055\u306A\u3044\uFF09" }, "shareBaseline": { "const": "across-targets", "description": "\u57FA\u6E96\u7248\u306E\u56DE\u3092\u3001\u5BFE\u8C61\uFF08\u5358\u4F4D\u30FB\u8A08\u753B\uFF09\u306E\u9055\u3046\u56DE\u3068\u5206\u3051\u5408\u3046\u3002\u8A66\u9A13\u306E\u672C\u4F53\u304C\u5BFE\u8C61\u306B\u3088\u3089\u306A\u3044\u30B2\u30FC\u30C8\u3060\u3051\u306B\u66F8\u304F" }, "base": { "const": "pass", "description": "\u7D42\u4E86\u5024\u3060\u3051\u306E\u30B2\u30FC\u30C8\u304C\u3001\u57FA\u6E96\u7248\u3067\u3082\u901A\u308B\u3053\u3068\u3092\u6C42\u3081\u308B\uFF08\u57FA\u6E96\u7248\u3067\u901A\u3063\u305F\u8A18\u9332\u306F\u4F7F\u3044\u56DE\u3057\u3066\u3088\u3044\uFF09" } } };
 var func0 = require_equal().default;
+var pattern49 = new RegExp("^[A-Za-z0-9._-]{1,64}$", "u");
 function validate44(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -2217,7 +2218,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
           errors++;
         }
         for (const key1 in data7) {
-          if (!(key1 === "format" || key1 === "path")) {
+          if (!(key1 === "format" || key1 === "path" || key1 === "unmeasured")) {
             const err18 = { instancePath: instancePath + "/results", schemaPath: "#/properties/results/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
             if (vErrors === null) {
               vErrors = [err18];
@@ -2261,294 +2262,242 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
         }
+        if (data7.unmeasured !== void 0) {
+          let data10 = data7.unmeasured;
+          if (Array.isArray(data10)) {
+            if (data10.length > 200) {
+              const err22 = { instancePath: instancePath + "/results/unmeasured", schemaPath: "#/properties/results/properties/unmeasured/maxItems", keyword: "maxItems", params: { limit: 200 }, message: "must NOT have more than 200 items" };
+              if (vErrors === null) {
+                vErrors = [err22];
+              } else {
+                vErrors.push(err22);
+              }
+              errors++;
+            }
+            if (data10.length < 1) {
+              const err23 = { instancePath: instancePath + "/results/unmeasured", schemaPath: "#/properties/results/properties/unmeasured/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
+              if (vErrors === null) {
+                vErrors = [err23];
+              } else {
+                vErrors.push(err23);
+              }
+              errors++;
+            }
+            const len1 = data10.length;
+            for (let i2 = 0; i2 < len1; i2++) {
+              let data11 = data10[i2];
+              if (data11 && typeof data11 == "object" && !Array.isArray(data11)) {
+                if (data11.check === void 0) {
+                  const err24 = { instancePath: instancePath + "/results/unmeasured/" + i2, schemaPath: "#/properties/results/properties/unmeasured/items/required", keyword: "required", params: { missingProperty: "check" }, message: "must have required property 'check'" };
+                  if (vErrors === null) {
+                    vErrors = [err24];
+                  } else {
+                    vErrors.push(err24);
+                  }
+                  errors++;
+                }
+                if (data11.reason === void 0) {
+                  const err25 = { instancePath: instancePath + "/results/unmeasured/" + i2, schemaPath: "#/properties/results/properties/unmeasured/items/required", keyword: "required", params: { missingProperty: "reason" }, message: "must have required property 'reason'" };
+                  if (vErrors === null) {
+                    vErrors = [err25];
+                  } else {
+                    vErrors.push(err25);
+                  }
+                  errors++;
+                }
+                if (data11.needs === void 0) {
+                  const err26 = { instancePath: instancePath + "/results/unmeasured/" + i2, schemaPath: "#/properties/results/properties/unmeasured/items/required", keyword: "required", params: { missingProperty: "needs" }, message: "must have required property 'needs'" };
+                  if (vErrors === null) {
+                    vErrors = [err26];
+                  } else {
+                    vErrors.push(err26);
+                  }
+                  errors++;
+                }
+                for (const key2 in data11) {
+                  if (!(key2 === "check" || key2 === "reason" || key2 === "needs" || key2 === "until")) {
+                    const err27 = { instancePath: instancePath + "/results/unmeasured/" + i2, schemaPath: "#/properties/results/properties/unmeasured/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
+                    if (vErrors === null) {
+                      vErrors = [err27];
+                    } else {
+                      vErrors.push(err27);
+                    }
+                    errors++;
+                  }
+                }
+                if (data11.check !== void 0) {
+                  let data12 = data11.check;
+                  if (typeof data12 === "string") {
+                    if (!pattern49.test(data12)) {
+                      const err28 = { instancePath: instancePath + "/results/unmeasured/" + i2 + "/check", schemaPath: "#/properties/results/properties/unmeasured/items/properties/check/pattern", keyword: "pattern", params: { pattern: "^[A-Za-z0-9._-]{1,64}$" }, message: 'must match pattern "^[A-Za-z0-9._-]{1,64}$"' };
+                      if (vErrors === null) {
+                        vErrors = [err28];
+                      } else {
+                        vErrors.push(err28);
+                      }
+                      errors++;
+                    }
+                  } else {
+                    const err29 = { instancePath: instancePath + "/results/unmeasured/" + i2 + "/check", schemaPath: "#/properties/results/properties/unmeasured/items/properties/check/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                    if (vErrors === null) {
+                      vErrors = [err29];
+                    } else {
+                      vErrors.push(err29);
+                    }
+                    errors++;
+                  }
+                }
+                if (data11.reason !== void 0) {
+                  let data13 = data11.reason;
+                  if (typeof data13 === "string") {
+                    if (func2(data13) > 500) {
+                      const err30 = { instancePath: instancePath + "/results/unmeasured/" + i2 + "/reason", schemaPath: "#/properties/results/properties/unmeasured/items/properties/reason/maxLength", keyword: "maxLength", params: { limit: 500 }, message: "must NOT have more than 500 characters" };
+                      if (vErrors === null) {
+                        vErrors = [err30];
+                      } else {
+                        vErrors.push(err30);
+                      }
+                      errors++;
+                    }
+                    if (func2(data13) < 1) {
+                      const err31 = { instancePath: instancePath + "/results/unmeasured/" + i2 + "/reason", schemaPath: "#/properties/results/properties/unmeasured/items/properties/reason/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                      if (vErrors === null) {
+                        vErrors = [err31];
+                      } else {
+                        vErrors.push(err31);
+                      }
+                      errors++;
+                    }
+                  } else {
+                    const err32 = { instancePath: instancePath + "/results/unmeasured/" + i2 + "/reason", schemaPath: "#/properties/results/properties/unmeasured/items/properties/reason/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                    if (vErrors === null) {
+                      vErrors = [err32];
+                    } else {
+                      vErrors.push(err32);
+                    }
+                    errors++;
+                  }
+                }
+                if (data11.needs !== void 0) {
+                  let data14 = data11.needs;
+                  if (typeof data14 === "string") {
+                    if (func2(data14) > 500) {
+                      const err33 = { instancePath: instancePath + "/results/unmeasured/" + i2 + "/needs", schemaPath: "#/properties/results/properties/unmeasured/items/properties/needs/maxLength", keyword: "maxLength", params: { limit: 500 }, message: "must NOT have more than 500 characters" };
+                      if (vErrors === null) {
+                        vErrors = [err33];
+                      } else {
+                        vErrors.push(err33);
+                      }
+                      errors++;
+                    }
+                    if (func2(data14) < 1) {
+                      const err34 = { instancePath: instancePath + "/results/unmeasured/" + i2 + "/needs", schemaPath: "#/properties/results/properties/unmeasured/items/properties/needs/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                      if (vErrors === null) {
+                        vErrors = [err34];
+                      } else {
+                        vErrors.push(err34);
+                      }
+                      errors++;
+                    }
+                  } else {
+                    const err35 = { instancePath: instancePath + "/results/unmeasured/" + i2 + "/needs", schemaPath: "#/properties/results/properties/unmeasured/items/properties/needs/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                    if (vErrors === null) {
+                      vErrors = [err35];
+                    } else {
+                      vErrors.push(err35);
+                    }
+                    errors++;
+                  }
+                }
+                if (data11.until !== void 0) {
+                  let data15 = data11.until;
+                  if (typeof data15 === "string") {
+                    if (func2(data15) < 1) {
+                      const err36 = { instancePath: instancePath + "/results/unmeasured/" + i2 + "/until", schemaPath: "#/properties/results/properties/unmeasured/items/properties/until/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                      if (vErrors === null) {
+                        vErrors = [err36];
+                      } else {
+                        vErrors.push(err36);
+                      }
+                      errors++;
+                    }
+                  } else {
+                    const err37 = { instancePath: instancePath + "/results/unmeasured/" + i2 + "/until", schemaPath: "#/properties/results/properties/unmeasured/items/properties/until/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                    if (vErrors === null) {
+                      vErrors = [err37];
+                    } else {
+                      vErrors.push(err37);
+                    }
+                    errors++;
+                  }
+                }
+              } else {
+                const err38 = { instancePath: instancePath + "/results/unmeasured/" + i2, schemaPath: "#/properties/results/properties/unmeasured/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                if (vErrors === null) {
+                  vErrors = [err38];
+                } else {
+                  vErrors.push(err38);
+                }
+                errors++;
+              }
+            }
+          } else {
+            const err39 = { instancePath: instancePath + "/results/unmeasured", schemaPath: "#/properties/results/properties/unmeasured/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+            if (vErrors === null) {
+              vErrors = [err39];
+            } else {
+              vErrors.push(err39);
+            }
+            errors++;
+          }
+        }
       } else {
-        const err22 = { instancePath: instancePath + "/results", schemaPath: "#/properties/results/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+        const err40 = { instancePath: instancePath + "/results", schemaPath: "#/properties/results/type", keyword: "type", params: { type: "object" }, message: "must be object" };
         if (vErrors === null) {
-          vErrors = [err22];
+          vErrors = [err40];
         } else {
-          vErrors.push(err22);
+          vErrors.push(err40);
         }
         errors++;
       }
     }
     if (data.compare !== void 0) {
       if ("baseline" !== data.compare) {
-        const err23 = { instancePath: instancePath + "/compare", schemaPath: "#/properties/compare/const", keyword: "const", params: { allowedValue: "baseline" }, message: "must be equal to constant" };
+        const err41 = { instancePath: instancePath + "/compare", schemaPath: "#/properties/compare/const", keyword: "const", params: { allowedValue: "baseline" }, message: "must be equal to constant" };
         if (vErrors === null) {
-          vErrors = [err23];
+          vErrors = [err41];
         } else {
-          vErrors.push(err23);
+          vErrors.push(err41);
         }
         errors++;
       }
     }
     if (data.existing !== void 0) {
-      let data11 = data.existing;
-      if (!(data11 === "decide" || data11 === "block")) {
-        const err24 = { instancePath: instancePath + "/existing", schemaPath: "#/properties/existing/enum", keyword: "enum", params: { allowedValues: schema81.properties.existing.enum }, message: "must be equal to one of the allowed values" };
+      let data17 = data.existing;
+      if (!(data17 === "decide" || data17 === "block")) {
+        const err42 = { instancePath: instancePath + "/existing", schemaPath: "#/properties/existing/enum", keyword: "enum", params: { allowedValues: schema81.properties.existing.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
-          vErrors = [err24];
+          vErrors = [err42];
         } else {
-          vErrors.push(err24);
+          vErrors.push(err42);
         }
         errors++;
       }
     }
     if (data.select !== void 0) {
-      let data12 = data.select;
-      if (typeof data12 === "string") {
-        if (func2(data12) < 1) {
-          const err25 = { instancePath: instancePath + "/select", schemaPath: "#/properties/select/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+      let data18 = data.select;
+      if (typeof data18 === "string") {
+        if (func2(data18) < 1) {
+          const err43 = { instancePath: instancePath + "/select", schemaPath: "#/properties/select/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
           if (vErrors === null) {
-            vErrors = [err25];
+            vErrors = [err43];
           } else {
-            vErrors.push(err25);
+            vErrors.push(err43);
           }
           errors++;
         }
       } else {
-        const err26 = { instancePath: instancePath + "/select", schemaPath: "#/properties/select/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-        if (vErrors === null) {
-          vErrors = [err26];
-        } else {
-          vErrors.push(err26);
-        }
-        errors++;
-      }
-    }
-    if (data.allowSkip !== void 0) {
-      if (true !== data.allowSkip) {
-        const err27 = { instancePath: instancePath + "/allowSkip", schemaPath: "#/properties/allowSkip/const", keyword: "const", params: { allowedValue: true }, message: "must be equal to constant" };
-        if (vErrors === null) {
-          vErrors = [err27];
-        } else {
-          vErrors.push(err27);
-        }
-        errors++;
-      }
-    }
-    if (data.environment !== void 0) {
-      let data14 = data.environment;
-      if (data14 && typeof data14 == "object" && !Array.isArray(data14)) {
-        for (const key2 in data14) {
-          if (!(key2 === "history" || key2 === "tags" || key2 === "source" || key2 === "prepare" || key2 === "check" || key2 === "mark")) {
-            const err28 = { instancePath: instancePath + "/environment", schemaPath: "#/properties/environment/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
-            if (vErrors === null) {
-              vErrors = [err28];
-            } else {
-              vErrors.push(err28);
-            }
-            errors++;
-          }
-        }
-        if (data14.history !== void 0) {
-          let data15 = data14.history;
-          const _errs31 = errors;
-          let valid7 = false;
-          let passing0 = null;
-          const _errs32 = errors;
-          if ("full" !== data15) {
-            const err29 = { instancePath: instancePath + "/environment/history", schemaPath: "#/properties/environment/properties/history/oneOf/0/const", keyword: "const", params: { allowedValue: "full" }, message: "must be equal to constant" };
-            if (vErrors === null) {
-              vErrors = [err29];
-            } else {
-              vErrors.push(err29);
-            }
-            errors++;
-          }
-          var _valid0 = _errs32 === errors;
-          if (_valid0) {
-            valid7 = true;
-            passing0 = 0;
-          }
-          const _errs33 = errors;
-          if (!(typeof data15 == "number" && (!(data15 % 1) && !isNaN(data15)))) {
-            const err30 = { instancePath: instancePath + "/environment/history", schemaPath: "#/properties/environment/properties/history/oneOf/1/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
-            if (vErrors === null) {
-              vErrors = [err30];
-            } else {
-              vErrors.push(err30);
-            }
-            errors++;
-          }
-          if (typeof data15 == "number") {
-            if (data15 < 1 || isNaN(data15)) {
-              const err31 = { instancePath: instancePath + "/environment/history", schemaPath: "#/properties/environment/properties/history/oneOf/1/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
-              if (vErrors === null) {
-                vErrors = [err31];
-              } else {
-                vErrors.push(err31);
-              }
-              errors++;
-            }
-          }
-          var _valid0 = _errs33 === errors;
-          if (_valid0 && valid7) {
-            valid7 = false;
-            passing0 = [passing0, 1];
-          } else {
-            if (_valid0) {
-              valid7 = true;
-              passing0 = 1;
-            }
-          }
-          if (!valid7) {
-            const err32 = { instancePath: instancePath + "/environment/history", schemaPath: "#/properties/environment/properties/history/oneOf", keyword: "oneOf", params: { passingSchemas: passing0 }, message: "must match exactly one schema in oneOf" };
-            if (vErrors === null) {
-              vErrors = [err32];
-            } else {
-              vErrors.push(err32);
-            }
-            errors++;
-          } else {
-            errors = _errs31;
-            if (vErrors !== null) {
-              if (_errs31) {
-                vErrors.length = _errs31;
-              } else {
-                vErrors = null;
-              }
-            }
-          }
-        }
-        if (data14.tags !== void 0) {
-          let data16 = data14.tags;
-          if (Array.isArray(data16)) {
-            const len1 = data16.length;
-            for (let i2 = 0; i2 < len1; i2++) {
-              let data17 = data16[i2];
-              if (typeof data17 === "string") {
-                if (func2(data17) < 1) {
-                  const err33 = { instancePath: instancePath + "/environment/tags/" + i2, schemaPath: "#/properties/environment/properties/tags/items/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
-                  if (vErrors === null) {
-                    vErrors = [err33];
-                  } else {
-                    vErrors.push(err33);
-                  }
-                  errors++;
-                }
-              } else {
-                const err34 = { instancePath: instancePath + "/environment/tags/" + i2, schemaPath: "#/properties/environment/properties/tags/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err34];
-                } else {
-                  vErrors.push(err34);
-                }
-                errors++;
-              }
-            }
-            let i3 = data16.length;
-            let j1;
-            if (i3 > 1) {
-              const indices0 = {};
-              for (; i3--; ) {
-                let item0 = data16[i3];
-                if (typeof item0 !== "string") {
-                  continue;
-                }
-                if (typeof indices0[item0] == "number") {
-                  j1 = indices0[item0];
-                  const err35 = { instancePath: instancePath + "/environment/tags", schemaPath: "#/properties/environment/properties/tags/uniqueItems", keyword: "uniqueItems", params: { i: i3, j: j1 }, message: "must NOT have duplicate items (items ## " + j1 + " and " + i3 + " are identical)" };
-                  if (vErrors === null) {
-                    vErrors = [err35];
-                  } else {
-                    vErrors.push(err35);
-                  }
-                  errors++;
-                  break;
-                }
-                indices0[item0] = i3;
-              }
-            }
-          } else {
-            const err36 = { instancePath: instancePath + "/environment/tags", schemaPath: "#/properties/environment/properties/tags/type", keyword: "type", params: { type: "array" }, message: "must be array" };
-            if (vErrors === null) {
-              vErrors = [err36];
-            } else {
-              vErrors.push(err36);
-            }
-            errors++;
-          }
-        }
-        if (data14.source !== void 0) {
-          let data18 = data14.source;
-          if (typeof data18 === "string") {
-            if (func2(data18) < 1) {
-              const err37 = { instancePath: instancePath + "/environment/source", schemaPath: "#/properties/environment/properties/source/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
-              if (vErrors === null) {
-                vErrors = [err37];
-              } else {
-                vErrors.push(err37);
-              }
-              errors++;
-            }
-          } else {
-            const err38 = { instancePath: instancePath + "/environment/source", schemaPath: "#/properties/environment/properties/source/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-            if (vErrors === null) {
-              vErrors = [err38];
-            } else {
-              vErrors.push(err38);
-            }
-            errors++;
-          }
-        }
-        if (data14.prepare !== void 0) {
-          let data19 = data14.prepare;
-          if (typeof data19 === "string") {
-            if (func2(data19) < 1) {
-              const err39 = { instancePath: instancePath + "/environment/prepare", schemaPath: "#/properties/environment/properties/prepare/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
-              if (vErrors === null) {
-                vErrors = [err39];
-              } else {
-                vErrors.push(err39);
-              }
-              errors++;
-            }
-          } else {
-            const err40 = { instancePath: instancePath + "/environment/prepare", schemaPath: "#/properties/environment/properties/prepare/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-            if (vErrors === null) {
-              vErrors = [err40];
-            } else {
-              vErrors.push(err40);
-            }
-            errors++;
-          }
-        }
-        if (data14.check !== void 0) {
-          let data20 = data14.check;
-          if (typeof data20 === "string") {
-            if (func2(data20) < 1) {
-              const err41 = { instancePath: instancePath + "/environment/check", schemaPath: "#/properties/environment/properties/check/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
-              if (vErrors === null) {
-                vErrors = [err41];
-              } else {
-                vErrors.push(err41);
-              }
-              errors++;
-            }
-          } else {
-            const err42 = { instancePath: instancePath + "/environment/check", schemaPath: "#/properties/environment/properties/check/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-            if (vErrors === null) {
-              vErrors = [err42];
-            } else {
-              vErrors.push(err42);
-            }
-            errors++;
-          }
-        }
-        if (data14.mark !== void 0) {
-          if ("required" !== data14.mark) {
-            const err43 = { instancePath: instancePath + "/environment/mark", schemaPath: "#/properties/environment/properties/mark/const", keyword: "const", params: { allowedValue: "required" }, message: "must be equal to constant" };
-            if (vErrors === null) {
-              vErrors = [err43];
-            } else {
-              vErrors.push(err43);
-            }
-            errors++;
-          }
-        }
-      } else {
-        const err44 = { instancePath: instancePath + "/environment", schemaPath: "#/properties/environment/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+        const err44 = { instancePath: instancePath + "/select", schemaPath: "#/properties/select/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err44];
         } else {
@@ -2557,9 +2506,9 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.shareBaseline !== void 0) {
-      if ("across-targets" !== data.shareBaseline) {
-        const err45 = { instancePath: instancePath + "/shareBaseline", schemaPath: "#/properties/shareBaseline/const", keyword: "const", params: { allowedValue: "across-targets" }, message: "must be equal to constant" };
+    if (data.allowSkip !== void 0) {
+      if (true !== data.allowSkip) {
+        const err45 = { instancePath: instancePath + "/allowSkip", schemaPath: "#/properties/allowSkip/const", keyword: "const", params: { allowedValue: true }, message: "must be equal to constant" };
         if (vErrors === null) {
           vErrors = [err45];
         } else {
@@ -2568,23 +2517,264 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
+    if (data.environment !== void 0) {
+      let data20 = data.environment;
+      if (data20 && typeof data20 == "object" && !Array.isArray(data20)) {
+        for (const key3 in data20) {
+          if (!(key3 === "history" || key3 === "tags" || key3 === "source" || key3 === "prepare" || key3 === "check" || key3 === "mark")) {
+            const err46 = { instancePath: instancePath + "/environment", schemaPath: "#/properties/environment/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
+            if (vErrors === null) {
+              vErrors = [err46];
+            } else {
+              vErrors.push(err46);
+            }
+            errors++;
+          }
+        }
+        if (data20.history !== void 0) {
+          let data21 = data20.history;
+          const _errs44 = errors;
+          let valid10 = false;
+          let passing0 = null;
+          const _errs45 = errors;
+          if ("full" !== data21) {
+            const err47 = { instancePath: instancePath + "/environment/history", schemaPath: "#/properties/environment/properties/history/oneOf/0/const", keyword: "const", params: { allowedValue: "full" }, message: "must be equal to constant" };
+            if (vErrors === null) {
+              vErrors = [err47];
+            } else {
+              vErrors.push(err47);
+            }
+            errors++;
+          }
+          var _valid0 = _errs45 === errors;
+          if (_valid0) {
+            valid10 = true;
+            passing0 = 0;
+          }
+          const _errs46 = errors;
+          if (!(typeof data21 == "number" && (!(data21 % 1) && !isNaN(data21)))) {
+            const err48 = { instancePath: instancePath + "/environment/history", schemaPath: "#/properties/environment/properties/history/oneOf/1/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
+            if (vErrors === null) {
+              vErrors = [err48];
+            } else {
+              vErrors.push(err48);
+            }
+            errors++;
+          }
+          if (typeof data21 == "number") {
+            if (data21 < 1 || isNaN(data21)) {
+              const err49 = { instancePath: instancePath + "/environment/history", schemaPath: "#/properties/environment/properties/history/oneOf/1/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
+              if (vErrors === null) {
+                vErrors = [err49];
+              } else {
+                vErrors.push(err49);
+              }
+              errors++;
+            }
+          }
+          var _valid0 = _errs46 === errors;
+          if (_valid0 && valid10) {
+            valid10 = false;
+            passing0 = [passing0, 1];
+          } else {
+            if (_valid0) {
+              valid10 = true;
+              passing0 = 1;
+            }
+          }
+          if (!valid10) {
+            const err50 = { instancePath: instancePath + "/environment/history", schemaPath: "#/properties/environment/properties/history/oneOf", keyword: "oneOf", params: { passingSchemas: passing0 }, message: "must match exactly one schema in oneOf" };
+            if (vErrors === null) {
+              vErrors = [err50];
+            } else {
+              vErrors.push(err50);
+            }
+            errors++;
+          } else {
+            errors = _errs44;
+            if (vErrors !== null) {
+              if (_errs44) {
+                vErrors.length = _errs44;
+              } else {
+                vErrors = null;
+              }
+            }
+          }
+        }
+        if (data20.tags !== void 0) {
+          let data22 = data20.tags;
+          if (Array.isArray(data22)) {
+            const len2 = data22.length;
+            for (let i3 = 0; i3 < len2; i3++) {
+              let data23 = data22[i3];
+              if (typeof data23 === "string") {
+                if (func2(data23) < 1) {
+                  const err51 = { instancePath: instancePath + "/environment/tags/" + i3, schemaPath: "#/properties/environment/properties/tags/items/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                  if (vErrors === null) {
+                    vErrors = [err51];
+                  } else {
+                    vErrors.push(err51);
+                  }
+                  errors++;
+                }
+              } else {
+                const err52 = { instancePath: instancePath + "/environment/tags/" + i3, schemaPath: "#/properties/environment/properties/tags/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err52];
+                } else {
+                  vErrors.push(err52);
+                }
+                errors++;
+              }
+            }
+            let i4 = data22.length;
+            let j1;
+            if (i4 > 1) {
+              const indices0 = {};
+              for (; i4--; ) {
+                let item0 = data22[i4];
+                if (typeof item0 !== "string") {
+                  continue;
+                }
+                if (typeof indices0[item0] == "number") {
+                  j1 = indices0[item0];
+                  const err53 = { instancePath: instancePath + "/environment/tags", schemaPath: "#/properties/environment/properties/tags/uniqueItems", keyword: "uniqueItems", params: { i: i4, j: j1 }, message: "must NOT have duplicate items (items ## " + j1 + " and " + i4 + " are identical)" };
+                  if (vErrors === null) {
+                    vErrors = [err53];
+                  } else {
+                    vErrors.push(err53);
+                  }
+                  errors++;
+                  break;
+                }
+                indices0[item0] = i4;
+              }
+            }
+          } else {
+            const err54 = { instancePath: instancePath + "/environment/tags", schemaPath: "#/properties/environment/properties/tags/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+            if (vErrors === null) {
+              vErrors = [err54];
+            } else {
+              vErrors.push(err54);
+            }
+            errors++;
+          }
+        }
+        if (data20.source !== void 0) {
+          let data24 = data20.source;
+          if (typeof data24 === "string") {
+            if (func2(data24) < 1) {
+              const err55 = { instancePath: instancePath + "/environment/source", schemaPath: "#/properties/environment/properties/source/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+              if (vErrors === null) {
+                vErrors = [err55];
+              } else {
+                vErrors.push(err55);
+              }
+              errors++;
+            }
+          } else {
+            const err56 = { instancePath: instancePath + "/environment/source", schemaPath: "#/properties/environment/properties/source/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err56];
+            } else {
+              vErrors.push(err56);
+            }
+            errors++;
+          }
+        }
+        if (data20.prepare !== void 0) {
+          let data25 = data20.prepare;
+          if (typeof data25 === "string") {
+            if (func2(data25) < 1) {
+              const err57 = { instancePath: instancePath + "/environment/prepare", schemaPath: "#/properties/environment/properties/prepare/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+              if (vErrors === null) {
+                vErrors = [err57];
+              } else {
+                vErrors.push(err57);
+              }
+              errors++;
+            }
+          } else {
+            const err58 = { instancePath: instancePath + "/environment/prepare", schemaPath: "#/properties/environment/properties/prepare/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err58];
+            } else {
+              vErrors.push(err58);
+            }
+            errors++;
+          }
+        }
+        if (data20.check !== void 0) {
+          let data26 = data20.check;
+          if (typeof data26 === "string") {
+            if (func2(data26) < 1) {
+              const err59 = { instancePath: instancePath + "/environment/check", schemaPath: "#/properties/environment/properties/check/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+              if (vErrors === null) {
+                vErrors = [err59];
+              } else {
+                vErrors.push(err59);
+              }
+              errors++;
+            }
+          } else {
+            const err60 = { instancePath: instancePath + "/environment/check", schemaPath: "#/properties/environment/properties/check/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err60];
+            } else {
+              vErrors.push(err60);
+            }
+            errors++;
+          }
+        }
+        if (data20.mark !== void 0) {
+          if ("required" !== data20.mark) {
+            const err61 = { instancePath: instancePath + "/environment/mark", schemaPath: "#/properties/environment/properties/mark/const", keyword: "const", params: { allowedValue: "required" }, message: "must be equal to constant" };
+            if (vErrors === null) {
+              vErrors = [err61];
+            } else {
+              vErrors.push(err61);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err62 = { instancePath: instancePath + "/environment", schemaPath: "#/properties/environment/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+        if (vErrors === null) {
+          vErrors = [err62];
+        } else {
+          vErrors.push(err62);
+        }
+        errors++;
+      }
+    }
+    if (data.shareBaseline !== void 0) {
+      if ("across-targets" !== data.shareBaseline) {
+        const err63 = { instancePath: instancePath + "/shareBaseline", schemaPath: "#/properties/shareBaseline/const", keyword: "const", params: { allowedValue: "across-targets" }, message: "must be equal to constant" };
+        if (vErrors === null) {
+          vErrors = [err63];
+        } else {
+          vErrors.push(err63);
+        }
+        errors++;
+      }
+    }
     if (data.base !== void 0) {
       if ("pass" !== data.base) {
-        const err46 = { instancePath: instancePath + "/base", schemaPath: "#/properties/base/const", keyword: "const", params: { allowedValue: "pass" }, message: "must be equal to constant" };
+        const err64 = { instancePath: instancePath + "/base", schemaPath: "#/properties/base/const", keyword: "const", params: { allowedValue: "pass" }, message: "must be equal to constant" };
         if (vErrors === null) {
-          vErrors = [err46];
+          vErrors = [err64];
         } else {
-          vErrors.push(err46);
+          vErrors.push(err64);
         }
         errors++;
       }
     }
   } else {
-    const err47 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err65 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err47];
+      vErrors = [err65];
     } else {
-      vErrors.push(err47);
+      vErrors.push(err65);
     }
     errors++;
   }
@@ -2592,7 +2782,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate44.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-var pattern50 = new RegExp("^(?!/)(?![\\s\\S]*\\.\\.)[^\\\\\\r\\n\\u2028\\u2029]+$", "u");
+var pattern51 = new RegExp("^(?!/)(?![\\s\\S]*\\.\\.)[^\\\\\\r\\n\\u2028\\u2029]+$", "u");
 function validate46(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -2734,7 +2924,7 @@ function validate46(data, { instancePath = "", parentData, parentDataProperty, r
               }
               errors++;
             }
-            if (!pattern50.test(data6)) {
+            if (!pattern51.test(data6)) {
               const err11 = { instancePath: instancePath + "/paths/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/properties/paths/additionalProperties/pattern", keyword: "pattern", params: { pattern: "^(?!/)(?![\\s\\S]*\\.\\.)[^\\\\\\r\\n\\u2028\\u2029]+$" }, message: 'must match pattern "^(?!/)(?![\\s\\S]*\\.\\.)[^\\\\\\r\\n\\u2028\\u2029]+$"' };
               if (vErrors === null) {
                 vErrors = [err11];
