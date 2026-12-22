@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { check } from '../src/check.mjs';
+
+const read = path => readFileSync(new URL(path, import.meta.url));
+const oldBytes = read('../archive/8a06b67d/definitions/software-product.json');
+const old = JSON.parse(oldBytes);
+const def = JSON.parse(read('../definitions/software-product.json'));
+const humans = d => d.acceptance.filter(a => a.checkedBy === '人').map(a => [a.id, a.target, a.approvers]);
+
+test('1.8.0 の固定版を保全し、1.9.0 は既存の工程・成果物・引用・人の承認を増やさない', () => {
+  assert.equal(createHash('sha256').update(oldBytes).digest('hex'), '8a06b67d1a033aadaf699a5b7effbb708463976858c080e35783731f44a5a4fc');
+  assert.equal(old.version, '1.8.0');
+  assert.equal(def.version, '1.9.0');
+  assert.deepEqual(check(def), []);
+  assert.deepEqual(def.phases.map(p => [p.id, p.after, p.deliverables, p.per]), old.phases.map(p => [p.id, p.after, p.deliverables, p.per]));
+  assert.deepEqual(def.deliverables.map(d => [d.id, d.form, d.uses]), old.deliverables.map(d => [d.id, d.form, d.uses]));
+  assert.deepEqual(humans(def), humans(old));
+  assert.deepEqual(def.rules, old.rules);
+  assert.deepEqual(def.items, old.items);
+  for (const a of old.acceptance) assert.ok(def.acceptance.some(b => a.id === b.id && a.target === b.target && a.checkedBy === b.checkedBy));
+});
+
+test('重要な新設・変更は構成で必要性を、実装で上流の固定版との対応を AI が確認する', () => {
+  const added = def.acceptance.filter(a => !old.acceptance.some(b => b.id === a.id));
+  assert.deepEqual(added.map(a => [a.id, a.checkedBy, a.target]), [
+    ['architecture.necessary', 'AI', 'architecture-map'],
+    ['build-local.design-aligned', 'AI', 'code-local'],
+  ]);
+  for (const [phase, id, human] of [
+    ['architecture', 'architecture.necessary', 'architecture.approved'],
+    ['build-local', 'build-local.design-aligned', 'build-local.approved'],
+  ]) {
+    const p = def.phases.find(p => p.id === phase);
+    assert.ok(p.acceptance.includes(id));
+    assert.ok(p.acceptance.indexOf(id) < p.acceptance.indexOf(human));
+  }
+  const architecture = def.deliverables.find(d => d.id === 'architecture-map').outline;
+  assert.ok(architecture.some(x => x.heading === '構成の判断と見直し' && /既存を再利用/.test(x.describe) && /見直す合図/.test(x.describe)));
+  assert.match(added[0].text, /代替案の比較/);
+  assert.match(added[1].text, /着手前/);
+  assert.match(added[1].text, /小修正/);
+  assert.match(added[1].text, /満たすとしない/);
+  // dev / staging / release から先に実装する抜け道を、宣言上は認めない。
+  for (const id of ['build-dev.flows', 'build-staging.flows', 'release.decision']) {
+    const a = def.acceptance.find(a => a.id === id);
+    assert.match(a.text, /着手前/);
+    assert.match(a.text, /明示例外/);
+    assert.match(a.text, /受入/);
+  }
+  // 宣言の検査であって、AI の意味判断や Host の起動前の強制は検査しない。
+});
