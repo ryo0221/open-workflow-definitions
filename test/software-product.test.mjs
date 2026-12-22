@@ -43,5 +43,12 @@ test('重要な新設・変更は構成で必要性を、実装で上流の固�
   assert.match(added[1].text, /着手前/);
   assert.match(added[1].text, /小修正/);
   assert.match(added[1].text, /満たすとしない/);
+  // dev / staging / release から先に実装する抜け道を、宣言上は認めない。
+  for (const id of ['build-dev.flows', 'build-staging.flows', 'release.decision']) {
+    const a = def.acceptance.find(a => a.id === id);
+    assert.match(a.text, /着手前/);
+    assert.match(a.text, /明示例外/);
+    assert.match(a.text, /受入/);
+  }
   // 宣言の検査であって、AI の意味判断や Host の起動前の強制は検査しない。
 });
