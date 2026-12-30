@@ -1,0 +1,547 @@
+{
+  "format": 1,
+  "id": "continuous-improvement",
+  "version": "0.1.0",
+  "title": "継続的改善",
+  "purpose": "製品・開発・業務の目標から観測を設計し、問題と原因を見極め、対策の効果と副作用を次の判断に生かす。",
+  "phases": [
+    {
+      "id": "goal",
+      "name": "改善目標の設定",
+      "purpose": "何を改善し、何を犠牲にしないかを決める。",
+      "after": [],
+      "deliverables": [
+        "goal-doc"
+      ],
+      "acceptance": [
+        "goal.evidence",
+        "goal.review"
+      ]
+    },
+    {
+      "id": "design",
+      "name": "観測設計",
+      "purpose": "再現可能な測定方法と異常時の扱いを固定する。",
+      "after": [
+        "goal"
+      ],
+      "deliverables": [
+        "design-doc"
+      ],
+      "acceptance": [
+        "design.evidence",
+        "design.review"
+      ]
+    },
+    {
+      "id": "observe",
+      "name": "計測・可視化",
+      "purpose": "推移と根拠を同じ観測から確認できるようにする。",
+      "after": [
+        "design"
+      ],
+      "deliverables": [
+        "observe-doc"
+      ],
+      "acceptance": [
+        "observe.evidence",
+        "observe.review"
+      ]
+    },
+    {
+      "id": "detect",
+      "name": "問題の発見",
+      "purpose": "要対応の問題と観測を続ける事象を分ける。",
+      "after": [
+        "observe"
+      ],
+      "deliverables": [
+        "detect-doc"
+      ],
+      "acceptance": [
+        "detect.evidence",
+        "detect.review"
+      ]
+    },
+    {
+      "id": "analyze",
+      "name": "根本原因分析",
+      "purpose": "症状と原因を分け、介入できる箇所を絞る。",
+      "after": [
+        "detect"
+      ],
+      "deliverables": [
+        "analyze-doc"
+      ],
+      "acceptance": [
+        "analyze.evidence",
+        "analyze.review"
+      ]
+    },
+    {
+      "id": "plan",
+      "name": "改善計画",
+      "purpose": "対策と現状維持を比較し、実施前に判定基準を固定する。",
+      "after": [
+        "analyze"
+      ],
+      "deliverables": [
+        "plan-doc"
+      ],
+      "acceptance": [
+        "plan.evidence",
+        "plan.review"
+      ]
+    },
+    {
+      "id": "implement",
+      "name": "改善実施",
+      "purpose": "許可した範囲で変更し、実際に適用された版を記録する。",
+      "after": [
+        "plan"
+      ],
+      "deliverables": [
+        "implement-doc"
+      ],
+      "acceptance": [
+        "implement.evidence",
+        "implement.review"
+      ]
+    },
+    {
+      "id": "evaluate",
+      "name": "効果検証",
+      "purpose": "継続・修正・撤回・観測延長を決め、結果を次回へ返す。",
+      "after": [
+        "implement"
+      ],
+      "deliverables": [
+        "evaluate-doc"
+      ],
+      "acceptance": [
+        "evaluate.evidence",
+        "evaluate.review"
+      ]
+    }
+  ],
+  "deliverables": [
+    {
+      "id": "goal-doc",
+      "name": "目標・KPI体系",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "目標・KPI体系",
+          "describe": "対象者・改善したい結果・基準値・目標値・期限・責任者・守る指標",
+          "item": "goal"
+        }
+      ]
+    },
+    {
+      "id": "design-doc",
+      "name": "指標定義・取得方法・閾値",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "指標定義・取得方法・閾値",
+          "describe": "出典・算式・分母・対象群・期間・時区・取得権限・欠測・最小件数・閾値",
+          "item": "design"
+        }
+      ],
+      "uses": [
+        "goal-doc"
+      ]
+    },
+    {
+      "id": "observe-doc",
+      "name": "ダッシュボード",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "ダッシュボード",
+          "describe": "観測版・期間・母数・値・欠測・最終成功日・個票への参照",
+          "item": "observe"
+        }
+      ],
+      "uses": [
+        "design-doc"
+      ]
+    },
+    {
+      "id": "detect-doc",
+      "name": "改善候補一覧",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "改善候補一覧",
+          "describe": "発生事実・影響・既存案件・意図的保留・測定不備・担当・次回確認",
+          "item": "detect"
+        }
+      ],
+      "uses": [
+        "observe-doc"
+      ]
+    },
+    {
+      "id": "analyze-doc",
+      "name": "原因分析・根拠",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "原因分析・根拠",
+          "describe": "観測事実・原因仮説・代替説明・再現条件・反証・未確認点",
+          "item": "analyze"
+        }
+      ],
+      "uses": [
+        "detect-doc"
+      ]
+    },
+    {
+      "id": "plan-doc",
+      "name": "改善仮説・優先順位・成功条件",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "改善仮説・優先順位・成功条件",
+          "describe": "選択肢・費用・再発性・影響・担当・比較条件・中止基準・復旧方法",
+          "item": "plan"
+        }
+      ],
+      "uses": [
+        "analyze-doc",
+        "goal-doc",
+        "design-doc"
+      ]
+    },
+    {
+      "id": "implement-doc",
+      "name": "改善結果・変更成果物",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "改善結果・変更成果物",
+          "describe": "計画版・実施者・変更前後の版・実施範囲・実行記録・承認・復旧結果",
+          "item": "implement"
+        }
+      ],
+      "uses": [
+        "plan-doc"
+      ]
+    },
+    {
+      "id": "evaluate-doc",
+      "name": "改善前後の比較・学び",
+      "form": "文書",
+      "outline": [
+        {
+          "heading": "改善前後の比較・学び",
+          "describe": "基準と実績・母数・副作用・不確実性・判断者・次回の担当と期限",
+          "item": "evaluate"
+        }
+      ],
+      "uses": [
+        "implement-doc",
+        "plan-doc",
+        "observe-doc"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "goal",
+      "name": "目標・KPI体系",
+      "idForm": "GO-{nn}"
+    },
+    {
+      "id": "design",
+      "name": "指標定義・取得方法・閾値",
+      "idForm": "ME-{nn}"
+    },
+    {
+      "id": "observe",
+      "name": "ダッシュボード",
+      "idForm": "OB-{nn}"
+    },
+    {
+      "id": "detect",
+      "name": "改善候補一覧",
+      "idForm": "IS-{nn}"
+    },
+    {
+      "id": "analyze",
+      "name": "原因分析・根拠",
+      "idForm": "RC-{nn}"
+    },
+    {
+      "id": "plan",
+      "name": "改善仮説・優先順位・成功条件",
+      "idForm": "PL-{nn}"
+    },
+    {
+      "id": "implement",
+      "name": "改善結果・変更成果物",
+      "idForm": "CH-{nn}"
+    },
+    {
+      "id": "evaluate",
+      "name": "改善前後の比較・学び",
+      "idForm": "EF-{nn}"
+    }
+  ],
+  "rules": [
+    {
+      "id": "design-cites-goal",
+      "type": "cites",
+      "from": "design",
+      "to": [
+        "goal"
+      ],
+      "min": 1
+    },
+    {
+      "id": "goal-covered",
+      "type": "covered",
+      "of": "goal",
+      "by": [
+        "design"
+      ]
+    },
+    {
+      "id": "observe-cites-design",
+      "type": "cites",
+      "from": "observe",
+      "to": [
+        "design"
+      ],
+      "min": 1
+    },
+    {
+      "id": "design-covered",
+      "type": "covered",
+      "of": "design",
+      "by": [
+        "observe"
+      ]
+    },
+    {
+      "id": "detect-cites-observe",
+      "type": "cites",
+      "from": "detect",
+      "to": [
+        "observe"
+      ],
+      "min": 1
+    },
+    {
+      "id": "observe-covered",
+      "type": "covered",
+      "of": "observe",
+      "by": [
+        "detect"
+      ]
+    },
+    {
+      "id": "analyze-cites-detect",
+      "type": "cites",
+      "from": "analyze",
+      "to": [
+        "detect"
+      ],
+      "min": 1
+    },
+    {
+      "id": "detect-covered",
+      "type": "covered",
+      "of": "detect",
+      "by": [
+        "analyze"
+      ]
+    },
+    {
+      "id": "plan-cites-analyze",
+      "type": "cites",
+      "from": "plan",
+      "to": [
+        "analyze"
+      ],
+      "min": 1
+    },
+    {
+      "id": "analyze-covered",
+      "type": "covered",
+      "of": "analyze",
+      "by": [
+        "plan"
+      ]
+    },
+    {
+      "id": "plan-cites-goal",
+      "type": "cites",
+      "from": "plan",
+      "to": [
+        "goal"
+      ],
+      "min": 1
+    },
+    {
+      "id": "plan-cites-design",
+      "type": "cites",
+      "from": "plan",
+      "to": [
+        "design"
+      ],
+      "min": 1
+    },
+    {
+      "id": "implement-cites-plan",
+      "type": "cites",
+      "from": "implement",
+      "to": [
+        "plan"
+      ],
+      "min": 1
+    },
+    {
+      "id": "plan-covered",
+      "type": "covered",
+      "of": "plan",
+      "by": [
+        "implement"
+      ]
+    },
+    {
+      "id": "evaluate-cites-implement",
+      "type": "cites",
+      "from": "evaluate",
+      "to": [
+        "implement"
+      ],
+      "min": 1
+    },
+    {
+      "id": "implement-covered",
+      "type": "covered",
+      "of": "implement",
+      "by": [
+        "evaluate"
+      ]
+    },
+    {
+      "id": "evaluate-cites-plan",
+      "type": "cites",
+      "from": "evaluate",
+      "to": [
+        "plan"
+      ],
+      "min": 1
+    },
+    {
+      "id": "evaluate-cites-observe",
+      "type": "cites",
+      "from": "evaluate",
+      "to": [
+        "observe"
+      ],
+      "min": 1
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "goal.evidence",
+      "text": "目標と測定可能な指標の関係、単位、期限、対象範囲と悪化を許さない条件が明確。",
+      "checkedBy": "AI",
+      "target": "goal-doc"
+    },
+    {
+      "id": "goal.review",
+      "text": "責任者が目的・優先順位と守るべき条件を承認した。",
+      "checkedBy": "人",
+      "target": "goal-doc"
+    },
+    {
+      "id": "design.evidence",
+      "text": "重複の識別、取得失敗、対象なし、正常、要確認を区別できる。集計と個票の閲覧範囲を定め、対象外の存在や件数を漏らさない。",
+      "checkedBy": "AI",
+      "target": "design-doc"
+    },
+    {
+      "id": "design.review",
+      "text": "担当者が取得負担、比較可能性と緊急停止・報告の条件を確認した。",
+      "checkedBy": "人",
+      "target": "design-doc"
+    },
+    {
+      "id": "observe.evidence",
+      "text": "同一キーの再集計で重複せず、失敗時は最終成功値と日付を保持して欠測を示す。対象なしをゼロや成功とせず、分位値は個票から計算する。",
+      "checkedBy": "AI",
+      "target": "observe-doc"
+    },
+    {
+      "id": "observe.review",
+      "text": "代表期間の集計を元記録から再現し、表示と閲覧範囲を確認した。",
+      "checkedBy": "人",
+      "target": "observe-doc"
+    },
+    {
+      "id": "detect.evidence",
+      "text": "同じ対象・原因の反復は既存案件に集約する。保留を自動解除しない。重大事故・権限違反は定例を待たず停止・報告・復旧へ渡す。",
+      "checkedBy": "AI",
+      "target": "detect-doc"
+    },
+    {
+      "id": "detect.review",
+      "text": "担当者が未対応の候補と既存案件・対象外の振り分けを確認した。",
+      "checkedBy": "人",
+      "target": "detect-doc"
+    },
+    {
+      "id": "analyze.evidence",
+      "text": "相関を原因と断定せず、各仮説を裏付ける証拠と否定する証拠、追加調査条件を記録した。",
+      "checkedBy": "AI",
+      "target": "analyze-doc"
+    },
+    {
+      "id": "analyze.review",
+      "text": "原因の確からしさと対策を試せる範囲を確認した。",
+      "checkedBy": "人",
+      "target": "analyze-doc"
+    },
+    {
+      "id": "plan.evidence",
+      "text": "対象版、観測期間、分母、最小件数、成功条件、副作用と停止・復旧条件があり、選外理由と再確認条件も残る。",
+      "checkedBy": "AI",
+      "target": "plan-doc"
+    },
+    {
+      "id": "plan.review",
+      "text": "権限者が実施範囲と計画版を承認した。別途必要な変更・配備の許可は代行しない。",
+      "checkedBy": "人",
+      "target": "plan-doc"
+    },
+    {
+      "id": "implement.evidence",
+      "text": "実施時に権限・対象版と既存保証を照合し、未適用を実績に含めない。中止条件到達時は停止し、復旧結果と残存影響を記録する。",
+      "checkedBy": "AI",
+      "target": "implement-doc"
+    },
+    {
+      "id": "implement.review",
+      "text": "実施先の証拠を読み、計画との差と復旧の要否を確認した。",
+      "checkedBy": "人",
+      "target": "implement-doc"
+    },
+    {
+      "id": "evaluate.evidence",
+      "text": "固定した算式で比較し、標本不足・欠測・条件不一致で判断できなければ未判定。重大事故、権限違反、喪失を速度や費用の改善で相殺しない。",
+      "checkedBy": "AI",
+      "target": "evaluate-doc"
+    },
+    {
+      "id": "evaluate.review",
+      "text": "権限者が根拠を確認して方針を明示し、親案件から変更版と学び、次の観測へ戻れる。未判定は成功に数えない。",
+      "checkedBy": "人",
+      "target": "evaluate-doc"
+    }
+  ]
+}

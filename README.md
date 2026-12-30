@@ -17,7 +17,7 @@
 
 ## 利用方法
 
-開発の待ちや負担を観測し、対策の効果と副作用を確かめる [continuous-engineering-improvement@0.1.0](docs/continuous-engineering-improvement.md) を収録しています。
+製品・開発・業務の目標から問題を発見し、対策の効果と副作用を確かめる [continuous-improvement@0.1.0](docs/continuous-improvement.md) を収録しています。
 
 新規事業の企画には `definitions/new-business-planning.json` の **`new-business-planning@1.1.0`** を収録しています。機会、仮説、収支、投資判断、説明資料と経営判断の進め方は [利用ガイド](docs/new-business-planning.md) を参照してください。
 

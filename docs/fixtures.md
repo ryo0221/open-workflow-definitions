@@ -8,7 +8,7 @@
 
 | 見本 | 定義 | 中身 |
 |---|---|---|
-| `continuous-engineering-improvement/check-queue.json` | continuous-engineering-improvement@0.1.0 | 検査の起動待ち。計画と実績を効果判定から、対策と効果を判断から引用 |
+| `continuous-improvement/check-queue.json` | continuous-improvement@0.1.0 | 検査の起動待ち。効果検証から変更成果物・改善計画・基準の観測を引用 |
 | `fiction-novel/short-story.json` | fiction-novel@1.3.0 | 絵を使わない短編小説。画作りの成果物を理由つきで省く。回想でのシーンの再提示、裏の出来事、次作へ持ち越す筋 |
 | `fiction-manga/four-pages.json` | fiction-manga@1.7.0 | 4ページの短編漫画。舞台の3Dモデルを省く。コマはページを親にせず欄 `in` で入るページを書く。絵だけで見せる台詞を吹き出しから除く |
 | `fiction-manga/two-styles.json` | fiction-manga@1.7.0 | 同じ世界・人物・場所・ラフから二つの画風。橋が落ちる前と後を出来事で分け、設定の訂正を版で分け、既刊の提示位置を古い版のまま残す |
