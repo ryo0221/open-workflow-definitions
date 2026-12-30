@@ -21,6 +21,7 @@ for (const f of files) {
 }
 // 引数が無いときは、作品の見本（fixtures/<定義の id>/*.json）も、その定義に照らして検査する
 if (!process.argv.slice(2).length) {
+  const { checkImprovementLinks } = await import('./continuous-improvement.mjs');
   const { checkFixture } = await import('./fixture.mjs');
   const dir = join(root, 'fixtures');
   for (const id of existsSync(dir) ? readdirSync(dir) : []) {
@@ -28,6 +29,7 @@ if (!process.argv.slice(2).length) {
     for (const f of readdirSync(join(dir, id)).filter((x) => x.endsWith('.json'))) {
       const fx = JSON.parse(readFileSync(join(dir, id, f), 'utf8'));
       const problems = checkFixture(def, fx);
+      if (!problems.length && def.id === 'continuous-improvement') problems.push(...checkImprovementLinks(fx));
       const name = `fixtures/${id}/${f}`;
       if (problems.length) { failed++; console.log(`✗ ${name}`); for (const p of problems) console.log(`  - ${p}`); }
       else console.log(`✓ ${name}（${def.id}@${def.version}・項目 ${Object.values(fx.deliverables).reduce((n, e) => n + (e.items?.length ?? 0), 0)}・省いた成果物 ${Object.values(fx.deliverables).filter((e) => e.skipped).length}）`);
