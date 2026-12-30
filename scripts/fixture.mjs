@@ -170,7 +170,7 @@ export function checkFixture(def, fx) {
     }
   }
   for (const x of ex.values()) {
-    need(typeof x.reason === 'string' && x.reason, `exceptions[${x.i}]: 理由が無い`);
+    need(typeof x.reason === 'string' && x.reason.trim(), `exceptions[${x.i}]: 理由が無い`);
     need(x.used, `exceptions[${x.i}]: 規則 ${x.rule} の ${x.item} は除く必要が無いか、除けない`);
   }
   return problems;

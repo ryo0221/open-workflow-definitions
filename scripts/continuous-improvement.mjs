@@ -5,6 +5,9 @@ export function checkImprovementLinks(fx) {
   const index = stage => new Map(items(stage).map(it => [it.id + '@' + (it.version ?? 1), it]));
   const changes = index('implement'), plans = index('plan'), observations = index('observe');
   const issues = [];
+  if (fx.exceptions?.some(x => x.rule === 'observe-covered') && fx.deliverables['detect-doc'].skipped) {
+    issues.push('候補なしの判断には工程4の記録が必要です');
+  }
   const refs = (item, prefix) => new Set(item.cites.filter(ref => ref.startsWith(prefix + '-')));
   const equal = (a, b) => a.size === b.size && [...a].every(x => b.has(x));
   for (const outcome of items('evaluate')) {

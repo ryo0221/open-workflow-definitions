@@ -98,3 +98,32 @@ test('同じ計画IDでも異なる版は一致しない', () => {
   assert.deepEqual(checkFixture(def, fx), []);
   assert.ok(checkImprovementLinks(fx).some(e => e.includes('計画不一致')));
 });
+
+function noCandidates() {
+  const fx = deferred();
+  fx.deliverables['observe-doc'].items[0].name = '週1、100件の中央値50秒、漏れ0件、単価不変。欠測なし。';
+  fx.deliverables['detect-doc'] = { items: [], note: '確認済み、候補0件。週2末に再確認。' };
+  fx.exceptions = [{ rule: 'observe-covered', item: 'OB-01', reason: '全指標が基準内。週2末に再確認。' }];
+  return fx;
+}
+
+test('観測完了・候補0件は観測ごとの理由を残して工程4で終了する', () => {
+  const fx = noCandidates();
+  assert.deepEqual(checkFixture(def, fx), []);
+  assert.deepEqual(checkImprovementLinks(fx), []);
+  delete fx.exceptions;
+  assert.ok(checkFixture(def, fx).some(p => p.includes('observe-covered')));
+});
+
+test('候補0件と工程4の未実施を区別する', () => {
+  const fx = noCandidates();
+  fx.deliverables['detect-doc'] = { skipped: '未確認' };
+  assert.ok(checkImprovementLinks(fx).some(p => p.includes('工程4')));
+});
+
+test('候補なしと見送りの理由が空白だけなら拒否する', () => {
+  for (const fx of [noCandidates(), deferred()]) {
+    fx.exceptions[0].reason = ' 　\t';
+    assert.ok(checkFixture(def, fx).some(p => p.includes('理由')));
+  }
+});
