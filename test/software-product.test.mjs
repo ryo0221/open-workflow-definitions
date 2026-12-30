@@ -10,10 +10,10 @@ const old = JSON.parse(oldBytes);
 const def = JSON.parse(read('../definitions/software-product.json'));
 const humans = d => d.acceptance.filter(a => a.checkedBy === '人').map(a => [a.id, a.target, a.approvers]);
 
-test('1.8.0 の固定版を保全し、1.9.0 は既存の工程・成果物・引用・人の承認を増やさない', () => {
+test('1.8.0 の固定版を保全し、今の版は既存の工程・成果物・引用・人の承認を増やさない', () => {
   assert.equal(createHash('sha256').update(oldBytes).digest('hex'), '8a06b67d1a033aadaf699a5b7effbb708463976858c080e35783731f44a5a4fc');
   assert.equal(old.version, '1.8.0');
-  assert.equal(def.version, '1.9.0');
+  assert.equal(def.version, '1.10.0');
   assert.deepEqual(check(def), []);
   assert.deepEqual(def.phases.map(p => [p.id, p.after, p.deliverables, p.per]), old.phases.map(p => [p.id, p.after, p.deliverables, p.per]));
   assert.deepEqual(def.deliverables.map(d => [d.id, d.form, d.uses]), old.deliverables.map(d => [d.id, d.form, d.uses]));
@@ -51,4 +51,20 @@ test('重要な新設・変更は構成で必要性を、実装で上流の固�
     assert.match(a.text, /受入/);
   }
   // 宣言の検査であって、AI の意味判断や Host の起動前の強制は検査しない。
+});
+
+test('1.9.0 の固定版を保全し、1.10.0 は Local の検査の 2 条件の文だけを変える', () => {
+  const bytes = read('../archive/134d8ecf/definitions/software-product.json');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), '134d8ecf10e3d96211f26ac15121de1badc19641ce60b9ba0d26579e6e5ec80b');
+  const prev = JSON.parse(bytes);
+  assert.equal(prev.version, '1.9.0');
+  const changed = def.acceptance.filter((a, i) => a.text !== prev.acceptance[i].text).map(a => a.id);
+  assert.deepEqual(changed, ['build-local.tests', 'build-local.gates']);
+  const restored = { ...def, version: prev.version, acceptance: def.acceptance.map((a, i) => ({ ...a, text: prev.acceptance[i].text })) };
+  assert.deepEqual(restored, prev);
+});
+
+test('影響しない検査を省けるのは、根拠と直近の合格があるときだけ', () => {
+  const { text } = def.acceptance.find(a => a.id === 'build-local.gates');
+  for (const must of [/初回の受入/, /影響範囲を特定できない変更では、すべてを通す/, /根拠/, /直近の結果が合格/, /失敗・中断・未実施を合格に数えない/]) assert.match(text, must);
 });
