@@ -161,7 +161,7 @@ test('2.0.0 は archive に固定し、バイト列が変わらない', () => {
 });
 
 test('2.1.0：8 工程と人の承認の数は 2.0.0 から変えない（足すのは AI が確かめる条件だけ）', () => {
-  assert.equal(definition.version, '2.1.0');
+  assert.equal(definition.version, '2.2.0');
   assert.deepEqual(definition.phases.map(p => [p.id, p.after, p.deliverables, p.per]), archived200.phases.map(p => [p.id, p.after, p.deliverables, p.per]));
   const humans = d => d.acceptance.filter(a => a.checkedBy === '人').map(a => a.id).sort();
   assert.deepEqual(humans(definition), humans(archived200));

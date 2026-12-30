@@ -1,5 +1,10 @@
 # 変更の記録
 
+## software-product 1.11.0 / software-refactoring 2.2.0（2026-12-31）
+
+- #59 期待結果の出典と共有依存、反例での検出、証拠の失効を各定義の既存の AI 条件3件に明記。工程・成果物・人の承認・規則・Schema は維持。
+- 旧版は archive/c3ff22eb と archive/6dfe99f3 に保存。[移行時の確認例](docs/independent-expectations.md)。
+
 ## continuous-improvement 0.1.0（2026-12-30）
 
 - 観測後の候補0件と全候補の見送りを区別。全定義の見本で網羅の例外理由が空白だけなら拒否する。

@@ -3,7 +3,7 @@
   "id": "approval-entrances",
   "title": "受け入れの入口ごとに同じ判断を組み立て直している",
   "purpose": "架空の社内文書の受け入れ機能で、表示・承認・一括採用が同じ受入対象と条件を別々に組み立て、入口ごとの不一致が繰り返し見つかる問題を、原因 → 契約 → 保証の配置 → 変更単位へつないだ見本。原因に入れない指摘、保証を置かない原因、後続へ回す保証の扱いを示す。件数や結果は例示で、実在の製品の測定ではない。",
-  "definition": { "id": "software-refactoring", "version": "2.1.0" },
+  "definition": { "id": "software-refactoring", "version": "2.2.0" },
   "deliverables": {
     "baseline-note": {
       "items": [

@@ -13,7 +13,7 @@ const humans = d => d.acceptance.filter(a => a.checkedBy === '人').map(a => [a.
 test('1.8.0 の固定版を保全し、今の版は既存の工程・成果物・引用・人の承認を増やさない', () => {
   assert.equal(createHash('sha256').update(oldBytes).digest('hex'), '8a06b67d1a033aadaf699a5b7effbb708463976858c080e35783731f44a5a4fc');
   assert.equal(old.version, '1.8.0');
-  assert.equal(def.version, '1.10.0');
+  assert.equal(def.version, '1.11.0');
   assert.deepEqual(check(def), []);
   assert.deepEqual(def.phases.map(p => [p.id, p.after, p.deliverables, p.per]), old.phases.map(p => [p.id, p.after, p.deliverables, p.per]));
   assert.deepEqual(def.deliverables.map(d => [d.id, d.form, d.uses]), old.deliverables.map(d => [d.id, d.form, d.uses]));
@@ -54,6 +54,8 @@ test('重要な新設・変更は構成で必要性を、実装で上流の固�
 });
 
 test('1.9.0 の固定版を保全し、1.10.0 は Local の検査の 2 条件の文だけを変える', () => {
+  const def = JSON.parse(read('../archive/c3ff22eb/definitions/software-product.json'));
+  assert.equal(def.version, '1.10.0');
   const bytes = read('../archive/134d8ecf/definitions/software-product.json');
   assert.equal(createHash('sha256').update(bytes).digest('hex'), '134d8ecf10e3d96211f26ac15121de1badc19641ce60b9ba0d26579e6e5ec80b');
   const prev = JSON.parse(bytes);
