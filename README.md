@@ -22,10 +22,10 @@
 新規事業の企画には `definitions/new-business-planning.json` の **`new-business-planning@1.1.0`** を収録しています。機会、仮説、収支、投資判断、説明資料と経営判断の進め方は [利用ガイド](docs/new-business-planning.md) を参照してください。
 
 個々のワークフローは、共通のデータ形式で `definitions/<id>.json` に定義します。
-現在は、ソフトウェア開発向けの定義例として `definitions/software-product.json` の **`software-product@1.10.0`** を収録しています。既存製品の重要な変更・構成の簡素さ・上流の判断と実装版の対応は [利用ガイド](docs/software-product.md) を参照してください。
+現在は、ソフトウェア開発向けの定義例として `definitions/software-product.json` の **`software-product@1.11.0`** を収録しています。既存製品の重要な変更・構成の簡素さ・上流の判断と実装版の対応は [利用ガイド](docs/software-product.md) を参照してください。
 利用する定義ファイルと `schema/definition.schema.json` を任意のAIに渡すか、独自ツールからJSONとして読み込んで利用できます。
 
-既存ソフトウェアの責務・依存・古いコードや試験を見直すための独立した定義として、`definitions/software-refactoring.json` の **`software-refactoring@2.1.0`** を収録しています。現状調査・構造上の原因・維持／変更する契約・目標構造と保証の所在・変更単位と実施順・実装・検証・受入の進め方は [利用ガイド](docs/software-refactoring.md) を参照してください。通常の小さなコード整理は software-product の実装工程の中で行えます。
+既存ソフトウェアの責務・依存・古いコードや試験を見直すための独立した定義として、`definitions/software-refactoring.json` の **`software-refactoring@2.2.0`** を収録しています。現状調査・構造上の原因・維持／変更する契約・目標構造と保証の所在・変更単位と実施順・実装・検証・受入の進め方は [利用ガイド](docs/software-refactoring.md) を参照してください。通常の小さなコード整理は software-product の実装工程の中で行えます。
 
 小説の制作向けには `definitions/fiction-novel.json` の **`fiction-novel@1.3.0`** を収録しています。工程・項目と、利用側が受け持つことは [利用ガイド](docs/fiction-novel.md) を参照してください。
 
@@ -230,6 +230,8 @@ ID の重なり、存在しない参照、工程の順の循環、成果物や�
 | software-refactoring@2.0.0 | [定義](archive/74f8f217/definitions/software-refactoring.json) | `74f8f217e692a926b3caeaea137db3dcaa4e317a1e0befc07c558bbff806722e` |
 | software-product@1.8.0 | [定義](archive/8a06b67d/definitions/software-product.json) | `8a06b67d1a033aadaf699a5b7effbb708463976858c080e35783731f44a5a4fc` |
 | software-product@1.9.0 | [定義](archive/134d8ecf/definitions/software-product.json) | `134d8ecf10e3d96211f26ac15121de1badc19641ce60b9ba0d26579e6e5ec80b` |
+| software-refactoring@2.1.0 | [定義](archive/6dfe99f3/definitions/software-refactoring.json) | `6dfe99f38c8a27e53ce272071502fff99090d91f50c5f32c356123dce7ebaa8f` |
+| software-product@1.10.0 | [定義](archive/c3ff22eb/definitions/software-product.json) | `c3ff22eb31c9f0e164ba6120aface6c51d87c0623fd442db893d8f543a10f4f9` |
 
 設立定義の現行版は16工程・19成果物で、旧版と同じ `1.0.0` を宣言しています。既存案件は固定したハッシュで版を選びます。
 
