@@ -64,7 +64,21 @@ test('1.9.0 の固定版を保全し、1.10.0 は Local の検査の 2 条件の
   assert.deepEqual(restored, prev);
 });
 
-test('影響しない検査を省けるのは、根拠と直近の合格があるときだけ', () => {
-  const { text } = def.acceptance.find(a => a.id === 'build-local.gates');
-  for (const must of [/初回の受入/, /影響範囲を特定できない変更では、すべてを通す/, /根拠/, /直近の結果が合格/, /失敗・中断・未実施を合格に数えない/]) assert.match(text, must);
+// ここから下は文言の検査。例ごとの意味の判断（AI）は検査しない。
+const local = id => def.acceptance.find(a => a.id === id).text;
+const guide = read('../docs/software-product.md').toString();
+
+test('過去の合格を使うには、直近の実行の合格と、その版からの累積の差が影響しない根拠を求める', () => {
+  for (const id of ['build-local.tests', 'build-local.gates']) {
+    for (const must of [/直近の実行が合格/, /その実行の版から確かめる版までの累積の差/, /結果の有効性に影響しない根拠/]) assert.match(local(id), must, id);
+  }
+  for (const must of [/初回の受入と、影響範囲を特定できない変更では、すべてを通す/, /引用しただけの版を起点にしない/, /有効と説明できない検査は、確かめる版で流し直す/,
+    /差があることだけを理由に、すべての検査を求めない/, /失敗・中断・未実施を合格に数えない/]) assert.match(local('build-local.gates'), must);
+});
+
+test('有効性を確かめる差の種類は、条件と利用ガイドでそろう', () => {
+  for (const kind of ['検査対象', '試験コード・検証器', '受入条件・判定基準・工程定義', '依存', '実行環境・設定']) {
+    assert.ok(local('build-local.gates').includes(kind), kind);
+    assert.ok(guide.includes(`   - ${kind}`), kind);
+  }
 });
