@@ -13,7 +13,7 @@ const humans = d => d.acceptance.filter(a => a.checkedBy === '人').map(a => [a.
 test('1.8.0 の固定版を保全し、今の版は既存の工程・成果物・引用・人の承認を増やさない', () => {
   assert.equal(createHash('sha256').update(oldBytes).digest('hex'), '8a06b67d1a033aadaf699a5b7effbb708463976858c080e35783731f44a5a4fc');
   assert.equal(old.version, '1.8.0');
-  assert.equal(def.version, '1.11.0');
+  assert.equal(def.version, '1.12.0');
   assert.deepEqual(check(def), []);
   assert.deepEqual(def.phases.map(p => [p.id, p.after, p.deliverables, p.per]), old.phases.map(p => [p.id, p.after, p.deliverables, p.per]));
   assert.deepEqual(def.deliverables.map(d => [d.id, d.form, d.uses]), old.deliverables.map(d => [d.id, d.form, d.uses]));
@@ -83,4 +83,32 @@ test('有効性を確かめる差の種類は、条件と利用ガイドでそ�
     assert.ok(local('build-local.gates').includes(kind), kind);
     assert.ok(guide.includes(`   - ${kind}`), kind);
   }
+});
+
+test('1.12.0 は構成の照合と各工程の判断を補い、旧版の条件と承認範囲を維持する', () => {
+  const bytes = read('../archive/bbfdf9bf/definitions/software-product.json');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), 'bbfdf9bfe4e87c1212ac499d3c26ce8f1aad1e237a8119fb29e8f09e9678e7a3');
+  const prev = JSON.parse(bytes);
+  const restored = structuredClone(def);
+  restored.version = prev.version;
+  const byId = new Map(restored.acceptance.map(a => [a.id, a]));
+  function addition(id) {
+    const a = byId.get(id);
+    const original = prev.acceptance.find(x => x.id === id).text;
+    assert.ok(a.text.startsWith(original), id);
+    const extra = a.text.slice(original.length);
+    a.text = original;
+    return extra;
+  }
+  const scope = addition('process.complete');
+  for (const term of ['参考資料', '原文', '逆に', '構成一覧・検証対象・受入対象', '追加・分割・統合・削除', '個別判断', '未承認・未達・未実施・後送り'])
+    assert.ok(scope.includes(term), term);
+  for (const p of restored.phases) {
+    const id = p.id === 'release' ? 'release.decision' : p.acceptance.find(k => byId.get(k).checkedBy === '人');
+    assert.ok(p.acceptance.includes(id), p.id);
+    const text = addition(id);
+    assert.match(text, /process\.complete/);
+    assert.match(text, p.id === 'release' ? /公開を認めない/ : /受入依頼前.*種類・対象・版・範囲.*受入を依頼しない/);
+  }
+  assert.deepEqual(restored, prev);
 });

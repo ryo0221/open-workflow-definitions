@@ -1,5 +1,10 @@
 # 変更の記録
 
+## software-product 1.12.0（2027-01-02）
+
+- 工程1で必須成果物の構成と版の識別方法を決め、各工程の受入依頼前と公開判断前に漏れを確認する。個別判断の範囲を維持し、変更時は影響範囲を再評価する。
+- 工程・成果物・条件のID、承認回数、Schemaは維持。1.11.0 を archive/bbfdf9bf に保存。[移行と反例](docs/software-product.md#成果物と受入範囲の照合)。
+
 ## software-product 1.11.0 / software-refactoring 2.2.0（2026-12-31）
 
 - #59 期待結果の出典と共有依存、反例での検出、証拠の失効を既存の AI 条件（software-product 6 件、software-refactoring 4 件）に明記。見本 approval-entrances に独立した照合・反例・復元の記入例を追加。工程・成果物・人の承認・規則・Schema は維持。
