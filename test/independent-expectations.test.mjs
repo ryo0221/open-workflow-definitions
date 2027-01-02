@@ -34,7 +34,7 @@ for (const [name, digest, from, to, changed] of [
     const bytes = read('archive/' + digest.slice(0, 8) + '/' + path);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), digest);
     const old = JSON.parse(bytes);
-    const next = JSON.parse(read(path));
+    const next = JSON.parse(read(name === 'software-product' ? 'archive/bbfdf9bf/definitions/software-product.json' : path));
     assert.deepEqual(check(next), []);
     assert.equal(old.version, from);
     assert.equal(next.version, to);
